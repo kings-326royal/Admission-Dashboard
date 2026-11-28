@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admissions Dashboard</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --surface-2: #f3f3f3;
+  --ink: #191919; --ink-2: #666666; --ink-3: #8f8f8f;
+  --grid: #e7e7e7; --axis: #c2c2c2;
+  --border: rgba(11,11,11,0.10); --border-strong: rgba(11,11,11,0.18);
+  --hover: rgba(11,11,11,0.045); --scrim: rgba(11,11,11,0.38);
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+  --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+  --s4-ink: #0b0b0b; --none: #b5b5b5; --none-ink: #0b0b0b;
+  --good: #0aac23; --good-ink: #006c10; --warning: #fbb315; --critical: #dc3c3d; --critical-ink: #b42318;
+  --btn: #191919; --btn-ink: #ffffff; --focus: #257de0;
+  --shadow: 0 10px 40px rgba(0,0,0,.18);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --surface-2: #222222;
+    --ink: #efefef; --ink-2: #9c9c9c; --ink-3: #777777;
+    --grid: #303030; --axis: #474747;
+    --border: rgba(255,255,255,0.10); --border-strong: rgba(255,255,255,0.18);
+    --hover: rgba(255,255,255,0.05); --scrim: rgba(0,0,0,0.6);
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+    --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+    --s4-ink: #ffffff; --none: #5c5c5c; --none-ink: #ffffff;
+    --good-ink: #53c556; --critical-ink: #f97066;
+    --btn: #efefef; --btn-ink: #191919; --focus: #338ced;
+    --shadow: 0 10px 40px rgba(0,0,0,.6);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 0 24px 56px; }
+.muted { color: var(--ink-2); }
+
+/* top bar */
+.top { display: flex; gap: 16px; align-items: flex-end; justify-content: space-between; padding: 22px 0 14px; flex-wrap: wrap; }
+.inst { font-size: 12px; color: var(--ink-2); letter-spacing: .04em; text-transform: uppercase; }
+h1 { font-size: 22px; line-height: 1.2; margin: 2px 0 4px; font-weight: 650; letter-spacing: -.01em; }
+.source { color: var(--ink-2); font-size: 13px; }
+.top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.sync { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-2); }
+.sync .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.sync[data-state="ok"] .dot { background: var(--good); }
+.sync[data-state="syncing"] .dot { background: var(--warning); animation: pulse 1s ease-in-out infinite; }
+.sync[data-state="error"] .dot { background: var(--critical); }
+@keyframes pulse { 50% { opacity: .35; } }
+.switch { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+
+/* controls */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 14px;
+  border-radius: 8px; border: 1px solid transparent; background: var(--btn); color: var(--btn-ink);
+  font-weight: 560; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+.btn.ghost:hover:not(:disabled) { background: var(--hover); }
+.btn.link { background: none; border: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; padding: 0 2px; height: auto; font-weight: 500; }
+.btn.sm { height: 28px; padding: 0 10px; font-size: 13px; }
+.icon-btn { background: none; border: 0; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; color: var(--ink-2); font-size: 16px; }
+.icon-btn:hover { background: var(--hover); color: var(--ink); }
+select, input[type="search"], input[type="date"], input[type="text"] {
+  height: 34px; border: 1px solid var(--border-strong); background: var(--surface); border-radius: 8px; padding: 0 10px; min-width: 0; }
+select { padding-right: 26px; max-width: 260px; }
+input[type="search"] { flex: 1 1 240px; min-width: 200px; max-width: 380px; }
+
+/* tabs + filters */
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tab { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 10px 14px;
+  color: var(--ink-2); font-weight: 560; cursor: pointer; white-space: nowrap; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.tab .count { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 10px; background: var(--surface-2); font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 0 16px; }
+.filters .custom { display: inline-flex; gap: 6px; align-items: center; }
+
+/* banners */
+#banners { display: flex; flex-direction: column; gap: 8px; }
+.banner { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; }
+.banner .ico { flex: none; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; }
+.banner.warn .ico { background: var(--warning); color: #0b0b0b; }
+.banner.error .ico { background: var(--critical); color: #fff; }
+.banner.info .ico { background: var(--surface-2); color: var(--ink); }
+.banner b { font-weight: 620; }
+
+/* layout */
+main { transition: opacity .15s; }
+main.refreshing { opacity: .55; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.span-2 { grid-column: span 2; } .span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; }
+.span-5 { grid-column: span 5; } .span-6 { grid-column: span 6; } .span-7 { grid-column: span 7; } .span-12 { grid-column: span 12; }
+@media (max-width: 1180px) { .span-2 { grid-column: span 4; } .span-6.hero { grid-column: span 12; } .span-5, .span-6, .span-7 { grid-column: span 12; } }
+@media (max-width: 720px) { .wrap { padding: 0 14px 40px; } .span-2 { grid-column: span 6; } .span-4 { grid-column: span 12; } }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; min-width: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.card-head .hint { font-size: 12.5px; color: var(--ink-2); }
+h2 { font-size: 15px; font-weight: 620; margin: 0; }
+.label { font-size: 13px; color: var(--ink-2); }
+.empty { padding: 28px 8px; text-align: center; color: var(--ink-2); font-size: 13px; }
+.loading { padding: 80px 0; text-align: center; color: var(--ink-2); }
+
+/* stat tiles */
+.hero-row { display: flex; align-items: baseline; gap: 12px; margin: 2px 0 16px; flex-wrap: wrap; }
+.hero-num { font-size: 52px; font-weight: 650; line-height: 1.05; letter-spacing: -.02em; }
+.hero-sub { color: var(--ink-2); font-size: 13px; }
+.tile { display: flex; flex-direction: column; }
+.tile-num { font-size: 30px; font-weight: 620; line-height: 1.15; margin-top: 6px; }
+.tile-num small { font-size: 15px; font-weight: 500; color: var(--ink-2); }
+.delta { font-size: 12.5px; color: var(--ink-2); margin-top: auto; padding-top: 6px; }
+.delta.up { color: var(--good-ink); }
+.meter { height: 8px; border-radius: 4px; background: var(--surface-2); margin-top: 10px; overflow: hidden; }
+.meter > i { display: block; height: 100%; border-radius: 4px; background: var(--s1); }
+
+/* segmented bar + legends */
+.segbar { display: flex; gap: 2px; height: 28px; margin-bottom: 10px; }
+.segbar .blk { border-radius: 4px; display: flex; align-items: center; padding: 0 8px; font-size: 12px; font-weight: 620; white-space: nowrap; min-width: 2px; }
+.segbar .blk:hover { filter: brightness(1.07); }
+.segbar-empty { flex: 1; border-radius: 4px; background: var(--surface-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink-2); }
+.lg { display: inline-flex; align-items: center; gap: 6px; }
+.lg b { color: var(--ink); font-weight: 620; }
+.sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
+
+/* horizontal stacked bars */
+.hbar { display: flex; flex-direction: column; gap: 2px; }
+.hrow { display: grid; grid-template-columns: minmax(96px, 32%) minmax(0, 1fr); align-items: center; gap: 12px; padding: 5px 6px; border-radius: 6px; cursor: pointer; }
+.hrow:hover, .hrow:focus-visible { background: var(--hover); }
+.hrow.active { background: var(--surface-2); }
+.hlabel { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.hmain { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hsub { font-size: 11.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.htrack { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hfill { display: flex; gap: 2px; height: 18px; flex: none; }
+.hfill .seg { min-width: 2px; height: 100%; }
+.hfill .seg:last-child { border-radius: 0 4px 4px 0; }
+.hfill .seg:hover { filter: brightness(1.08); }
+.hval { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.more { margin-top: 10px; }
+.subsection { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
+.subhead { font-size: 14px; font-weight: 620; margin: 0 0 8px; }
+
+/* column chart */
+.cchart { position: relative; padding-top: 18px; }
+.cplot { position: relative; height: 220px; margin-left: 40px; border-bottom: 1px solid var(--axis); }
+.gl { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--grid); }
+.gl.zero { border-top: 0; }
+.gl span { position: absolute; right: calc(100% + 8px); top: 0; transform: translateY(-50%); font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ccols { position: absolute; inset: 0; display: flex; align-items: flex-end; }
+.cslot { flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; position: relative; min-width: 0; }
+.cslot:hover, .cslot:focus-visible { background: var(--hover); }
+.cbar { width: min(24px, 70%); background: var(--s1); border-radius: 4px 4px 0 0; }
+.cval { position: absolute; left: 50%; transform: translate(-50%, -4px); font-size: 11.5px; font-weight: 620; white-space: nowrap; }
+.cx { display: flex; margin-left: 40px; margin-top: 6px; }
+.cx > div { flex: 1 1 0; display: flex; justify-content: center; min-width: 0; }
+.cx span { font-size: 11.5px; color: var(--ink-2); white-space: nowrap; }
+
+/* tables */
+.table-wrap { overflow: auto; max-width: 100%; }
+.table-wrap.tall { max-height: 520px; }
+table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.data th { font-weight: 600; color: var(--ink-2); text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap; position: sticky; top: 0; background: var(--surface); z-index: 1; }
+table.data td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+table.data .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.data tr.total td { font-weight: 650; border-top: 1px solid var(--border-strong); border-bottom: 0; }
+table.data tbody tr.click { cursor: pointer; }
+table.data tbody tr.click:hover { background: var(--hover); }
+table.data tbody tr.sel { background: var(--surface-2); }
+table.data th.chk, table.data td.chk { width: 34px; padding-right: 0; }
+table.data th button.sort { background: none; border: 0; padding: 0; font-weight: 600; color: inherit; cursor: pointer; white-space: nowrap; }
+table.data th button.sort:hover { color: var(--ink); }
+.sort-ind { display: inline-block; width: 10px; margin-left: 3px; color: var(--ink); }
+.pill { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pill i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.over { color: var(--critical-ink); font-weight: 600; white-space: nowrap; }
+.footnote { font-size: 12px; color: var(--ink-2); margin-top: 10px; }
+
+/* students toolbar + pager */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.toolbar .spacer { flex: 1; }
+.toolbar .count { font-weight: 600; }
+.selbar { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 8px; background: var(--surface-2); font-size: 13px; }
+.pager { display: flex; align-items: center; gap: 10px; justify-content: flex-end; padding-top: 12px; font-size: 13px; color: var(--ink-2); flex-wrap: wrap; }
+
+/* reports */
+.report-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 960px) { .report-layout { grid-template-columns: 1fr; } }
+.builder { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; }
+.builder label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+.builder label.f select, .builder label.f input { max-width: none; width: 100%; color: var(--ink); }
+.presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.presets .btn { width: 100%; }
+.presets .btn.on { border-color: var(--ink); }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+legend.lbl { font-size: 12.5px; color: var(--ink-2); margin-bottom: 4px; padding: 0; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.check input:disabled + span { color: var(--ink-3); }
+.report-actions { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; border-top: 1px solid var(--border); margin-top: 4px; padding-top: 14px; }
+.saved { font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+.report-doc { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 36px 40px; min-width: 0; }
+.rd-inst { font-size: 12px; color: var(--ink-2); letter-spacing: .05em; text-transform: uppercase; }
+.report-doc h1 { font-size: 22px; margin: 4px 0 6px; }
+.rd-meta { font-size: 13px; color: var(--ink-2); }
+.rd-totals { display: flex; flex-wrap: wrap; gap: 10px 36px; margin: 20px 0 6px; padding: 14px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.rd-totals div { display: flex; flex-direction: column; }
+.rd-totals span { font-size: 12.5px; color: var(--ink-2); }
+.rd-totals b { font-size: 22px; font-weight: 650; }
+.report-doc h3 { font-size: 14px; margin: 26px 0 8px; }
+.rd-sign { display: flex; justify-content: space-between; margin-top: 56px; font-size: 13px; color: var(--ink-2); }
+.rd-sign div { border-top: 1px solid var(--border-strong); padding-top: 6px; min-width: 200px; text-align: center; }
+
+/* drawer, modal, toast, tooltip */
+.scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 40; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 100vw); background: var(--surface); z-index: 41;
+  box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.dr-head { display: flex; justify-content: space-between; gap: 12px; padding: 20px 22px 14px; border-bottom: 1px solid var(--border); }
+.dr-head h2 { font-size: 18px; margin: 2px 0 6px; }
+.dr-actions { display: flex; gap: 8px; padding: 12px 22px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.dr-body { overflow: auto; padding: 8px 22px 24px; }
+.kv { margin: 0; }
+.kv div { display: grid; grid-template-columns: 40% 60%; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.kv dt { color: var(--ink-2); }
+.kv dd { margin: 0; word-break: break-word; }
+.history { margin-top: 18px; }
+.history h3 { font-size: 13px; margin: 0 0 6px; }
+.history li { font-size: 13px; margin-bottom: 6px; }
+.modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px; overflow: auto; }
+.modal-card { position: relative; z-index: 51; width: min(620px, 100%); background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); padding: 22px 24px; }
+.modal-card h2 { font-size: 18px; margin: 0 0 4px; }
+.move-list { margin: 12px 0 16px; max-height: 170px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+.move-list div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.move-list div:last-child { border-bottom: 0; }
+.form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.form-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+.form-grid label.full { grid-column: 1 / -1; }
+.form-grid select, .form-grid input { max-width: none; width: 100%; color: var(--ink); }
+@media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+.move-summary { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+.move-summary .err { color: var(--critical-ink); }
+.seat-lines { margin-top: 10px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--btn); color: var(--btn-ink); padding: 10px 16px;
+  border-radius: 10px; font-size: 13px; z-index: 60; box-shadow: var(--shadow); max-width: min(560px, 92vw); }
+.tip { position: fixed; z-index: 70; pointer-events: none; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px;
+  box-shadow: 0 4px 18px rgba(0,0,0,.14); padding: 8px 10px; font-size: 12.5px; min-width: 120px; max-width: 280px; }
+.tip-head { color: var(--ink-2); margin-bottom: 4px; }
+.tip-row { display: flex; align-items: center; gap: 8px; line-height: 1.6; }
+.tip-row b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.tip-row span { color: var(--ink-2); }
+.tip-key { width: 12px; height: 3px; border-radius: 2px; flex: none; }
+footer.src { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
+footer.src details { margin-top: 6px; }
+footer.src summary { cursor: pointer; }
+footer.src table { border-collapse: collapse; margin-top: 8px; }
+footer.src td { padding: 3px 14px 3px 0; }
+
+@media print {
+  :root { color-scheme: light; --surface: #fff; --page: #fff; --ink: #000; --ink-2: #444; --border: #ccc; --border-strong: #999; --surface-2: #f1f1f1; }
+  @page { size: A4; margin: 12mm; }
+  html, body { background: #fff; }
+  .top, #banners, .tabs, .filters, .builder, footer.src, .toast, .tip, .scrim, .drawer, .modal { display: none !important; }
+  .wrap { padding: 0; max-width: none; }
+  .report-layout { display: block; }
+  .report-doc { border: 0; padding: 0; border-radius: 0; }
+  table.data th { position: static; }
+  table.data th, table.data td { padding: 4px 8px; font-size: 11.5px; }
+  table.data tr { break-inside: avoid; }
+  .report-doc h3 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="inst" id="inst" hidden></div>
+      <h1 id="title">Admissions Dashboard</h1>
+      <div class="source" id="source">Connecting to the master sheet…</div>
+    </div>
+    <div class="top-actions">
+      <span class="sync" id="sync" data-state="syncing" aria-live="polite"><span class="dot"></span><span id="syncText">Connecting…</span></span>
+      <label class="switch"><input type="checkbox" id="autoRefresh" checked> Auto-refresh</label>
+      <button class="btn ghost sm" id="refreshBtn" type="button">Refresh</button>
+      <a class="btn ghost sm" id="sheetLink" target="_blank" rel="noopener" hidden>Open sheet ↗</a>
+    </div>
+  </header>
+
+  <div id="banners"></div>
+
+  <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+    <button class="tab" role="tab" type="button" data-tab="overview" aria-selected="true">Overview</button>
+    <button class="tab" role="tab" type="button" data-tab="students" aria-selected="false">Admitted students<span class="count" id="tabCount"></span></button>
+    <button class="tab" role="tab" type="button" data-tab="reports" aria-selected="false">Reports</button>
+    <button class="tab" role="tab" type="button" data-tab="log" aria-selected="false">Movement log</button>
+  </nav>
+
+  <section class="filters" id="filters" aria-label="Filters">
+    <select id="fRange" aria-label="Date range"></select>
+    <span class="custom" id="fCustom" hidden>
+      <input type="date" id="fFrom" aria-label="From date"> <span class="muted">to</span> <input type="date" id="fTo" aria-label="To date">
+    </span>
+    <select id="fCourse" aria-label="Course"></select>
+    <select id="fBranch" aria-label="Branch"></select>
+    <select id="fQuota" aria-label="Quota"></select>
+    <select id="fStatus" aria-label="Admission status" hidden>
+      <option value="active">Admitted (excl. cancelled)</option>
+      <option value="inactive">Cancelled / withdrawn only</option>
+      <option value="all">All rows</option>
+    </select>
+    <input type="search" id="fSearch" placeholder="Search name, application no, mobile…" aria-label="Search students">
+    <button class="btn link" id="fReset" type="button" hidden>Clear filters</button>
+  </section>
+
+  <main id="main">
+    <div class="loading" id="loading">Loading admissions from the master sheet…</div>
+
+    <!-- OVERVIEW -->
+    <section class="view" id="view-overview" hidden>
+      <div class="grid">
+        <div class="card span-6 hero">
+          <div class="label">Students admitted</div>
+          <div class="hero-row"><div class="hero-num" id="kTotal">0</div><div class="hero-sub" id="kTotalSub"></div></div>
+          <div class="segbar" id="quotaBar" role="group" aria-label="Quota split"></div>
+          <div class="legend" id="quotaLegend"></div>
+        </div>
+        <div class="card span-2 tile"><div class="label">Today</div><div class="tile-num" id="kToday">–</div><div class="delta" id="kTodayDelta"></div></div>
+        <div class="card span-2 tile"><div class="label">Last 7 days</div><div class="tile-num" id="k7">–</div><div class="delta" id="k7Delta"></div></div>
+        <div class="card span-2 tile" id="seatTile">
+          <div class="label" id="kSeatLabel">Seats filled</div><div class="tile-num" id="kSeat">–</div>
+          <div class="meter" id="kSeatMeter" hidden><i></i></div><div class="delta" id="kSeatSub"></div>
+        </div>
+
+        <div class="card span-6" id="courseCard">
+          <div class="card-head"><h2>Admissions by course</h2><div class="legend" id="courseLegend"></div></div>
+          <div id="courseChart"></div>
+          <div class="footnote">Click a course or branch to filter the whole dashboard.</div>
+          <div id="courseTableCard" class="subsection">
+            <h3 class="subhead">Course-wise summary</h3>
+            <div class="table-wrap" id="courseTable"></div>
+            <div class="footnote" id="courseTableNote" hidden></div>
+          </div>
+        </div>
+        <div class="card span-6" id="branchCard">
+          <div class="card-head"><h2>Admissions by branch</h2><div class="legend" id="branchLegend"></div></div>
+          <div id="branchChart"></div>
+          <button class="btn link more" id="branchMore" type="button" hidden></button>
+        </div>
+
+        <div class="card span-12" id="dailyCard">
+          <div class="card-head">
+            <div><h2 id="dailyTitle">Daily admissions</h2><div class="hint" id="dailySub"></div></div>
+            <button class="btn ghost sm" id="dailyToggle" type="button">Show table</button>
+          </div>
+          <div id="dailyChart"></div>
+          <div class="table-wrap tall" id="dailyTable" hidden></div>
+        </div>
+
+        <div class="card span-12" id="branchTableCard">
+          <div class="card-head"><h2>Branch-wise summary</h2></div>
+          <div class="table-wrap tall" id="branchTable"></div>
+          <div class="footnote" id="branchTableNote" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENTS -->
+    <section class="view" id="view-students" hidden>
+      <div class="card">
+        <div class="toolbar">
+          <span class="count" id="stCount"></span>
+          <span class="selbar" id="stSel" hidden>
+            <span id="stSelText"></span>
+            <button class="btn link" id="stSelAll" type="button" hidden></button>
+            <button class="btn link" id="stSelClear" type="button">Clear</button>
+          </span>
+          <span class="spacer"></span>
+          <button class="btn" id="stMove" type="button" disabled>Move selected…</button>
+          <button class="btn ghost" id="stReport" type="button">Make report</button>
+          <button class="btn ghost" id="stCsv" type="button">Download CSV</button>
+        </div>
+        <div class="table-wrap"><table class="data" id="stTable"></table></div>
+        <div class="pager" id="stPager"></div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="view" id="view-reports" hidden>
+      <div class="report-layout">
+        <aside class="card builder">
+          <h2>Build a report</h2>
+          <div class="presets" id="rPresets">
+            <button class="btn ghost sm" type="button" data-preset="today">Today</button>
+            <button class="btn ghost sm" type="button" data-preset="week">This week</button>
+            <button class="btn ghost sm" type="button" data-preset="course">Course-wise</button>
+            <button class="btn ghost sm" type="button" data-preset="branch">Branch-wise</button>
+          </div>
+          <label class="f">Period <select id="rRange"></select></label>
+          <div class="custom" id="rCustom" hidden style="display:flex;gap:6px">
+            <input type="date" id="rFrom" aria-label="Report from date"><input type="date" id="rTo" aria-label="Report to date">
+          </div>
+          <label class="f">Course <select id="rCourse"></select></label>
+          <label class="f">Branch <select id="rBranch"></select></label>
+          <label class="f">Quota <select id="rQuota"></select></label>
+          <fieldset>
+            <legend class="lbl">Include</legend>
+            <label class="check"><input type="checkbox" id="rSecCourse" checked><span>Course-wise summary</span></label>
+            <label class="check"><input type="checkbox" id="rSecBranch" checked><span>Branch-wise summary</span></label>
+            <label class="check"><input type="checkbox" id="rSecDay" checked><span>Day-wise summary</span></label>
+            <label class="check"><input type="checkbox" id="rSecList" checked><span>Student list</span></label>
+          </fieldset>
+          <div class="report-actions">
+            <button class="btn" id="rPrint" type="button">Print / Save as PDF</button>
+            <button class="btn ghost" id="rCsv" type="button">Download CSV</button>
+            <button class="btn ghost" id="rSheet" type="button">Save to Google Sheets</button>
+            <div class="saved" id="rSaved"></div>
+          </div>
+        </aside>
+        <article class="report-doc" id="reportDoc"></article>
+      </div>
+    </section>
+
+    <!-- MOVEMENT LOG -->
+    <section class="view" id="view-log" hidden>
+      <div class="card">
+        <div class="toolbar">
+          <span class="count" id="logCount"></span><span class="spacer"></span>
+          <input type="search" id="logSearch" placeholder="Search the log…" aria-label="Search the movement log">
+        </div>
+        <div class="table-wrap"><table class="data" id="logTable"></table></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="src" id="footer" hidden></footer>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-label="Student details"></aside>
+<div class="modal" id="modal" hidden><div class="modal-card" id="modalCard" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ───────────────────────── helpers ─────────────────────────
+  const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = s => String(s == null ? '' : s).trim().replace(/\s+/g, ' ').toLowerCase();
+  const fmtN = n => Number(n || 0).toLocaleString('en-IN');
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const pad = n => String(n).padStart(2, '0');
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const NONE = '__none__';
+  const localKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const k2d = k => new Date(k + 'T00:00:00Z');
+  const d2k = d => d.toISOString().slice(0, 10);
+  const addDays = (k, n) => { const d = k2d(k); d.setUTCDate(d.getUTCDate() + n); return d2k(d); };
+  const addMonth = k => { const d = k2d(k.slice(0, 7) + '-01'); d.setUTCMonth(d.getUTCMonth() + 1); return d2k(d); };
+  const mondayOf = k => addDays(k, -((k2d(k).getUTCDay() + 6) % 7));
+  const dayDiff = (a, b) => Math.round((k2d(b) - k2d(a)) / 86400000);
+  const fmtDay = (k, year) => { const d = k2d(k); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}` + (year ? ` ${d.getUTCFullYear()}` : ''); };
+  const fmtDayLong = k => { const d = k2d(k); return `${DOW[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+  const fmtMonth = k => { const d = k2d(k); return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+  const nowText = () => new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const matchVal = (val, fv) => !fv || (fv === NONE ? val === '' : val === fv);
+  const show = (el, on) => { el.hidden = !on; };
+  const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+  function call(fn, ...args) {
+    return new Promise((resolve, reject) => {
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(e => reject(e instanceof Error ? e : new Error(String(e && e.message || e))))[fn](...args);
+    });
+  }
+
+  // ───────────────────────── state ─────────────────────────
+  const S = {
+    meta: {}, headers: [], map: {}, today: localKey(new Date()), seats: null, seatIdx: null, log: [],
+    students: [], byRow: new Map(), quotas: [], quotaByLabel: {}, canon: {}, meritLabel: '', mgmtLabel: '',
+    digest: '', loaded: false, loading: false, demo: !HAS_GAS,
+    tab: 'overview',
+    f: { range: 'all', from: '', to: '', course: '', branch: '', quota: '', status: 'active', q: '' },
+    sort: { key: 'd', dir: -1 }, page: 0, pageSize: 50,
+    selected: new Set(), branchShowAll: false, dailyTable: false,
+    autoRefresh: true, timer: null, logQ: ''
+  };
+  const R = { range: 'today', from: '', to: '', course: '', branch: '', quota: '', secCourse: true, secBranch: true, secDay: true, secList: true, preset: 'today' };
+  const RANGES = [['all', 'All time'], ['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'This week'], ['last7', 'Last 7 days'],
+    ['month', 'This month'], ['last30', 'Last 30 days'], ['custom', 'Custom range…']];
+  const has = f => S.map[f] !== undefined && S.map[f] !== null;
+
+  // ───────────────────────── loading ─────────────────────────
+  async function load(opts) {
+    opts = opts || {};
+    if (S.loading) return;
+    S.loading = true;
+    setSync('syncing', S.loaded ? 'Syncing…' : 'Connecting…');
+    if (opts.visible && S.loaded) $('#main').classList.add('refreshing');
+    try {
+      const raw = HAS_GAS ? await call('getDashboardData', opts.force ? '' : S.digest) : demoPayload();
+      const res = JSON.parse(raw);
+      if (!res.unchanged) { ingest(res); renderAll(); }
+      setSync('ok', 'Live · synced ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', second: '2-digit' }));
+    } catch (err) {
+      setSync('error', 'Sync failed — will retry');
+      if (!S.loaded) showFatal(err);
+      else toast('Could not refresh: ' + (err.message || err));
+    } finally {
+      S.loading = false;
+      $('#main').classList.remove('refreshing');
+    }
+  }
+
+  function setSync(state, text) { $('#sync').dataset.state = state; $('#syncText').textContent = text; }
+
+  function showFatal(err) {
+    $('#loading').hidden = true;
+    const msg = (err && err.message) || String(err);
+    $('#banners').innerHTML = `<div class="banner error"><span class="ico">!</span><div><b>The dashboard could not read the master sheet.</b><br>${esc(msg)}<br>
+      <span class="muted">Check that the script is attached to the admission sheet (Extensions → Apps Script), that the sheet is a Google Sheet (not an .xlsx file), and that you have access to it.</span></div></div>`;
+  }
+
+  function ingest(res) {
+    S.digest = res.digest || '';
+    S.meta = res.meta || {};
+    const c = res.core || {};
+    S.headers = c.headers || [];
+    S.map = c.map || {};
+    S.today = c.today || S.today;
+    S.log = c.log || [];
+    const inactive = (S.meta.inactiveStatuses || []).map(norm).filter(Boolean);
+    const m = S.map;
+    const get = (v, f) => (m[f] !== undefined && m[f] !== null) ? String(v[m[f]] == null ? '' : v[m[f]]).trim() : '';
+    const list = (c.rows || []).map(row => {
+      const v = row.v || [];
+      const s = {
+        r: row.r, t: row.t || 0, d: row.d || '', v,
+        date: get(v, 'timestamp'), appNo: get(v, 'appNo'), name: get(v, 'name'),
+        course: get(v, 'course'), branch: get(v, 'branch'), quota: get(v, 'quota'),
+        mobile: get(v, 'mobile'), email: get(v, 'email'), gender: get(v, 'gender'),
+        community: get(v, 'community'), status: get(v, 'status')
+      };
+      const st = norm(s.status);
+      s.active = !st || !inactive.some(x => st.includes(x));
+      s.hay = norm(v.join(' '));
+      return s;
+    });
+    // One spelling per course / branch / quota ("b.e." and "B.E." count together).
+    S.canon = {};
+    ['course', 'branch', 'quota'].forEach(f => {
+      const spellings = new Map();
+      list.forEach(s => {
+        if (!s[f]) return;
+        const k = norm(s[f]);
+        const e = spellings.get(k) || new Map();
+        e.set(s[f], (e.get(s[f]) || 0) + 1);
+        spellings.set(k, e);
+      });
+      const canon = new Map();
+      spellings.forEach((e, k) => { let best = '', n = -1; e.forEach((cnt, label) => { if (cnt > n) { best = label; n = cnt; } }); canon.set(k, best); });
+      S.canon[f] = canon;
+      list.forEach(s => { if (s[f]) s[f] = canon.get(norm(s[f])); });
+    });
+    S.students = list;
+    S.byRow = new Map(list.map(s => [s.r, s]));
+    S.seats = c.seats || null;
+    assignQuotaColors();
+    buildSeatIndex();
+    S.selected.forEach(r => { if (!S.byRow.has(r)) S.selected.delete(r); });
+    S.loaded = true;
+  }
+
+  const canonLabel = (f, raw) => raw ? ((S.canon[f] && S.canon[f].get(norm(raw))) || String(raw).trim()) : '';
+
+  function assignQuotaColors() {
+    const labels = new Set(S.students.map(s => s.quota).filter(Boolean));
+    (S.seats || []).forEach(r => { if (r.quota) labels.add(canonLabel('quota', r.quota)); });
+    const all = Array.from(labels);
+    const merit = all.find(l => /merit|gov|counsel|single window|\bgq\b/i.test(l)) || '';
+    const mgmt = all.find(l => l !== merit && /manage|\bmq\b/i.test(l)) || '';
+    const rest = all.filter(l => l !== merit && l !== mgmt).sort((a, b) => a.localeCompare(b));
+    S.meritLabel = merit; S.mgmtLabel = mgmt;
+    const slots = [];
+    if (merit) slots.push([merit, 1]);
+    if (mgmt) slots.push([mgmt, 2]);
+    rest.forEach((l, i) => slots.push([l, i + 3]));
+    S.quotas = slots.map(([label, n]) => ({
+      label, name: label,
+      color: n <= 8 ? `var(--s${n})` : 'var(--none)',
+      ink: n === 4 ? 'var(--s4-ink)' : n <= 8 ? '#ffffff' : 'var(--none-ink)'
+    }));
+    if (S.students.some(s => !s.quota)) S.quotas.push({ label: '', name: 'Not specified', color: 'var(--none)', ink: 'var(--none-ink)' });
+    S.quotaByLabel = {};
+    S.quotas.forEach(q => { S.quotaByLabel[q.label] = q; });
+  }
+  const qInfo = label => S.quotaByLabel[label] || { label, name: label || 'Not specified', color: 'var(--none)', ink: 'var(--none-ink)' };
+
+  function buildSeatIndex() {
+    S.seatIdx = null;
+    if (!S.seats || !S.seats.length) return;
+    const idx = new Map();
+    S.seats.forEach(r => {
+      const course = canonLabel('course', r.course), branch = canonLabel('branch', r.branch);
+      const k = norm(course) + '|' + norm(branch);
+      let e = idx.get(k);
+      if (!e) idx.set(k, e = { course, branch, blank: 0, q: {} });
+      if (r.quota) { const ql = canonLabel('quota', r.quota); e.q[ql] = (e.q[ql] || 0) + r.intake; } else e.blank += r.intake;
+    });
+    idx.forEach(e => { const sum = Object.values(e.q).reduce((a, b) => a + b, 0); e.total = sum || e.blank; });
+    S.seatIdx = idx;
+  }
+
+  /** Sanctioned seats for any combination (null when the Seat Matrix has nothing for it). */
+  function intake(course, branch, quota) {
+    if (!S.seatIdx) return null;
+    let sum = 0, found = false;
+    S.seatIdx.forEach(e => {
+      if (course !== undefined && course !== null && norm(e.course) !== norm(course)) return;
+      if (branch !== undefined && branch !== null && norm(e.branch) !== norm(branch)) return;
+      if (quota) { if (e.q[quota] != null) { sum += e.q[quota]; found = true; } }
+      else { sum += e.total; found = true; }
+    });
+    return found ? sum : null;
+  }
+
+  // ───────────────────────── filtering & grouping ─────────────────────────
+  function bounds(range, from, to) {
+    const t = S.today;
+    switch (range) {
+      case 'today': return [t, t];
+      case 'yesterday': { const y = addDays(t, -1); return [y, y]; }
+      case 'week': return [mondayOf(t), t];
+      case 'last7': return [addDays(t, -6), t];
+      case 'month': return [t.slice(0, 8) + '01', t];
+      case 'last30': return [addDays(t, -29), t];
+      case 'custom': return [from || null, to || null];
+      default: return [null, null];
+    }
+  }
+  function rangeLabel(range, from, to) {
+    const [a, b] = bounds(range, from, to);
+    if (!a && !b) return range === 'custom' ? 'Custom range' : 'All admissions to date';
+    const name = range === 'custom' ? 'Custom range' : (RANGES.find(r => r[0] === range) || ['', ''])[1];
+    if (a && b && a === b) return `${name} · ${fmtDayLong(a)}`;
+    return `${name} · ${a ? fmtDay(a, !b || a.slice(0, 4) !== b.slice(0, 4)) : 'start'} – ${b ? fmtDay(b, true) : 'today'}`;
+  }
+
+  function filterStudents(f, ignoreDate) {
+    const [a, b] = ignoreDate ? [null, null] : bounds(f.range, f.from, f.to);
+    const terms = norm(f.q).split(' ').filter(Boolean);
+    return S.students.filter(s => {
+      if (f.status === 'active' && !s.active) return false;
+      if (f.status === 'inactive' && s.active) return false;
+      if (!matchVal(s.course, f.course) || !matchVal(s.branch, f.branch) || !matchVal(s.quota, f.quota)) return false;
+      if (a && (!s.d || s.d < a)) return false;
+      if (b && (!s.d || s.d > b)) return false;
+      if (terms.length && !terms.every(t => s.hay.includes(t))) return false;
+      return true;
+    });
+  }
+
+  function aggregate(list, keyFn) {
+    const m = new Map();
+    list.forEach(s => {
+      const k = keyFn(s);
+      let g = m.get(k);
+      if (!g) m.set(k, g = { key: k, total: 0, q: {}, course: s.course, branch: s.branch });
+      g.total++;
+      g.q[s.quota] = (g.q[s.quota] || 0) + 1;
+    });
+    return Array.from(m.values());
+  }
+  const byTotal = (a, b) => b.total - a.total || String(a.key).localeCompare(String(b.key), undefined, { numeric: true });
+  const quotasIn = list => S.quotas.filter(q => list.some(s => s.quota === q.label));
+  const labelOr = v => v || 'Not specified';
+
+  function countsBy(field, list) { const m = new Map(); list.forEach(s => m.set(s[field], (m.get(s[field]) || 0) + 1)); return m; }
+  function sortedKeys(m) { return Array.from(m.keys()).sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, undefined, { numeric: true })); }
+
+  // ───────────────────────── render: shell ─────────────────────────
+  function renderAll() {
+    $('#loading').hidden = true;
+    const meta = S.meta;
+    document.title = meta.title || 'Admissions Dashboard';
+    $('#title').textContent = meta.title || 'Admissions Dashboard';
+    show($('#inst'), !!meta.institution);
+    $('#inst').textContent = meta.institution || '';
+    $('#source').textContent = S.demo ? 'Sample data (preview)' : `${meta.spreadsheetName || 'Master sheet'} › ${meta.sheetName || ''} · ${fmtN(S.students.length)} rows`;
+    if (meta.spreadsheetUrl) { const a = $('#sheetLink'); a.href = meta.spreadsheetUrl + (meta.sheetGid != null ? '#gid=' + meta.sheetGid : ''); a.hidden = false; }
+    renderBanners();
+    renderFilterOptions();
+    renderFooter();
+    renderView();
+  }
+
+  function renderBanners() {
+    const out = [];
+    if (S.demo) out.push(['info', 'i', '<b>Preview with sample data.</b> Open the dashboard from the Google Sheet (menu <b>Admissions Dashboard → Open dashboard</b>) or from its web-app link to see live admissions.']);
+    const missing = [];
+    if (!has('course') && !has('branch')) missing.push('Course / Branch');
+    if (!has('quota')) missing.push('Quota (Merit / Management)');
+    if (!has('timestamp')) missing.push('Date / Timestamp');
+    if (missing.length) out.push(['warn', '!', `<b>Some columns were not found:</b> ${esc(missing.join(', '))}. Those parts of the dashboard are hidden. Use the sheet menu <b>Admissions Dashboard → Check column mapping</b>, then set the exact heading in <code>CONFIG.COLUMNS</code> at the top of Code.gs.`]);
+    if (S.loaded && !S.meta.canEdit && !S.demo) out.push(['info', 'i', '<b>View only.</b> Your account is not in the EDITORS list, so moving students is turned off.']);
+    $('#banners').innerHTML = out.map(([k, ico, html]) => `<div class="banner ${k}"><span class="ico" aria-hidden="true">${ico}</span><div>${html}</div></div>`).join('');
+  }
+
+  function renderFooter() {
+    const el = $('#footer');
+    el.hidden = false;
+    const labels = S.meta.fieldLabels || {};
+    const rows = Object.keys(labels).map(f => `<tr><td>${esc(labels[f])}</td><td>${has(f) ? '“' + esc(S.headers[S.map[f]]) + '”' : '<span class="muted">not found</span>'}</td></tr>`).join('');
+    el.innerHTML = `Data source: ${S.demo ? 'sample data' : `tab “${esc(S.meta.sheetName)}”, header row ${esc(S.meta.headerRow)}`} · ${fmtN(S.students.length)} rows · time zone ${esc(S.meta.timezone || '')}
+      ${S.seatIdx ? ` · seat matrix: “${esc(S.meta.seatSheet)}”` : ` · no “${esc(S.meta.seatSheet || 'Seat Matrix')}” tab (vacancies hidden)`}
+      ${rows ? `<details><summary>Column mapping</summary><table>${rows}</table></details>` : ''}`;
+  }
+
+  function fillSelect(sel, allLabel, entries, current) {
+    sel.innerHTML = (allLabel ? `<option value="">${esc(allLabel)}</option>` : '') + entries.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+    const ok = entries.some(e => e[0] === current);
+    sel.value = ok ? current : (allLabel ? '' : (entries[0] ? entries[0][0] : ''));
+    return sel.value;
+  }
+
+  function renderFilterOptions() {
+    const f = S.f;
+    const base = S.students.filter(s => f.status === 'all' || (f.status === 'active' ? s.active : !s.active));
+    if (!$('#fRange').options.length) fillSelect($('#fRange'), '', RANGES, 'all');
+    $('#fRange').value = f.range;
+    show($('#fCustom'), f.range === 'custom');
+    const cc = countsBy('course', base);
+    f.course = fillSelect($('#fCourse'), 'All courses', sortedKeys(cc).map(k => [k || NONE, `${labelOr(k)} (${fmtN(cc.get(k))})`]), f.course);
+    const inCourse = base.filter(s => matchVal(s.course, f.course));
+    const bc = countsBy('branch', inCourse);
+    f.branch = fillSelect($('#fBranch'), 'All branches', sortedKeys(bc).map(k => [k || NONE, `${labelOr(k)} (${fmtN(bc.get(k))})`]), f.branch);
+    const qc = countsBy('quota', base);
+    f.quota = fillSelect($('#fQuota'), 'All quotas', S.quotas.filter(q => qc.has(q.label)).map(q => [q.label || NONE, `${q.name} (${fmtN(qc.get(q.label))})`]), f.quota);
+    show($('#fCourse'), has('course'));
+    show($('#fBranch'), has('branch'));
+    show($('#fQuota'), has('quota'));
+    show($('#fStatus'), has('status'));
+    $('#fStatus').value = f.status;
+    show($('#fReset'), f.range !== 'all' || !!f.course || !!f.branch || !!f.quota || !!f.q || f.status !== 'active');
+    $('#tabCount').textContent = fmtN(filterStudents(f).length);
+  }
+
+  function setTab(t) {
+    S.tab = t;
+    $$('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+    show($('#filters'), t === 'overview' || t === 'students');
+    renderView();
+  }
+
+  function renderView() {
+    if (!S.loaded) return;
+    ['overview', 'students', 'reports', 'log'].forEach(v => show($('#view-' + v), v === S.tab));
+    tipHide();
+    if (S.tab === 'overview') renderOverview();
+    else if (S.tab === 'students') renderStudents();
+    else if (S.tab === 'reports') renderReportBuilder();
+    else renderLog();
+  }
+
+  function onFilterChange() {
+    S.page = 0;
+    renderFilterOptions();
+    renderView();
+  }
+
+  // ───────────────────────── render: overview ─────────────────────────
+  function describe(f) {
+    const parts = [];
+    if (f.course) parts.push(f.course === NONE ? 'Course not specified' : f.course);
+    if (f.branch) parts.push(f.branch === NONE ? 'Branch not specified' : f.branch);
+    if (f.quota) parts.push(qInfo(f.quota === NONE ? '' : f.quota).name);
+    if (!parts.length) parts.push(has('course') ? 'All courses' : 'All students');
+    parts.push(f.range === 'all' ? 'admissions to date' : rangeLabel(f.range, f.from, f.to));
+    if (f.status === 'inactive') parts.push('cancelled / withdrawn');
+    return parts.join(' · ');
+  }
+
+  function renderOverview() {
+    const f = S.f;
+    const list = filterStudents(f);
+    const noDate = filterStudents(f, true);
+    $('#kTotal').textContent = fmtN(list.length);
+    $('#kTotalSub').textContent = describe(f);
+    renderQuotaBar(list);
+
+    if (has('timestamp')) {
+      const t = S.today, cnt = (a, b) => noDate.reduce((n, s) => n + (s.d && s.d >= a && s.d <= b ? 1 : 0), 0);
+      setTile('#kToday', '#kTodayDelta', cnt(t, t), cnt(addDays(t, -1), addDays(t, -1)), 'yesterday');
+      setTile('#k7', '#k7Delta', cnt(addDays(t, -6), t), cnt(addDays(t, -13), addDays(t, -7)), 'previous 7 days');
+    } else {
+      ['#kToday', '#k7'].forEach(id => { $(id).textContent = '–'; });
+      $('#kTodayDelta').textContent = $('#k7Delta').textContent = 'No date column found';
+    }
+    renderSeatTile(noDate);
+    renderCourseChart(list);
+    renderBranchChart(list);
+    renderDaily(list);
+    renderCourseTable(list, noDate);
+    renderBranchTable(list, noDate);
+  }
+
+  function setTile(numSel, deltaSel, value, prev, vs) {
+    $(numSel).textContent = fmtN(value);
+    const d = value - prev, el = $(deltaSel);
+    el.className = 'delta' + (d > 0 ? ' up' : '');
+    el.textContent = d > 0 ? `▲ ${fmtN(d)} vs ${vs}` : d < 0 ? `▼ ${fmtN(-d)} vs ${vs}` : `Same as ${vs}`;
+  }
+
+  function renderSeatTile(noDate) {
+    const f = S.f;
+    const cap = intake(f.course ? (f.course === NONE ? '' : f.course) : null, f.branch ? (f.branch === NONE ? '' : f.branch) : null, f.quota && f.quota !== NONE ? f.quota : '');
+    const meter = $('#kSeatMeter');
+    if (cap) {
+      const filled = noDate.length;
+      $('#kSeatLabel').textContent = 'Seats filled';
+      $('#kSeat').innerHTML = `${fmtN(filled)}<small> / ${fmtN(cap)}</small>`;
+      meter.hidden = false;
+      meter.firstElementChild.style.width = Math.min(100, pct(filled, cap)) + '%';
+      $('#kSeatSub').className = 'delta';
+      $('#kSeatSub').innerHTML = filled > cap ? `<span class="over">⚠ ${fmtN(filled - cap)} over intake</span>` : `${fmtN(cap - filled)} vacant · ${pct(filled, cap)}% filled`;
+    } else {
+      meter.hidden = true;
+      const nC = new Set(noDate.map(s => s.course)).size, nB = new Set(noDate.map(s => s.course + '|' + s.branch)).size;
+      $('#kSeatLabel').textContent = has('branch') ? 'Courses · branches' : 'Courses';
+      $('#kSeat').textContent = has('branch') ? `${nC} · ${nB}` : String(nC);
+      $('#kSeatSub').className = 'delta';
+      $('#kSeatSub').textContent = S.seatIdx ? 'No intake set for this selection' : 'Add a Seat Matrix tab to see vacancies';
+    }
+  }
+
+  function renderQuotaBar(list) {
+    const bar = $('#quotaBar'), legend = $('#quotaLegend');
+    bar.replaceChildren(); legend.replaceChildren();
+    if (!has('quota')) { bar.hidden = true; legend.hidden = true; return; }
+    bar.hidden = false; legend.hidden = false;
+    const total = list.length;
+    if (!total) { bar.innerHTML = '<div class="segbar-empty"></div>'; legend.textContent = 'No admissions in this selection'; return; }
+    const parts = S.quotas.map(q => ({ q, n: list.reduce((c, s) => c + (s.quota === q.label ? 1 : 0), 0) })).filter(p => p.n > 0);
+    parts.forEach(p => {
+      const share = pct(p.n, total);
+      const b = document.createElement('div');
+      b.className = 'blk'; b.tabIndex = 0;
+      b.style.flex = `${p.n} 1 0`; b.style.background = p.q.color; b.style.color = p.q.ink;
+      b.textContent = share + '%';
+      b.setAttribute('aria-label', `${p.q.name}: ${fmtN(p.n)} students, ${share}%`);
+      const tipFn = e => tipAt(e, null, [{ color: p.q.color, value: fmtN(p.n), label: `${p.q.name} · ${share}%` }]);
+      b.addEventListener('pointermove', tipFn); b.addEventListener('focus', tipFn);
+      b.addEventListener('pointerleave', tipHide); b.addEventListener('blur', tipHide);
+      bar.appendChild(b);
+      const lg = document.createElement('span');
+      lg.className = 'lg';
+      lg.innerHTML = `<i class="sw" style="background:${p.q.color}"></i><span></span> <b>${fmtN(p.n)}</b>`;
+      lg.children[1].textContent = p.q.name;
+      legend.appendChild(lg);
+    });
+    requestAnimationFrame(() => $$('.blk', bar).forEach(b => { if (b.scrollWidth > b.clientWidth + 0.5) b.textContent = ''; }));
+  }
+
+  function legendFor(el, list) {
+    const qs = quotasIn(list);
+    el.innerHTML = qs.length > 1 ? qs.map(q => `<span class="lg"><i class="sw" style="background:${q.color}"></i>${esc(q.name)}</span>`).join('') : '';
+  }
+
+  function renderHBars(el, groups, o) {
+    el.replaceChildren();
+    if (!groups.length) { el.innerHTML = '<div class="empty">No admissions match these filters.</div>'; return; }
+    const max = Math.max(1, ...groups.map(g => g.total));
+    const wrap = document.createElement('div');
+    wrap.className = 'hbar';
+    groups.forEach(g => {
+      const row = document.createElement('div');
+      row.className = 'hrow' + (o.isActive && o.isActive(g) ? ' active' : '');
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
+      const main = o.label(g), sub = o.sub ? o.sub(g) : '';
+      const segs = S.quotas.filter(q => g.q[q.label]).map(q => `<span class="seg" data-q="${esc(q.label)}" style="flex:${g.q[q.label]} 1 0;background:${q.color}"></span>`).join('');
+      row.innerHTML = `<div class="hlabel"><span class="hmain"></span>${sub ? '<span class="hsub"></span>' : ''}</div>
+        <div class="htrack"><div class="hfill" style="width:calc((100% - 56px) * ${(g.total / max).toFixed(4)})">${segs}</div><span class="hval">${fmtN(g.total)}</span></div>`;
+      row.querySelector('.hmain').textContent = main;
+      row.querySelector('.hmain').title = main;
+      if (sub) row.querySelector('.hsub').textContent = sub;
+      const ctx = sub ? `${main} · ${sub}` : main;
+      row.setAttribute('aria-label', `${ctx}: ${fmtN(g.total)} admitted` + S.quotas.filter(q => g.q[q.label]).map(q => `, ${q.name} ${g.q[q.label]}`).join(''));
+      row.querySelectorAll('.seg').forEach(seg => {
+        const q = qInfo(seg.dataset.q);
+        const n = g.q[seg.dataset.q];
+        seg.addEventListener('pointermove', e => tipAt(e, ctx, [{ color: q.color, value: fmtN(n), label: `${q.name} · ${pct(n, g.total)}% of ${fmtN(g.total)}` }]));
+        seg.addEventListener('pointerleave', tipHide);
+      });
+      row.addEventListener('focus', () => tipAtEl(row, ctx, S.quotas.filter(q => g.q[q.label]).map(q => ({ color: q.color, value: fmtN(g.q[q.label]), label: q.name }))));
+      row.addEventListener('blur', tipHide);
+      if (o.onClick) {
+        row.addEventListener('click', () => { tipHide(); o.onClick(g); });
+        row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tipHide(); o.onClick(g); } });
+      }
+      wrap.appendChild(row);
+    });
+    el.appendChild(wrap);
+  }
+
+  function renderCourseChart(list) {
+    show($('#courseCard'), has('course'));
+    if (!has('course')) return;
+    legendFor($('#courseLegend'), list);
+    const groups = aggregate(list, s => s.course).sort(byTotal);
+    renderHBars($('#courseChart'), groups, {
+      label: g => labelOr(g.key),
+      sub: g => has('branch') ? (n => `${n} branch${n === 1 ? '' : 'es'}`)(new Set(list.filter(s => s.course === g.key).map(s => s.branch)).size) : '',
+      isActive: g => S.f.course && matchVal(g.key, S.f.course),
+      onClick: g => { const v = g.key || NONE; S.f.course = S.f.course === v ? '' : v; S.f.branch = ''; onFilterChange(); }
+    });
+  }
+
+  function renderBranchChart(list) {
+    show($('#branchCard'), has('branch'));
+    if (!has('branch')) return;
+    legendFor($('#branchLegend'), list);
+    const multi = new Set(list.map(s => s.course)).size > 1;
+    const groups = aggregate(list, s => s.course + '\u0001' + s.branch).sort(byTotal);
+    const LIMIT = 12;
+    const shown = S.branchShowAll ? groups : groups.slice(0, LIMIT);
+    renderHBars($('#branchChart'), shown, {
+      label: g => labelOr(g.branch),
+      sub: g => (multi && has('course')) ? labelOr(g.course) : '',
+      isActive: g => S.f.branch && matchVal(g.branch, S.f.branch),
+      onClick: g => { S.f.course = has('course') ? (g.course || NONE) : ''; S.f.branch = g.branch || NONE; onFilterChange(); }
+    });
+    const more = $('#branchMore');
+    more.hidden = groups.length <= LIMIT;
+    more.textContent = S.branchShowAll ? 'Show top 12 only' : `Show all ${groups.length} branches`;
+  }
+
+  function buildBuckets(list, f) {
+    const dated = list.filter(s => s.d);
+    let [a, b] = bounds(f.range, f.from, f.to);
+    if (!dated.length && (!a || !b)) return { buckets: [], unit: 'day' };
+    if (!a) a = dated.reduce((m, s) => s.d < m ? s.d : m, dated[0].d);
+    if (!b) b = dated.reduce((m, s) => s.d > m ? s.d : m, dated[0].d);
+    if (b < a) { const t = a; a = b; b = t; }
+    const span = dayDiff(a, b) + 1;
+    const unit = span <= 62 ? 'day' : span <= 400 ? 'week' : 'month';
+    const keyOf = d => unit === 'day' ? d : unit === 'week' ? mondayOf(d) : d.slice(0, 7) + '-01';
+    const step = k => unit === 'day' ? addDays(k, 1) : unit === 'week' ? addDays(k, 7) : addMonth(k);
+    const map = new Map();
+    for (let k = keyOf(a); k <= b; k = step(k)) map.set(k, { key: k, total: 0, q: {} });
+    dated.forEach(s => { const g = map.get(keyOf(s.d)); if (g) { g.total++; g.q[s.quota] = (g.q[s.quota] || 0) + 1; } });
+    return { buckets: Array.from(map.values()), unit, a, b };
+  }
+  const bucketLabel = (k, unit) => unit === 'day' ? fmtDay(k) : unit === 'week' ? 'w/c ' + fmtDay(k) : fmtMonth(k);
+  const bucketHead = (k, unit) => unit === 'day' ? fmtDayLong(k) : unit === 'week' ? `Week of ${fmtDay(k, true)}` : fmtMonth(k);
+
+  function niceTicks(max) {
+    if (max <= 0) return [0, 1];
+    const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = Math.max(1, [1, 2, 5, 10].map(m => m * p).find(s => s >= raw));
+    const top = Math.ceil(max / step) * step, out = [];
+    for (let v = 0; v <= top + 1e-9; v += step) out.push(Math.round(v));
+    return out;
+  }
+
+  function renderDaily(list) {
+    show($('#dailyCard'), has('timestamp'));
+    if (!has('timestamp')) return;
+    const { buckets, unit, a, b } = buildBuckets(list, S.f);
+    $('#dailyTitle').textContent = unit === 'day' ? 'Daily admissions' : unit === 'week' ? 'Weekly admissions' : 'Monthly admissions';
+    $('#dailySub').textContent = buckets.length ? `${fmtDay(a, a.slice(0, 4) !== b.slice(0, 4))} – ${fmtDay(b, true)} · ${fmtN(buckets.reduce((n, x) => n + x.total, 0))} admitted` : '';
+    $('#dailyToggle').textContent = S.dailyTable ? 'Show chart' : 'Show table';
+    show($('#dailyChart'), !S.dailyTable);
+    show($('#dailyTable'), S.dailyTable);
+    const el = $('#dailyChart');
+    if (!buckets.length) { el.innerHTML = '<div class="empty">No dated admissions in this selection.</div>'; $('#dailyTable').innerHTML = ''; return; }
+    // table view
+    const qs = quotasIn(list);
+    $('#dailyTable').innerHTML = tableHTML(
+      [{ label: unit === 'day' ? 'Date' : unit === 'week' ? 'Week' : 'Month' }].concat(qs.map(q => ({ label: q.name, num: true })), [{ label: 'Total', num: true }]),
+      buckets.slice().reverse().map(x => [esc(bucketHead(x.key, unit))].concat(qs.map(q => fmtN(x.q[q.label] || 0)), [fmtN(x.total)])));
+    // chart
+    const max = Math.max(...buckets.map(x => x.total));
+    const ticks = niceTicks(max), top = ticks[ticks.length - 1];
+    const peak = max > 0 ? buckets.map(x => x.total).lastIndexOf(max) : -1;
+    const every = Math.ceil(buckets.length / 10);
+    const h = v => (v / top * 100).toFixed(3) + '%';
+    el.innerHTML = `<div class="cchart" role="img" aria-label="${esc($('#dailyTitle').textContent)}: peak ${fmtN(max)}">
+      <div class="cplot">
+        ${ticks.map(t => `<div class="gl${t === 0 ? ' zero' : ''}" style="bottom:${h(t)}"><span>${fmtN(t)}</span></div>`).join('')}
+        <div class="ccols">${buckets.map((x, i) => `<div class="cslot" data-i="${i}"><div class="cbar" style="height:${h(x.total)}"></div>${i === peak ? `<span class="cval" style="bottom:${h(x.total)}">${fmtN(x.total)}</span>` : ''}</div>`).join('')}</div>
+      </div>
+      <div class="cx">${buckets.map((x, i) => `<div>${(buckets.length - 1 - i) % every === 0 ? `<span>${esc(bucketLabel(x.key, unit))}</span>` : ''}</div>`).join('')}</div>
+    </div>`;
+    $$('.cslot', el).forEach(slot => {
+      const x = buckets[+slot.dataset.i];
+      const rows = [{ value: fmtN(x.total), label: 'admitted' }].concat(qs.filter(q => x.q[q.label]).map(q => ({ color: q.color, value: fmtN(x.q[q.label]), label: q.name })));
+      slot.addEventListener('pointermove', e => tipAt(e, bucketHead(x.key, unit), rows));
+      slot.addEventListener('pointerleave', tipHide);
+    });
+  }
+
+  function tableHTML(cols, rows, totalRow, rowAttrs) {
+    const th = cols.map(c => `<th class="${c.num ? 'num' : ''}">${esc(c.label)}</th>`).join('');
+    const td = (r, i) => r.map((v, j) => `<td class="${cols[j] && cols[j].num ? 'num' : ''}">${v}</td>`).join('');
+    return `<table class="data"><thead><tr>${th}</tr></thead><tbody>${rows.map((r, i) => `<tr ${rowAttrs ? rowAttrs(i) : ''}>${td(r, i)}</tr>`).join('')}${totalRow ? `<tr class="total">${td(totalRow)}</tr>` : ''}</tbody></table>`;
+  }
+
+  const vacancyCell = (cap, filled) => cap == null ? '<span class="muted">—</span>' : (cap - filled < 0 ? `<span class="over" title="Admitted exceeds intake">⚠ ${fmtN(filled - cap)} over</span>` : fmtN(cap - filled));
+  const quotaFilter = () => (S.f.quota && S.f.quota !== NONE ? S.f.quota : '');
+
+  function seatColumns(rows, capFn, filledFn) {
+    // returns [intake, vacant, filled%] cells for each row
+    return rows.map(g => {
+      const cap = capFn(g), filled = filledFn(g);
+      return [cap == null ? '<span class="muted">—</span>' : fmtN(cap), vacancyCell(cap, filled), cap ? pct(filled, cap) + '%' : '<span class="muted">—</span>'];
+    });
+  }
+
+  function renderCourseTable(list, noDate) {
+    show($('#courseTableCard'), has('course'));
+    if (!has('course')) return;
+    const qs = quotasIn(list);
+    const groups = aggregate(list, s => s.course).sort(byTotal);
+    const seat = !!S.seatIdx;
+    const allTime = seat ? new Map(aggregate(noDate, s => s.course).map(g => [g.key, g.total])) : null;
+    const cols = [{ label: 'Course' }].concat(qs.map(q => ({ label: q.name, num: true })), [{ label: 'Total', num: true }]);
+    if (seat) cols.push({ label: 'Intake', num: true }, { label: 'Vacant', num: true }, { label: 'Filled', num: true });
+    const seatCells = seat ? seatColumns(groups, g => intake(g.key, null, quotaFilter()), g => allTime.get(g.key) || 0) : [];
+    const rows = groups.map((g, i) => [esc(labelOr(g.key))].concat(qs.map(q => fmtN(g.q[q.label] || 0)), [`<b>${fmtN(g.total)}</b>`], seatCells[i] || []));
+    let total = null;
+    if (groups.length > 1) {
+      total = ['Total'].concat(qs.map(q => fmtN(list.filter(s => s.quota === q.label).length)), [fmtN(list.length)]);
+      if (seat) {
+        const cap = groups.reduce((n, g) => n + (intake(g.key, null, quotaFilter()) || 0), 0);
+        const filled = groups.reduce((n, g) => n + (intake(g.key, null, quotaFilter()) != null ? (allTime.get(g.key) || 0) : 0), 0);
+        total.push(cap ? fmtN(cap) : '—', cap ? vacancyCell(cap, filled) : '—', cap ? pct(filled, cap) + '%' : '—');
+      }
+    }
+    $('#courseTable').innerHTML = groups.length ? tableHTML(cols, rows, total, i => `class="click" data-course="${esc(groups[i].key || NONE)}"`) : '<div class="empty">No admissions match these filters.</div>';
+    const note = $('#courseTableNote');
+    note.hidden = !(seat && S.f.range !== 'all');
+    note.textContent = 'Vacant and Filled count every admission to date, whatever date range is selected.';
+  }
+
+  function renderBranchTable(list, noDate) {
+    show($('#branchTableCard'), has('branch'));
+    if (!has('branch')) return;
+    const qs = quotasIn(list);
+    const key = s => s.course + '\u0001' + s.branch;
+    const courseTotals = new Map(aggregate(list, s => s.course).map(g => [g.key, g.total]));
+    const groups = aggregate(list, key).sort((a, b) => (courseTotals.get(b.course) - courseTotals.get(a.course)) || a.course.localeCompare(b.course) || byTotal(a, b));
+    const seat = !!S.seatIdx;
+    const allTime = seat ? new Map(aggregate(noDate, key).map(g => [g.key, g.total])) : null;
+    const cols = (has('course') ? [{ label: 'Course' }] : []).concat([{ label: 'Branch' }], qs.map(q => ({ label: q.name, num: true })), [{ label: 'Total', num: true }]);
+    if (seat) cols.push({ label: 'Intake', num: true }, { label: 'Vacant', num: true }, { label: 'Filled', num: true });
+    const seatCells = seat ? seatColumns(groups, g => intake(g.course, g.branch, quotaFilter()), g => allTime.get(g.key) || 0) : [];
+    let prevCourse = null;
+    const rows = groups.map((g, i) => {
+      const courseCell = g.course === prevCourse ? '' : esc(labelOr(g.course));
+      prevCourse = g.course;
+      return (has('course') ? [courseCell] : []).concat([esc(labelOr(g.branch))], qs.map(q => fmtN(g.q[q.label] || 0)), [`<b>${fmtN(g.total)}</b>`], seatCells[i] || []);
+    });
+    $('#branchTable').innerHTML = groups.length ? tableHTML(cols, rows, null, i => `class="click" data-course="${esc(groups[i].course || NONE)}" data-branch="${esc(groups[i].branch || NONE)}"`) : '<div class="empty">No admissions match these filters.</div>';
+    const note = $('#branchTableNote');
+    note.hidden = !(seat && S.f.range !== 'all');
+    note.textContent = 'Vacant and Filled count every admission to date, whatever date range is selected.';
+  }
+
+  // ───────────────────────── render: students ─────────────────────────
+  const quotaPill = label => { const q = qInfo(label); return `<span class="pill"><i style="background:${q.color}"></i>${esc(q.name)}</span>`; };
+  const ST_COLS = [
+    { key: 'd', field: 'timestamp', label: 'Date', html: s => s.d ? esc(fmtDay(s.d, true)) : esc(s.date), sort: s => s.t || 0 },
+    { key: 'appNo', field: 'appNo', label: 'Application no', html: s => esc(s.appNo) },
+    { key: 'name', field: 'name', label: 'Student name', html: s => `<b style="font-weight:560">${esc(s.name)}</b>` },
+    { key: 'course', field: 'course', label: 'Course', html: s => esc(s.course) },
+    { key: 'branch', field: 'branch', label: 'Branch', html: s => esc(s.branch) },
+    { key: 'quota', field: 'quota', label: 'Quota', html: s => quotaPill(s.quota) },
+    { key: 'community', field: 'community', label: 'Community', html: s => esc(s.community) },
+    { key: 'mobile', field: 'mobile', label: 'Mobile', html: s => esc(s.mobile) },
+    { key: 'status', field: 'status', label: 'Status', html: s => s.active ? esc(s.status) : `<span class="over">${esc(s.status)}</span>` }
+  ];
+  const canMove = () => !!S.meta.canEdit && (has('quota') || has('course') || has('branch'));
+
+  function sortedStudents() {
+    const list = filterStudents(S.f);
+    const col = ST_COLS.find(c => c.key === S.sort.key);
+    const val = col && col.sort ? col.sort : (s => s[S.sort.key] == null ? s.r : s[S.sort.key]);
+    const dir = S.sort.dir;
+    return list.sort((a, b) => {
+      const x = val(a), y = val(b);
+      const c = (typeof x === 'number' && typeof y === 'number') ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true, sensitivity: 'base' });
+      return (c || a.r - b.r) * dir;
+    });
+  }
+
+  function renderStudents() {
+    if (!has('timestamp') && S.sort.key === 'd') S.sort = { key: 'r', dir: -1 };
+    const list = sortedStudents();
+    const cols = ST_COLS.filter(c => has(c.field));
+    if (!has('name')) cols.unshift({ key: 'r', label: 'Sheet row', html: s => 'Row ' + s.r, sort: s => s.r });
+    const size = S.pageSize === 0 ? list.length || 1 : S.pageSize;
+    const pages = Math.max(1, Math.ceil(list.length / size));
+    S.page = Math.min(S.page, pages - 1);
+    const pageRows = list.slice(S.page * size, S.page * size + size);
+    const moveOK = canMove();
+    const allOnPage = pageRows.length > 0 && pageRows.every(s => S.selected.has(s.r));
+    const head = (moveOK ? `<th class="chk"><input type="checkbox" id="stAllPage" aria-label="Select all on this page" ${allOnPage ? 'checked' : ''}></th>` : '') +
+      cols.map(c => {
+        const on = S.sort.key === c.key;
+        return `<th aria-sort="${on ? (S.sort.dir > 0 ? 'ascending' : 'descending') : 'none'}"><button class="sort" type="button" data-sort="${c.key}">${esc(c.label)}<span class="sort-ind">${on ? (S.sort.dir > 0 ? '↑' : '↓') : ''}</span></button></th>`;
+      }).join('') + (moveOK ? '<th></th>' : '');
+    const body = pageRows.map(s => `<tr class="click${S.selected.has(s.r) ? ' sel' : ''}" data-r="${s.r}">` +
+      (moveOK ? `<td class="chk"><input type="checkbox" data-pick="${s.r}" aria-label="Select ${esc(s.name || 'row ' + s.r)}" ${S.selected.has(s.r) ? 'checked' : ''}></td>` : '') +
+      cols.map(c => `<td>${c.html(s)}</td>`).join('') +
+      (moveOK ? `<td class="num"><button class="btn ghost sm" type="button" data-move="${s.r}">Move</button></td>` : '') + '</tr>').join('');
+    $('#stTable').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body || `<tr><td colspan="${cols.length + 2}"><div class="empty">No students match these filters.</div></td></tr>`}</tbody>`;
+    $('#stCount').textContent = `${fmtN(list.length)} student${list.length === 1 ? '' : 's'}`;
+    const from = list.length ? S.page * size + 1 : 0, to = Math.min(list.length, (S.page + 1) * size);
+    $('#stPager').innerHTML = `<span>${fmtN(from)}–${fmtN(to)} of ${fmtN(list.length)}</span>
+      <button class="btn ghost sm" type="button" data-page="-1" ${S.page === 0 ? 'disabled' : ''}>‹ Previous</button>
+      <button class="btn ghost sm" type="button" data-page="1" ${S.page >= pages - 1 ? 'disabled' : ''}>Next ›</button>
+      <label>Rows per page <select id="stSize">${[25, 50, 100, 250, 0].map(n => `<option value="${n}" ${S.pageSize === n ? 'selected' : ''}>${n || 'All'}</option>`).join('')}</select></label>`;
+    S.stTotal = list.length;
+    updateSelectionUI();
+  }
+
+  /** Refreshes the selection bar and Move button without redrawing the table. */
+  function updateSelectionUI() {
+    const n = S.selected.size, moveOK = canMove();
+    const boxes = $$('input[data-pick]', $('#stTable'));
+    const allOnPage = boxes.length > 0 && boxes.every(b => b.checked);
+    const head = $('#stAllPage');
+    if (head) { head.checked = allOnPage; head.indeterminate = !allOnPage && boxes.some(b => b.checked); }
+    show($('#stSel'), n > 0);
+    $('#stSelText').textContent = `${fmtN(n)} selected`;
+    const allBtn = $('#stSelAll');
+    allBtn.hidden = !(allOnPage && S.stTotal > n);
+    allBtn.textContent = `Select all ${fmtN(S.stTotal)} matching`;
+    $('#stMove').disabled = !(moveOK && n > 0);
+    $('#stMove').hidden = !moveOK;
+    $('#stMove').textContent = n ? `Move ${fmtN(n)} selected…` : 'Move selected…';
+  }
+
+  function downloadCSV(name, rows) {
+    const cell = v => {
+      let s = String(v == null ? '' : v);
+      if (/^[=@]/.test(s) || /^[+\-][^0-9]/.test(s)) s = "'" + s;          // keep spreadsheet formulas from running
+      return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    const csv = '﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = name.replace(/[\\/:*?"<>|]+/g, '-') + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  // ───────────────────────── drawer ─────────────────────────
+  function openDrawer(s) {
+    const d = $('#drawer');
+    const rowUrl = S.meta.spreadsheetUrl ? `${S.meta.spreadsheetUrl}#gid=${S.meta.sheetGid}&range=A${s.r}` : '';
+    const history = S.log.filter(x => x.r === s.r && norm(x.name) === norm(s.name));
+    d.innerHTML = `<div class="dr-head"><div>
+        <div class="label">${esc([s.course, s.branch].filter(Boolean).join(' · ') || 'Sheet row ' + s.r)}</div>
+        <h2>${esc(s.name || 'Row ' + s.r)}</h2>${has('quota') ? quotaPill(s.quota) : ''}${!s.active ? ` <span class="over">${esc(s.status)}</span>` : ''}
+      </div><button class="icon-btn" type="button" data-close aria-label="Close">✕</button></div>
+      <div class="dr-actions">
+        ${canMove() ? `<button class="btn" type="button" data-move="${s.r}">Move student…</button>` : ''}
+        ${rowUrl ? `<a class="btn ghost" href="${esc(rowUrl)}" target="_blank" rel="noopener">Open row in sheet ↗</a>` : ''}
+      </div>
+      <div class="dr-body">
+        <dl class="kv">${S.headers.map((h, i) => `<div><dt>${esc(h || 'Column ' + (i + 1))}</dt><dd>${s.v[i] !== '' && s.v[i] != null ? esc(s.v[i]) : '<span class="muted">—</span>'}</dd></div>`).join('')}</dl>
+        ${history.length ? `<div class="history"><h3>Movement history</h3><ul>${history.map(x => `<li>${esc(x.when)} — ${esc(changeText(x))}${x.reason ? ` <span class="muted">(${esc(x.reason)})</span>` : ''} <span class="muted">by ${esc(x.by)}</span></li>`).join('')}</ul></div>` : ''}
+      </div>`;
+    d.hidden = false; $('#scrim').hidden = false;
+    d.querySelector('[data-close]').focus();
+  }
+  function closeDrawer() { $('#drawer').hidden = true; if ($('#modal').hidden) $('#scrim').hidden = true; }
+
+  // ───────────────────────── move dialog ─────────────────────────
+  function branchesFor(course) {
+    const set = new Set();
+    S.students.forEach(s => { if ((course == null || s.course === course) && s.branch) set.add(s.branch); });
+    if (S.seatIdx) S.seatIdx.forEach(e => { if ((course == null || norm(e.course) === norm(course)) && e.branch) set.add(e.branch); });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  }
+  function allCourses() {
+    const set = new Set(S.students.map(s => s.course).filter(Boolean));
+    if (S.seatIdx) S.seatIdx.forEach(e => { if (e.course) set.add(e.course); });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  }
+  function quotaOptions() {
+    const out = S.quotas.filter(q => q.label).map(q => q.label);
+    (S.meta.quotaOptions || []).forEach(o => {
+      const n = norm(o);
+      if (!out.some(x => norm(x).includes(n) || n.includes(norm(x)))) out.push(o);
+    });
+    return out;
+  }
+
+  function openMove(rows) {
+    rows = rows.filter(Boolean);
+    if (!rows.length || !canMove()) return;
+    closeDrawer();
+    const uniq = (f) => Array.from(new Set(rows.map(s => s[f])));
+    const curQuotas = uniq('quota'), curCourses = uniq('course');
+    let preQuota = '';
+    if (curQuotas.length === 1 && S.meritLabel && S.mgmtLabel) {
+      if (curQuotas[0] === S.mgmtLabel) preQuota = S.meritLabel;
+      else if (curQuotas[0] === S.meritLabel) preQuota = S.mgmtLabel;
+    }
+    const opt = (v, l, sel) => `<option value="${esc(v)}" ${sel ? 'selected' : ''}>${esc(l)}</option>`;
+    const card = $('#modalCard');
+    card.setAttribute('aria-label', 'Move students');
+    card.innerHTML = `
+      <h2>Move ${rows.length === 1 ? esc(rows[0].name || 'student') : fmtN(rows.length) + ' students'}</h2>
+      <div class="muted">Changes are written to the master sheet and recorded in the “${esc(S.meta.logSheet || 'Movement Log')}” tab.</div>
+      <div class="move-list">${rows.slice(0, 50).map(s => `<div><span>${esc(s.name || 'Row ' + s.r)}${s.appNo ? ` <span class="muted">· ${esc(s.appNo)}</span>` : ''}</span><span class="muted">${esc([s.course, s.branch].filter(Boolean).join(' · '))}${has('quota') ? ' · ' + esc(qInfo(s.quota).name) : ''}</span></div>`).join('')}${rows.length > 50 ? `<div class="muted">…and ${fmtN(rows.length - 50)} more</div>` : ''}</div>
+      <div class="form-grid">
+        ${has('quota') ? `<label>New quota<select id="mQuota">${opt('', 'Keep current')}${quotaOptions().map(q => opt(q, q, q === preQuota)).join('')}</select></label>` : ''}
+        ${has('course') ? `<label>New course<select id="mCourse">${opt('', 'Keep current')}${allCourses().map(c => opt(c, c)).join('')}</select></label>` : ''}
+        ${has('branch') ? `<label>New branch<select id="mBranch"></select></label>` : ''}
+        <label class="full">Reason / remarks (saved in the log)<input type="text" id="mReason" maxlength="300" placeholder="e.g. Allotted under merit in counselling round 2"></label>
+      </div>
+      <div class="move-summary" id="mSummary"></div>
+      <div class="seat-lines" id="mSeats"></div>
+      <div class="modal-actions"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn" type="button" id="mConfirm" disabled>Move</button></div>`;
+    const fillBranches = () => {
+      const sel = $('#mBranch'); if (!sel) return;
+      const tc = $('#mCourse') ? $('#mCourse').value : '';
+      const course = tc || (curCourses.length === 1 ? curCourses[0] : null);
+      const prev = sel.value;
+      sel.innerHTML = opt('', tc ? 'Choose branch…' : 'Keep current') + branchesFor(course).map(b => opt(b, b)).join('');
+      if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+    };
+    fillBranches();
+    const update = () => {
+      const to = { quota: $('#mQuota') ? $('#mQuota').value : '', course: $('#mCourse') ? $('#mCourse').value : '', branch: $('#mBranch') ? $('#mBranch').value : '' };
+      const lines = [], errs = [];
+      const fields = [['quota', 'Quota'], ['course', 'Course'], ['branch', 'Branch']].filter(([f]) => has(f));
+      let changes = 0;
+      fields.forEach(([f, label]) => {
+        const cur = uniq(f);
+        const curText = cur.length === 1 ? (f === 'quota' ? qInfo(cur[0]).name : labelOr(cur[0])) : 'mixed';
+        if (to[f] && rows.some(s => norm(s[f]) !== norm(to[f]))) { changes++; lines.push(`<div><b>${label}:</b> ${esc(curText)} → <b>${esc(to[f])}</b></div>`); }
+        else lines.push(`<div class="muted">${label}: unchanged (${esc(curText)})</div>`);
+      });
+      if (to.course && has('branch') && !to.branch) errs.push('Choose the branch in the new course.');
+      if (!changes) errs.push('Pick a new quota, course or branch.');
+      $('#mSummary').innerHTML = lines.join('') + errs.map(e => `<div class="err">${esc(e)}</div>`).join('');
+      // seats
+      const seatEl = $('#mSeats');
+      seatEl.innerHTML = '';
+      if (S.seatIdx && changes) {
+        const groups = new Map();
+        rows.forEach(s => {
+          const after = { course: to.course || s.course, branch: to.branch || s.branch, quota: to.quota || s.quota };
+          if (norm(after.course) === norm(s.course) && norm(after.branch) === norm(s.branch) && norm(after.quota) === norm(s.quota)) return;
+          const k = [after.course, after.branch, after.quota].map(norm).join('|');
+          const g = groups.get(k) || { after, n: 0 };
+          g.n++; groups.set(k, g);
+        });
+        seatEl.innerHTML = Array.from(groups.values()).map(g => {
+          const cap = intake(has('course') ? g.after.course : null, has('branch') ? g.after.branch : null, has('quota') ? g.after.quota : '');
+          if (cap == null) return '';
+          const filled = S.students.filter(s => s.active && (!has('course') || norm(s.course) === norm(g.after.course)) && (!has('branch') || norm(s.branch) === norm(g.after.branch)) && (!has('quota') || norm(s.quota) === norm(g.after.quota))).length;
+          const after = filled + g.n;
+          const label = [g.after.quota, g.after.course, g.after.branch].filter(Boolean).join(' · ');
+          return `<div>${after > cap ? '<span class="over">⚠</span> ' : ''}<b>${esc(label)}</b>: ${fmtN(filled)} of ${fmtN(cap)} seats filled → ${fmtN(after)} of ${fmtN(cap)} after this move${after > cap ? ` <span class="over">(${fmtN(after - cap)} over intake)</span>` : ''}</div>`;
+        }).join('');
+      }
+      const btn = $('#mConfirm');
+      btn.disabled = errs.length > 0;
+      btn.textContent = rows.length === 1 ? 'Move student' : `Move ${fmtN(rows.length)} students`;
+      return { to, ok: !errs.length };
+    };
+    if ($('#mCourse')) $('#mCourse').addEventListener('change', () => { fillBranches(); update(); });
+    ['#mQuota', '#mBranch'].forEach(id => { if ($(id)) $(id).addEventListener('change', update); });
+    update();
+    $('#mConfirm').addEventListener('click', async () => {
+      const st = update();
+      if (!st.ok) return;
+      const btn = $('#mConfirm');
+      btn.disabled = true; btn.textContent = 'Saving…';
+      const req = {
+        students: rows.map(s => ({ r: s.r, expect: { name: s.name, course: s.course, branch: s.branch, quota: s.quota } })),
+        to: st.to, reason: $('#mReason').value.trim()
+      };
+      try {
+        const res = HAS_GAS ? JSON.parse(await call('moveStudents', JSON.stringify(req))) : demoMove(req);
+        closeModal();
+        const moved = res.moved.length, failed = res.failed || [];
+        if (failed.length) showMoveFailures(moved, failed);
+        else toast(`Moved ${fmtN(moved)} student${moved === 1 ? '' : 's'}. The sheet and the movement log are updated.`);
+        res.moved.forEach(m => S.selected.delete(m.r));
+        await load({ force: true });
+      } catch (err) {
+        btn.disabled = false; btn.textContent = 'Try again';
+        $('#mSummary').insertAdjacentHTML('beforeend', `<div class="err">${esc(err.message || err)}</div>`);
+      }
+    });
+    openModal();
+    (card.querySelector('select') || card.querySelector('input')).focus();
+  }
+
+  function showMoveFailures(moved, failed) {
+    const card = $('#modalCard');
+    card.setAttribute('aria-label', 'Move result');
+    card.innerHTML = `<h2>${fmtN(moved)} moved, ${fmtN(failed.length)} not moved</h2>
+      <div class="move-list">${failed.map(f => `<div><span>${esc(f.name || 'Row ' + f.r)}</span><span class="muted">${esc(f.error)}</span></div>`).join('')}</div>
+      <div class="modal-actions"><button class="btn" type="button" data-close>OK</button></div>`;
+    openModal();
+  }
+
+  function openModal() { $('#modal').hidden = false; $('#scrim').hidden = false; }
+  function closeModal() { $('#modal').hidden = true; if ($('#drawer').hidden) $('#scrim').hidden = true; }
+
+  // ───────────────────────── reports ─────────────────────────
+  function presetReport(p) {
+    R.preset = p;
+    if (p === 'today') Object.assign(R, { range: 'today', course: '', branch: '', quota: '', secCourse: true, secBranch: true, secDay: false, secList: true });
+    if (p === 'week') Object.assign(R, { range: 'week', course: '', branch: '', quota: '', secCourse: true, secBranch: true, secDay: true, secList: true });
+    if (p === 'course') Object.assign(R, { range: 'all', branch: '', secCourse: true, secBranch: true, secDay: false, secList: !!R.course });
+    if (p === 'branch') Object.assign(R, { range: 'all', secCourse: false, secBranch: true, secDay: false, secList: !!R.branch });
+    renderReportBuilder();
+    if (p === 'course' && has('course')) $('#rCourse').focus();
+    if (p === 'branch' && has('branch')) $('#rBranch').focus();
+  }
+
+  function renderReportBuilder() {
+    fillSelect($('#rRange'), '', RANGES, R.range);
+    show($('#rCustom'), R.range === 'custom');
+    $('#rFrom').value = R.from; $('#rTo').value = R.to;
+    const active = S.students.filter(s => s.active);
+    const cc = countsBy('course', active);
+    R.course = fillSelect($('#rCourse'), 'All courses', sortedKeys(cc).map(k => [k || NONE, labelOr(k)]), R.course);
+    const bc = countsBy('branch', active.filter(s => matchVal(s.course, R.course)));
+    R.branch = fillSelect($('#rBranch'), 'All branches', sortedKeys(bc).map(k => [k || NONE, labelOr(k)]), R.branch);
+    R.quota = fillSelect($('#rQuota'), 'All quotas', S.quotas.map(q => [q.label || NONE, q.name]), R.quota);
+    $('#rCourse').closest('label').hidden = !has('course');
+    $('#rBranch').closest('label').hidden = !has('branch');
+    $('#rQuota').closest('label').hidden = !has('quota');
+    const [a, b] = bounds(R.range, R.from, R.to);
+    const multiDay = !a || !b || a !== b;
+    const set = (id, val, enabled, visible) => { const el = $(id); el.checked = val; el.disabled = !enabled; el.closest('label').hidden = !visible; };
+    set('#rSecCourse', R.secCourse, !R.course, has('course'));
+    set('#rSecBranch', R.secBranch, !R.branch, has('branch'));
+    set('#rSecDay', R.secDay, multiDay, has('timestamp'));
+    set('#rSecList', R.secList, true, true);
+    $$('#rPresets .btn').forEach(btn => btn.classList.toggle('on', btn.dataset.preset === R.preset));
+    $('#rSaved').innerHTML = '';
+    renderReport();
+  }
+
+  function buildReport() {
+    const f = { range: R.range, from: R.from, to: R.to, course: R.course, branch: R.branch, quota: R.quota, status: 'active', q: '' };
+    const list = filterStudents(f);
+    const allTime = filterStudents(f, true);
+    const [a, b] = bounds(R.range, R.from, R.to);
+    const quota = R.quota ? qInfo(R.quota === NONE ? '' : R.quota) : null;
+    const qs = quota ? [quota] : S.quotas.filter(q => q.label || list.some(s => !s.quota));
+    const courseName = R.course ? labelOr(R.course === NONE ? '' : R.course) : '';
+    const branchName = R.branch ? labelOr(R.branch === NONE ? '' : R.branch) : '';
+    let title;
+    if (R.branch) title = `Admission Report — ${[courseName, branchName].filter(Boolean).join(' · ')}`;
+    else if (R.course) title = `Admission Report — ${courseName}`;
+    else if (R.secBranch && !R.secCourse) title = 'Branch-wise Admission Report';
+    else if (R.secCourse && !R.secBranch && !R.secDay) title = 'Course-wise Admission Report';
+    else title = ({ today: 'Daily Admission Report', yesterday: 'Daily Admission Report', week: 'Weekly Admission Report', last7: 'Weekly Admission Report', month: 'Monthly Admission Report', last30: 'Monthly Admission Report' })[R.range] || 'Admission Report';
+    if (quota) title += ` (${quota.name}${/quota/i.test(quota.name) ? '' : ' quota'})`;
+    const period = rangeLabel(R.range, R.from, R.to);
+    const seat = !!S.seatIdx;
+    const qf = quota ? quota.label : '';
+    const sections = [];
+    const qCols = qs.map(q => q.name);
+    const sumQ = (rows, q) => rows.reduce((n, g) => n + (g.q[q.label] || 0), 0);
+
+    if (R.secCourse && !R.course && has('course')) {
+      const groups = aggregate(list, s => s.course).sort(byTotal);
+      const at = new Map(aggregate(allTime, s => s.course).map(g => [g.key, g.total]));
+      const cols = ['Course'].concat(qCols, ['Total'], seat ? ['Intake', 'Vacant'] : []);
+      const rows = groups.map(g => { const cap = intake(g.key, null, qf); return [labelOr(g.key)].concat(qs.map(q => g.q[q.label] || 0), [g.total], seat ? [cap == null ? '—' : cap, cap == null ? '—' : cap - (at.get(g.key) || 0)] : []); });
+      const capT = seat ? groups.reduce((n, g) => n + (intake(g.key, null, qf) || 0), 0) : 0;
+      const filledT = seat ? groups.reduce((n, g) => n + (intake(g.key, null, qf) != null ? (at.get(g.key) || 0) : 0), 0) : 0;
+      const total = ['Total'].concat(qs.map(q => sumQ(groups, q)), [list.length], seat ? [capT || '—', capT ? capT - filledT : '—'] : []);
+      sections.push({ id: 'course', heading: 'Course-wise summary', columns: cols, rows, total, numFrom: 1 });
+    }
+    if (R.secBranch && !R.branch && has('branch')) {
+      const key = s => s.course + '\u0001' + s.branch;
+      const groups = aggregate(list, key).sort((x, y) => x.course.localeCompare(y.course, undefined, { numeric: true }) || byTotal(x, y));
+      const at = new Map(aggregate(allTime, key).map(g => [g.key, g.total]));
+      const showCourse = has('course') && !R.course;
+      const cols = (showCourse ? ['Course'] : []).concat(['Branch'], qCols, ['Total'], seat ? ['Intake', 'Vacant'] : []);
+      const rows = groups.map(g => { const cap = intake(g.course, g.branch, qf); return (showCourse ? [labelOr(g.course)] : []).concat([labelOr(g.branch)], qs.map(q => g.q[q.label] || 0), [g.total], seat ? [cap == null ? '—' : cap, cap == null ? '—' : cap - (at.get(g.key) || 0)] : []); });
+      const total = (showCourse ? ['Total', ''] : ['Total']).concat(qs.map(q => sumQ(groups, q)), [list.length], seat ? ['', ''] : []);
+      sections.push({ id: 'branch', heading: 'Branch-wise summary', columns: cols, rows, total, numFrom: showCourse ? 2 : 1 });
+    }
+    if (R.secDay && has('timestamp') && (!a || !b || a !== b)) {
+      const groups = aggregate(list.filter(s => s.d), s => s.d).sort((x, y) => x.key.localeCompare(y.key));
+      const cols = ['Date'].concat(qCols, ['Total']);
+      const rows = groups.map(g => [fmtDayLong(g.key)].concat(qs.map(q => g.q[q.label] || 0), [g.total]));
+      const total = ['Total'].concat(qs.map(q => sumQ(groups, q)), [groups.reduce((n, g) => n + g.total, 0)]);
+      sections.push({ id: 'day', heading: 'Day-wise summary', columns: cols, rows, total, numFrom: 1 });
+    }
+    if (R.secList) {
+      const lc = [['No.', null]];
+      if (has('timestamp')) lc.push(['Date', s => s.d ? fmtDay(s.d, true) : s.date]);
+      if (has('appNo')) lc.push(['Application no', s => s.appNo]);
+      lc.push(['Student name', s => s.name || 'Row ' + s.r]);
+      if (has('course') && !R.course) lc.push(['Course', s => s.course]);
+      if (has('branch') && !R.branch) lc.push(['Branch', s => s.branch]);
+      if (has('quota') && !R.quota) lc.push(['Quota', s => qInfo(s.quota).name]);
+      if (has('community')) lc.push(['Community', s => s.community]);
+      if (has('mobile')) lc.push(['Mobile', s => s.mobile]);
+      const sorted = list.slice().sort((x, y) => (x.t - y.t) || x.name.localeCompare(y.name));
+      sections.push({ id: 'list', heading: `Student list (${fmtN(list.length)})`, columns: lc.map(c => c[0]), rows: sorted.map((s, i) => lc.map(c => c[1] ? c[1](s) : i + 1)), text: true, numFrom: 99 });
+    }
+    const totals = [['Total admitted', list.length]].concat(has('quota') && !quota ? qs.map(q => [q.name, list.filter(s => s.quota === q.label).length]).filter(x => x[1] > 0 || x[0] !== 'Not specified') : []);
+    return { title, period, generated: nowText(), totals, sections, count: list.length };
+  }
+
+  function renderReport() {
+    const rep = buildReport();
+    S.report = rep;
+    const doc = $('#reportDoc');
+    const table = sec => {
+      const isNum = j => j >= sec.numFrom;
+      const head = sec.columns.map((c, j) => `<th class="${isNum(j) ? 'num' : ''}">${esc(c)}</th>`).join('');
+      const row = r => r.map((v, j) => `<td class="${isNum(j) ? 'num' : ''}">${esc(typeof v === 'number' ? fmtN(v) : v)}</td>`).join('');
+      return `<table class="data"><thead><tr>${head}</tr></thead><tbody>${sec.rows.map(r => `<tr>${row(r)}</tr>`).join('')}${sec.total && sec.rows.length > 1 ? `<tr class="total">${row(sec.total)}</tr>` : ''}</tbody></table>`;
+    };
+    doc.innerHTML = `
+      ${S.meta.institution ? `<div class="rd-inst">${esc(S.meta.institution)}</div>` : ''}
+      <h1>${esc(rep.title)}</h1>
+      <div class="rd-meta">${esc(rep.period)} · Generated ${esc(rep.generated)}</div>
+      <div class="rd-totals">${rep.totals.map(([l, n]) => `<div><span>${esc(l)}</span><b>${fmtN(n)}</b></div>`).join('')}</div>
+      ${rep.count ? rep.sections.map(sec => `<h3>${esc(sec.heading)}</h3>${sec.rows.length ? `<div class="table-wrap">${table(sec)}</div>` : '<div class="muted">Nothing to show.</div>'}`).join('') : '<p class="muted">No admissions in this period.</p>'}
+      <div class="rd-sign"><div>Prepared by</div><div>Dean — Admissions</div></div>`;
+  }
+
+  function reportCSVRows(rep) {
+    const out = [[rep.title], [rep.period], ['Generated ' + rep.generated], []];
+    rep.totals.forEach(([l, n]) => out.push([l, n]));
+    rep.sections.forEach(sec => { out.push([], [sec.heading], sec.columns); sec.rows.forEach(r => out.push(r)); if (sec.total && sec.rows.length > 1) out.push(sec.total); });
+    return out;
+  }
+
+  // ───────────────────────── movement log ─────────────────────────
+  function changeText(x) {
+    const names = ['Course', 'Branch', 'Quota'], parts = [];
+    for (let i = 0; i < 3; i++) if (norm(x.from[i]) !== norm(x.to[i])) parts.push(`${names[i]}: ${x.from[i] || '—'} → ${x.to[i] || '—'}`);
+    return parts.join('; ') || 'No change';
+  }
+  function renderLog() {
+    const terms = norm(S.logQ).split(' ').filter(Boolean);
+    const rows = S.log.filter(x => !terms.length || terms.every(t => norm([x.when, x.by, x.name, x.appNo, changeText(x), x.reason].join(' ')).includes(t)));
+    $('#logCount').textContent = `${fmtN(rows.length)} change${rows.length === 1 ? '' : 's'}${S.log.length >= 500 ? ' (latest 500)' : ''}`;
+    $('#logTable').innerHTML = rows.length ? `<thead><tr><th>When</th><th>Student</th><th>Application no</th><th>Change</th><th>Reason</th><th>By</th></tr></thead><tbody>${rows.map(x =>
+      `<tr><td style="white-space:nowrap">${esc(x.when)}</td><td>${esc(x.name)}</td><td>${esc(x.appNo)}</td><td>${esc(changeText(x))}</td><td>${esc(x.reason)}</td><td class="muted">${esc(x.by)}</td></tr>`).join('')}</tbody>`
+      : `<tbody><tr><td><div class="empty">${S.log.length ? 'No log entries match.' : 'No students have been moved from the dashboard yet.'}</div></td></tr></tbody>`;
+  }
+
+  // ───────────────────────── tooltip & toast ─────────────────────────
+  const tip = $('#tip');
+  function tipFill(head, rows) {
+    tip.replaceChildren();
+    if (head) { const h = document.createElement('div'); h.className = 'tip-head'; h.textContent = head; tip.appendChild(h); }
+    rows.forEach(r => {
+      const line = document.createElement('div'); line.className = 'tip-row';
+      if (r.color) { const k = document.createElement('i'); k.className = 'tip-key'; k.style.background = r.color; line.appendChild(k); }
+      const v = document.createElement('b'); v.textContent = r.value; line.appendChild(v);
+      const l = document.createElement('span'); l.textContent = r.label; line.appendChild(l);
+      tip.appendChild(line);
+    });
+    tip.hidden = false;
+  }
+  function tipPlace(x, y) {
+    const w = tip.offsetWidth, h = tip.offsetHeight, pad = 14;
+    let left = x + pad, top = y + pad;
+    if (left + w > window.innerWidth - 8) left = x - w - pad;
+    if (top + h > window.innerHeight - 8) top = y - h - pad;
+    tip.style.left = Math.max(8, left) + 'px'; tip.style.top = Math.max(8, top) + 'px';
+  }
+  function tipAt(e, head, rows) {
+    if (e.type === 'focus') return tipAtEl(e.currentTarget, head, rows);
+    tipFill(head, rows); tipPlace(e.clientX, e.clientY);
+  }
+  function tipAtEl(el, head, rows) { const r = el.getBoundingClientRect(); tipFill(head, rows); tipPlace(r.left + r.width / 2, r.top + r.height / 2); }
+  function tipHide() { tip.hidden = true; }
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4500);
+  }
+
+  // ───────────────────────── wiring ─────────────────────────
+  function wire() {
+    $$('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    $('#refreshBtn').addEventListener('click', () => load({ force: true, visible: true }));
+    $('#autoRefresh').addEventListener('change', e => { S.autoRefresh = e.target.checked; });
+
+    $('#fRange').addEventListener('change', e => { S.f.range = e.target.value; onFilterChange(); });
+    $('#fFrom').addEventListener('change', e => { S.f.from = e.target.value; onFilterChange(); });
+    $('#fTo').addEventListener('change', e => { S.f.to = e.target.value; onFilterChange(); });
+    $('#fCourse').addEventListener('change', e => { S.f.course = e.target.value; S.f.branch = ''; onFilterChange(); });
+    $('#fBranch').addEventListener('change', e => { S.f.branch = e.target.value; onFilterChange(); });
+    $('#fQuota').addEventListener('change', e => { S.f.quota = e.target.value; onFilterChange(); });
+    $('#fStatus').addEventListener('change', e => { S.f.status = e.target.value; onFilterChange(); });
+    $('#fSearch').addEventListener('input', debounce(e => { S.f.q = e.target.value; onFilterChange(); }, 200));
+    $('#fReset').addEventListener('click', () => {
+      Object.assign(S.f, { range: 'all', from: '', to: '', course: '', branch: '', quota: '', status: 'active', q: '' });
+      $('#fSearch').value = ''; $('#fFrom').value = ''; $('#fTo').value = '';
+      onFilterChange();
+    });
+
+    $('#branchMore').addEventListener('click', () => { S.branchShowAll = !S.branchShowAll; renderOverview(); });
+    $('#dailyToggle').addEventListener('click', () => { S.dailyTable = !S.dailyTable; renderOverview(); });
+    $('#courseTable').addEventListener('click', e => { const tr = e.target.closest('tr[data-course]'); if (tr) { S.f.course = tr.dataset.course; S.f.branch = ''; onFilterChange(); } });
+    $('#branchTable').addEventListener('click', e => { const tr = e.target.closest('tr[data-branch]'); if (tr) { S.f.course = has('course') ? tr.dataset.course : ''; S.f.branch = tr.dataset.branch; onFilterChange(); } });
+
+    // students table
+    $('#stTable').addEventListener('click', e => {
+      const sortBtn = e.target.closest('[data-sort]');
+      if (sortBtn) { const k = sortBtn.dataset.sort; S.sort = S.sort.key === k ? { key: k, dir: -S.sort.dir } : { key: k, dir: k === 'd' ? -1 : 1 }; renderStudents(); return; }
+      const mv = e.target.closest('[data-move]');
+      if (mv) { openMove([S.byRow.get(+mv.dataset.move)]); return; }
+      if (e.target.closest('input')) return;
+      const tr = e.target.closest('tr[data-r]');
+      if (tr) openDrawer(S.byRow.get(+tr.dataset.r));
+    });
+    $('#stTable').addEventListener('change', e => {
+      const pickRow = (cb, on) => {
+        const r = +cb.dataset.pick;
+        cb.checked = on;
+        if (on) S.selected.add(r); else S.selected.delete(r);
+        cb.closest('tr').classList.toggle('sel', on);
+      };
+      if (e.target.id === 'stAllPage') $$('input[data-pick]', $('#stTable')).forEach(cb => pickRow(cb, e.target.checked));
+      else if (e.target.dataset.pick) pickRow(e.target, e.target.checked);
+      else return;
+      updateSelectionUI();
+    });
+    $('#stPager').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b) { S.page += +b.dataset.page; renderStudents(); } });
+    $('#stPager').addEventListener('change', e => { if (e.target.id === 'stSize') { S.pageSize = +e.target.value; S.page = 0; renderStudents(); } });
+    $('#stSelAll').addEventListener('click', () => { filterStudents(S.f).forEach(s => S.selected.add(s.r)); renderStudents(); });
+    $('#stSelClear').addEventListener('click', () => { S.selected.clear(); renderStudents(); });
+    $('#stMove').addEventListener('click', () => openMove(Array.from(S.selected).map(r => S.byRow.get(r))));
+    $('#stCsv').addEventListener('click', () => {
+      const list = sortedStudents();
+      downloadCSV(`Admitted students ${S.today}`, [S.headers].concat(list.map(s => s.v)));
+    });
+    $('#stReport').addEventListener('click', () => {
+      const f = S.f, [a, b] = bounds(f.range, f.from, f.to);
+      Object.assign(R, { range: f.range, from: f.from, to: f.to, course: f.course, branch: f.branch, quota: f.quota,
+        secCourse: !f.course, secBranch: !f.branch, secDay: !a || !b || a !== b, secList: true, preset: '' });
+      setTab('reports');
+    });
+
+    // drawer / modal
+    $('#drawer').addEventListener('click', e => {
+      if (e.target.closest('[data-close]')) closeDrawer();
+      const mv = e.target.closest('[data-move]');
+      if (mv) openMove([S.byRow.get(+mv.dataset.move)]);
+    });
+    $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
+    $('#scrim').addEventListener('click', () => { closeModal(); closeDrawer(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#modal').hidden) closeModal(); else if (!$('#drawer').hidden) closeDrawer(); } });
+
+    // reports
+    $('#rPresets').addEventListener('click', e => { const b = e.target.closest('[data-preset]'); if (b) presetReport(b.dataset.preset); });
+    const rSet = (id, key, after) => $(id).addEventListener('change', e => { R[key] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; R.preset = ''; if (after) after(); renderReportBuilder(); });
+    rSet('#rRange', 'range'); rSet('#rFrom', 'from'); rSet('#rTo', 'to');
+    rSet('#rCourse', 'course', () => { R.branch = ''; });
+    rSet('#rBranch', 'branch'); rSet('#rQuota', 'quota');
+    rSet('#rSecCourse', 'secCourse'); rSet('#rSecBranch', 'secBranch'); rSet('#rSecDay', 'secDay'); rSet('#rSecList', 'secList');
+    $('#rPrint').addEventListener('click', () => { tipHide(); window.print(); });
+    $('#rCsv').addEventListener('click', () => { const rep = S.report || buildReport(); downloadCSV(`${rep.title} ${S.today}`, reportCSVRows(rep)); });
+    $('#rSheet').addEventListener('click', async () => {
+      const rep = S.report || buildReport();
+      const out = $('#rSaved');
+      if (!HAS_GAS) { out.innerHTML = '<span class="muted">Saving to Google Sheets works when the dashboard is opened from the sheet.</span>'; return; }
+      const btn = $('#rSheet'); btn.disabled = true; btn.textContent = 'Saving…';
+      try {
+        const payload = { title: `${rep.title} — ${rep.period.split(' · ').pop()}`, subtitle: `${rep.period} · Generated ${rep.generated}`,
+          sections: [{ heading: 'Summary', columns: ['', 'Students'], rows: rep.totals }].concat(rep.sections.map(s => ({ heading: s.heading, columns: s.columns, rows: s.rows.concat(s.total && s.rows.length > 1 ? [s.total] : []), text: !!s.text, totalRow: !!(s.total && s.rows.length > 1) }))) };
+        const res = JSON.parse(await call('saveReportToSheets', JSON.stringify(payload)));
+        out.innerHTML = `<a href="${esc(res.url)}" target="_blank" rel="noopener">Open the saved report ↗</a><a href="${esc(res.pdfUrl)}" target="_blank" rel="noopener">Download it as PDF ↗</a>`;
+      } catch (err) {
+        out.innerHTML = `<span class="over">${esc(err.message || err)}</span>`;
+      } finally { btn.disabled = false; btn.textContent = 'Save to Google Sheets'; }
+    });
+
+    // log
+    $('#logSearch').addEventListener('input', debounce(e => { S.logQ = e.target.value; renderLog(); }, 150));
+
+    window.addEventListener('resize', debounce(() => { if (S.tab === 'overview') renderOverview(); }, 200));
+    window.addEventListener('scroll', tipHide, { passive: true });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.loaded && S.autoRefresh) load(); });
+  }
+
+  function startAutoRefresh() {
+    clearInterval(S.timer);
+    const sec = Math.max(15, Number(S.meta.autoRefreshSeconds) || 60);
+    S.timer = setInterval(() => {
+      if (!S.autoRefresh || document.visibilityState !== 'visible') return;
+      if (!$('#modal').hidden) return;                     // never refresh under an open dialog
+      load();
+    }, sec * 1000);
+  }
+
+  // ───────────────────────── sample data (preview only) ─────────────────────────
+  function demoPayload() {
+    if (!S._demo) S._demo = makeDemo();
+    S._demo.digest = 'demo-' + S._demoVersion;
+    return JSON.stringify(S._demo);
+  }
+  S._demoVersion = 1;
+
+  function makeDemo() {
+    let seed = 20261128;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const pick = a => a[Math.floor(rnd() * a.length)];
+    const programs = [
+      ['B.E.', [['CSE', 120], ['ECE', 90], ['EEE', 60], ['MECH', 60], ['CIVIL', 60], ['AI & DS', 60]]],
+      ['B.Tech', [['IT', 60], ['CSBS', 60]]],
+      ['M.E.', [['CSE', 18], ['VLSI Design', 18], ['Structural Engg', 18]]],
+      ['MBA', [['General', 60]]],
+      ['MCA', [['General', 60]]]
+    ];
+    const first = ['Aarav', 'Priya', 'Karthik', 'Divya', 'Arjun', 'Sneha', 'Vignesh', 'Keerthana', 'Rahul', 'Ananya', 'Surya', 'Harini', 'Pranav', 'Meera', 'Ashwin', 'Nandhini', 'Rohit', 'Lakshmi', 'Gokul', 'Swetha', 'Dinesh', 'Kavya', 'Manoj', 'Pooja', 'Naveen', 'Sowmya', 'Ajay', 'Deepika', 'Hari', 'Janani'];
+    const last = ['Kumar', 'R', 'S', 'Raj', 'Krishnan', 'M', 'Subramanian', 'Prakash', 'Venkatesh', 'N', 'Iyer', 'Selvam', 'Babu', 'P', 'Murugan'];
+    const communities = ['OC', 'BC', 'BC', 'BC', 'MBC', 'MBC', 'SC', 'ST', 'BCM'];
+    const headers = ['Timestamp', 'Application No', 'Student Name', 'Gender', 'Date of Birth', 'Community', 'Mobile Number', 'Email Address', 'Course', 'Branch', 'Admission Quota', 'Admission Status', "Father's Name", 'Remarks'];
+    const today = localKey(new Date());
+    const rows = [], seats = [];
+    let seq = 1;
+    programs.forEach(([course, branches]) => branches.forEach(([branch, cap]) => {
+      const meritCap = Math.round(cap * 0.65), mgmtCap = cap - meritCap;
+      seats.push({ course, branch, quota: 'Merit', intake: meritCap }, { course, branch, quota: 'Management', intake: mgmtCap });
+      [['Merit', meritCap], ['Management', mgmtCap]].forEach(([quota, qc]) => {
+        const n = Math.round(qc * (0.45 + rnd() * 0.5));
+        for (let i = 0; i < n; i++) {
+          let back = Math.floor(Math.pow(rnd(), 1.6) * 45);
+          let d = addDays(today, -back);
+          if (k2d(d).getUTCDay() === 0 && rnd() < 0.8) d = addDays(d, -1);
+          const hh = 9 + Math.floor(rnd() * 8), mm = Math.floor(rnd() * 60);
+          const [y, mo, dd] = d.split('-');
+          const g = rnd() < 0.5 ? 'Male' : 'Female';
+          const fn = pick(first), ln = pick(last);
+          const v = [`${dd}/${mo}/${y} ${hh}:${pad(mm)}:${pad(Math.floor(rnd() * 60))}`, `ADM26${String(seq).padStart(4, '0')}`, `${fn} ${ln}`, g,
+            `${pad(1 + Math.floor(rnd() * 28))}/${pad(1 + Math.floor(rnd() * 12))}/${2007 + Math.floor(rnd() * 2)}`, pick(communities),
+            `9${String(Math.floor(rnd() * 1e9)).padStart(9, '0')}`, `${fn.toLowerCase()}.${seq}@example.com`, course, branch, quota,
+            rnd() < 0.03 ? 'Cancelled' : 'Admitted', `${pick(first)} ${ln}`, ''];
+          const t = new Date(`${d}T${pad(hh)}:${pad(mm)}:00`).getTime();
+          rows.push({ t, d, v });
+          seq++;
+        }
+      });
+    }));
+    rows.sort((a, b) => a.t - b.t);
+    rows.forEach((r, i) => { r.r = i + 2; });
+    return {
+      digest: 'demo',
+      meta: { title: 'Admissions Dashboard', institution: '', spreadsheetName: 'Sample admission register', spreadsheetUrl: '', sheetName: 'Form Responses 1', sheetGid: 0,
+        headerRow: 1, timezone: 'Asia/Kolkata', quotaOptions: ['Merit', 'Management'], inactiveStatuses: ['cancel', 'withdraw', 'discontinu', 'reject', 'refund', 'not joined'],
+        autoRefreshSeconds: 60, seatSheet: 'Seat Matrix', logSheet: 'Dashboard Movement Log', canEdit: true,
+        fieldLabels: { timestamp: 'Date', appNo: 'Application No', quota: 'Quota', course: 'Course', branch: 'Branch', name: 'Student Name', mobile: 'Mobile', email: 'Email', gender: 'Gender', community: 'Community', status: 'Status' } },
+      core: { headers, map: { timestamp: 0, appNo: 1, name: 2, gender: 3, community: 5, mobile: 6, email: 7, course: 8, branch: 9, quota: 10, status: 11 }, rows, seats, log: [], today }
+    };
+  }
+
+  function demoMove(req) {
+    const demo = S._demo, map = demo.core.map, moved = [], failed = [];
+    const when = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    req.students.forEach(st => {
+      const row = demo.core.rows.find(x => x.r === st.r);
+      if (!row) { failed.push({ r: st.r, name: st.expect.name, error: 'Row not found' }); return; }
+      const from = [row.v[map.course], row.v[map.branch], row.v[map.quota]];
+      ['course', 'branch', 'quota'].forEach(f => { if (req.to[f]) row.v[map[f]] = req.to[f]; });
+      const to = [row.v[map.course], row.v[map.branch], row.v[map.quota]];
+      if (from.join('|') === to.join('|')) { failed.push({ r: st.r, name: st.expect.name, error: 'Already in the chosen quota / course / branch.' }); return; }
+      demo.core.log.unshift({ t: Date.now(), when, by: 'you (preview)', r: row.r, name: row.v[map.name], appNo: row.v[map.appNo], from, to, reason: req.reason });
+      moved.push({ r: st.r, name: row.v[map.name] });
+    });
+    S._demoVersion++;
+    return { moved, failed };
+  }
+
+  // ───────────────────────── start ─────────────────────────
+  wire();
+  load().then(startAutoRefresh);
+})();
+</script>
+</body>
+</html>

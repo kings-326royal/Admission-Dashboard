@@ -45,6 +45,7 @@ a { color: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .wrap { max-width: 1440px; margin: 0 auto; padding: 0 24px 56px; }
 .muted { color: var(--ink-2); }
+.spacer { flex: 1; }
 
 /* top bar */
 .top { display: flex; gap: 16px; align-items: flex-end; justify-content: space-between; padding: 22px 0 14px; flex-wrap: wrap; }
@@ -71,10 +72,11 @@ h1 { font-size: 22px; line-height: 1.2; margin: 2px 0 4px; font-weight: 650; let
 .btn.sm { height: 28px; padding: 0 10px; font-size: 13px; }
 .icon-btn { background: none; border: 0; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; color: var(--ink-2); font-size: 16px; }
 .icon-btn:hover { background: var(--hover); color: var(--ink); }
-select, input[type="search"], input[type="date"], input[type="text"] {
+select, input[type="search"], input[type="date"], input[type="text"], input[type="tel"], input[type="email"] {
   height: 34px; border: 1px solid var(--border-strong); background: var(--surface); border-radius: 8px; padding: 0 10px; min-width: 0; }
 select { padding-right: 26px; max-width: 260px; }
 input[type="search"] { flex: 1 1 240px; min-width: 200px; max-width: 380px; }
+textarea { border: 1px solid var(--border-strong); background: var(--surface); border-radius: 8px; padding: 8px 10px; width: 100%; min-height: 64px; resize: vertical; color: var(--ink); }
 
 /* tabs + filters */
 .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); overflow-x: auto; }
@@ -83,8 +85,9 @@ input[type="search"] { flex: 1 1 240px; min-width: 200px; max-width: 380px; }
 .tab:hover { color: var(--ink); }
 .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
 .tab .count { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 10px; background: var(--surface-2); font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tab .count:empty { display: none; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 0 16px; }
-.filters .custom { display: inline-flex; gap: 6px; align-items: center; }
+.custom { display: inline-flex; gap: 6px; align-items: center; }
 
 /* banners */
 #banners { display: flex; flex-direction: column; gap: 8px; }
@@ -101,8 +104,8 @@ main.refreshing { opacity: .55; }
 .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
 .span-2 { grid-column: span 2; } .span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; }
 .span-5 { grid-column: span 5; } .span-6 { grid-column: span 6; } .span-7 { grid-column: span 7; } .span-12 { grid-column: span 12; }
-@media (max-width: 1180px) { .span-2 { grid-column: span 4; } .span-6.hero { grid-column: span 12; } .span-5, .span-6, .span-7 { grid-column: span 12; } }
-@media (max-width: 720px) { .wrap { padding: 0 14px 40px; } .span-2 { grid-column: span 6; } .span-4 { grid-column: span 12; } }
+@media (max-width: 1180px) { .span-2 { grid-column: span 4; } .span-3 { grid-column: span 6; } .span-6.hero { grid-column: span 12; } .span-5, .span-6, .span-7 { grid-column: span 12; } }
+@media (max-width: 720px) { .wrap { padding: 0 14px 40px; } .span-2, .span-3 { grid-column: span 6; } .span-4 { grid-column: span 12; } }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; min-width: 0; }
 .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 14px; }
 .card-head .hint { font-size: 12.5px; color: var(--ink-2); }
@@ -110,12 +113,20 @@ h2 { font-size: 15px; font-weight: 620; margin: 0; }
 .label { font-size: 13px; color: var(--ink-2); }
 .empty { padding: 28px 8px; text-align: center; color: var(--ink-2); font-size: 13px; }
 .loading { padding: 80px 0; text-align: center; color: var(--ink-2); }
+.subsection { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
+.subhead { font-size: 14px; font-weight: 620; margin: 0 0 8px; }
+.setup { max-width: 760px; }
+.setup h2 { font-size: 17px; margin-bottom: 6px; }
+.setup ol { padding-left: 20px; margin: 10px 0; }
+.setup li { margin-bottom: 6px; }
 
 /* stat tiles */
 .hero-row { display: flex; align-items: baseline; gap: 12px; margin: 2px 0 16px; flex-wrap: wrap; }
 .hero-num { font-size: 52px; font-weight: 650; line-height: 1.05; letter-spacing: -.02em; }
 .hero-sub { color: var(--ink-2); font-size: 13px; }
 .tile { display: flex; flex-direction: column; }
+.tile.click { cursor: pointer; }
+.tile.click:hover { border-color: var(--border-strong); }
 .tile-num { font-size: 30px; font-weight: 620; line-height: 1.15; margin-top: 6px; }
 .tile-num small { font-size: 15px; font-weight: 500; color: var(--ink-2); }
 .delta { font-size: 12.5px; color: var(--ink-2); margin-top: auto; padding-top: 6px; }
@@ -148,8 +159,6 @@ h2 { font-size: 15px; font-weight: 620; margin: 0; }
 .hfill .seg:hover { filter: brightness(1.08); }
 .hval { font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .more { margin-top: 10px; }
-.subsection { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
-.subhead { font-size: 14px; font-weight: 620; margin: 0 0 8px; }
 
 /* column chart */
 .cchart { position: relative; padding-top: 18px; }
@@ -184,15 +193,22 @@ table.data th button.sort:hover { color: var(--ink); }
 .sort-ind { display: inline-block; width: 10px; margin-left: 3px; color: var(--ink); }
 .pill { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .pill i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 10px; background: var(--surface-2); font-size: 12px; white-space: nowrap; }
+.chip.warn { background: var(--warning); color: #0b0b0b; font-weight: 600; }
 .over { color: var(--critical-ink); font-weight: 600; white-space: nowrap; }
+.ok-ink { color: var(--good-ink); font-weight: 600; white-space: nowrap; }
+.money { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .footnote { font-size: 12px; color: var(--ink-2); margin-top: 10px; }
 
-/* students toolbar + pager */
+/* toolbars, pager, sub-tabs */
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
-.toolbar .spacer { flex: 1; }
 .toolbar .count { font-weight: 600; }
 .selbar { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 8px; background: var(--surface-2); font-size: 13px; }
 .pager { display: flex; align-items: center; gap: 10px; justify-content: flex-end; padding-top: 12px; font-size: 13px; color: var(--ink-2); flex-wrap: wrap; }
+.subtabs { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; flex-wrap: wrap; }
+.subtabs button { background: var(--surface); border: 0; padding: 6px 12px; cursor: pointer; font-size: 13px; color: var(--ink-2); font-weight: 560; }
+.subtabs button + button { border-left: 1px solid var(--border-strong); }
+.subtabs button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); }
 
 /* reports */
 .report-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -207,7 +223,7 @@ fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: colu
 legend.lbl { font-size: 12.5px; color: var(--ink-2); margin-bottom: 4px; padding: 0; }
 .check { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
 .check input:disabled + span { color: var(--ink-3); }
-.report-actions { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; border-top: 1px solid var(--border); margin-top: 4px; padding-top: 14px; }
+.report-actions { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border); margin-top: 4px; padding-top: 14px; }
 .saved { font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
 .report-doc { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 36px 40px; min-width: 0; }
 .rd-inst { font-size: 12px; color: var(--ink-2); letter-spacing: .05em; text-transform: uppercase; }
@@ -223,7 +239,7 @@ legend.lbl { font-size: 12.5px; color: var(--ink-2); margin-bottom: 4px; padding
 
 /* drawer, modal, toast, tooltip */
 .scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 40; }
-.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 100vw); background: var(--surface); z-index: 41;
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(500px, 100vw); background: var(--surface); z-index: 41;
   box-shadow: var(--shadow); display: flex; flex-direction: column; }
 .dr-head { display: flex; justify-content: space-between; gap: 12px; padding: 20px 22px 14px; border-bottom: 1px solid var(--border); }
 .dr-head h2 { font-size: 18px; margin: 2px 0 6px; }
@@ -232,23 +248,30 @@ legend.lbl { font-size: 12.5px; color: var(--ink-2); margin-bottom: 4px; padding
 .kv { margin: 0; }
 .kv div { display: grid; grid-template-columns: 40% 60%; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
 .kv dt { color: var(--ink-2); }
-.kv dd { margin: 0; word-break: break-word; }
+.kv dd { margin: 0; word-break: break-word; white-space: pre-wrap; }
 .history { margin-top: 18px; }
 .history h3 { font-size: 13px; margin: 0 0 6px; }
 .history li { font-size: 13px; margin-bottom: 6px; }
-.modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px; overflow: auto; }
-.modal-card { position: relative; z-index: 51; width: min(620px, 100%); background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); padding: 22px 24px; }
+.dr-form { margin: 12px 0 8px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; gap: 10px; }
+.dr-form h3 { margin: 0; font-size: 13px; }
+.dr-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+.dr-form select, .dr-form input { max-width: none; width: 100%; color: var(--ink); }
+.links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 5vh 16px; overflow: auto; }
+.modal-card { position: relative; z-index: 51; width: min(660px, 100%); background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); padding: 22px 24px; }
 .modal-card h2 { font-size: 18px; margin: 0 0 4px; }
 .move-list { margin: 12px 0 16px; max-height: 170px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
 .move-list div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
 .move-list div:last-child { border-bottom: 0; }
 .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.form-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .form-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
 .form-grid label.full { grid-column: 1 / -1; }
 .form-grid select, .form-grid input { max-width: none; width: 100%; color: var(--ink); }
-@media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .form-grid, .form-grid.cols-2 { grid-template-columns: 1fr; } }
 .move-summary { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
-.move-summary .err { color: var(--critical-ink); }
+.move-summary .err, .err { color: var(--critical-ink); }
+.notice { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); font-size: 13px; border-left: 3px solid var(--warning); }
 .seat-lines { margin-top: 10px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--btn); color: var(--btn-ink); padding: 10px 16px;
@@ -263,8 +286,8 @@ legend.lbl { font-size: 12.5px; color: var(--ink-2); margin-bottom: 4px; padding
 footer.src { margin-top: 28px; font-size: 12.5px; color: var(--ink-2); }
 footer.src details { margin-top: 6px; }
 footer.src summary { cursor: pointer; }
-footer.src table { border-collapse: collapse; margin-top: 8px; }
-footer.src td { padding: 3px 14px 3px 0; }
+footer.src table { border-collapse: collapse; margin: 8px 0 12px; }
+footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
 
 @media print {
   :root { color-scheme: light; --surface: #fff; --page: #fff; --ink: #000; --ink-2: #444; --border: #ccc; --border-strong: #999; --surface-2: #f1f1f1; }
@@ -302,6 +325,8 @@ footer.src td { padding: 3px 14px 3px 0; }
   <nav class="tabs" role="tablist" aria-label="Dashboard sections">
     <button class="tab" role="tab" type="button" data-tab="overview" aria-selected="true">Overview</button>
     <button class="tab" role="tab" type="button" data-tab="students" aria-selected="false">Admitted students<span class="count" id="tabCount"></span></button>
+    <button class="tab" role="tab" type="button" data-tab="enquiries" aria-selected="false">Enquiries<span class="count" id="enqTabCount" title="Follow-ups due"></span></button>
+    <button class="tab" role="tab" type="button" data-tab="payments" aria-selected="false">Payments</button>
     <button class="tab" role="tab" type="button" data-tab="reports" aria-selected="false">Reports</button>
     <button class="tab" role="tab" type="button" data-tab="log" aria-selected="false">Movement log</button>
   </nav>
@@ -395,6 +420,102 @@ footer.src td { padding: 3px 14px 3px 0; }
       </div>
     </section>
 
+    <!-- ENQUIRIES -->
+    <section class="view" id="view-enquiries" hidden>
+      <div class="card setup" id="enqSetup" hidden></div>
+      <div id="enqMain">
+        <div class="filters">
+          <select id="eRange" aria-label="Enquiry date range"></select>
+          <span class="custom" id="eCustom" hidden>
+            <input type="date" id="eFrom" aria-label="Enquiries from date"> <span class="muted">to</span> <input type="date" id="eTo" aria-label="Enquiries to date">
+          </span>
+          <select id="eDept" aria-label="Department"></select>
+          <select id="eStatus" aria-label="Enquiry status"></select>
+          <input type="search" id="eSearch" placeholder="Search name, mobile, email, city…" aria-label="Search enquiries">
+          <button class="btn link" id="eReset" type="button" hidden>Clear filters</button>
+          <span class="spacer"></span>
+          <button class="btn" id="eNew" type="button">+ New enquiry</button>
+        </div>
+        <div class="grid">
+          <div class="card span-3 tile"><div class="label">Enquiries</div><div class="tile-num" id="eKTotal">–</div><div class="delta" id="eKTotalSub"></div></div>
+          <div class="card span-3 tile"><div class="label">Today</div><div class="tile-num" id="eKToday">–</div><div class="delta" id="eKTodayDelta"></div></div>
+          <div class="card span-3 tile click" id="eKDueTile" tabindex="0" role="button" title="Show follow-ups due"><div class="label">Follow-ups due</div><div class="tile-num" id="eKDue">–</div><div class="delta" id="eKDueSub"></div></div>
+          <div class="card span-3 tile"><div class="label">Became admissions</div><div class="tile-num" id="eKConv">–</div><div class="delta" id="eKConvSub"></div></div>
+
+          <div class="card span-6">
+            <div class="card-head"><h2>Enquiries by department</h2><div class="legend" id="eDeptLegend"></div></div>
+            <div id="eDeptChart"></div>
+            <button class="btn link more" id="eDeptMore" type="button" hidden></button>
+          </div>
+          <div class="card span-6">
+            <div class="card-head"><h2>Enquiry status</h2></div>
+            <div class="segbar" id="eStatusBar" role="group" aria-label="Enquiry status split"></div>
+            <div class="legend" id="eStatusLegend"></div>
+            <div class="subsection">
+              <h3 class="subhead">Conversion by department</h3>
+              <div class="table-wrap tall" id="eConvTable"></div>
+            </div>
+          </div>
+
+          <div class="card span-12">
+            <div class="toolbar">
+              <span class="count" id="eCount"></span><span class="spacer"></span>
+              <a class="btn ghost" id="eSheetLink" target="_blank" rel="noopener" hidden>Open Enquiries sheet ↗</a>
+              <button class="btn ghost" id="eCsv" type="button">Download CSV</button>
+            </div>
+            <div class="table-wrap"><table class="data" id="eTable"></table></div>
+            <div class="pager" id="ePager"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAYMENTS -->
+    <section class="view" id="view-payments" hidden>
+      <div class="card setup" id="paySetup" hidden></div>
+      <div id="payMain">
+        <div class="filters">
+          <select id="pRange" aria-label="Payment date range"></select>
+          <span class="custom" id="pCustom" hidden>
+            <input type="date" id="pFrom" aria-label="Payments from date"> <span class="muted">to</span> <input type="date" id="pTo" aria-label="Payments to date">
+          </span>
+          <input type="search" id="pSearch" placeholder="Search name, receipt, application no…" aria-label="Search payments">
+          <span class="spacer"></span>
+          <span class="muted" id="pSource"></span>
+        </div>
+        <div class="grid">
+          <div class="card span-3 tile"><div class="label">Collected</div><div class="tile-num" id="pKTotal">–</div><div class="delta" id="pKTotalSub"></div></div>
+          <div class="card span-3 tile"><div class="label">Collected today</div><div class="tile-num" id="pKToday">–</div><div class="delta" id="pKTodaySub"></div></div>
+          <div class="card span-3 tile"><div class="label">Last 7 days</div><div class="tile-num" id="pK7">–</div><div class="delta" id="pK7Sub"></div></div>
+          <div class="card span-3 tile click" id="pKNoneTile" tabindex="0" role="button" title="Show admitted students with no payment"><div class="label">Admitted, no payment found</div><div class="tile-num" id="pKNone">–</div><div class="delta" id="pKNoneSub"></div></div>
+
+          <div class="card span-6">
+            <div class="card-head"><h2 id="pByTitle">By description</h2></div>
+            <div class="table-wrap tall" id="pByTable"></div>
+          </div>
+          <div class="card span-6">
+            <div class="card-head"><h2>By course</h2><span class="hint">Payments matched to admitted students</span></div>
+            <div class="table-wrap tall" id="pCourseTable"></div>
+          </div>
+
+          <div class="card span-12">
+            <div class="toolbar">
+              <div class="subtabs" id="pViews" role="group" aria-label="Payment lists">
+                <button type="button" data-view="all" aria-pressed="true">All payments</button>
+                <button type="button" data-view="none" aria-pressed="false">Admitted – no payment</button>
+                <button type="button" data-view="unmatched" aria-pressed="false">Not matched to a student</button>
+              </div>
+              <span class="count" id="pCount"></span><span class="spacer"></span>
+              <a class="btn ghost" id="pSheetLink" target="_blank" rel="noopener" hidden>Open Payments sheet ↗</a>
+              <button class="btn ghost" id="pCsv" type="button">Download CSV</button>
+            </div>
+            <div class="table-wrap"><table class="data" id="pTable"></table></div>
+            <div class="pager" id="pPager"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- REPORTS -->
     <section class="view" id="view-reports" hidden>
       <div class="report-layout">
@@ -407,7 +528,7 @@ footer.src td { padding: 3px 14px 3px 0; }
             <button class="btn ghost sm" type="button" data-preset="branch">Branch-wise</button>
           </div>
           <label class="f">Period <select id="rRange"></select></label>
-          <div class="custom" id="rCustom" hidden style="display:flex;gap:6px">
+          <div class="custom" id="rCustom" hidden>
             <input type="date" id="rFrom" aria-label="Report from date"><input type="date" id="rTo" aria-label="Report to date">
           </div>
           <label class="f">Course <select id="rCourse"></select></label>
@@ -418,6 +539,8 @@ footer.src td { padding: 3px 14px 3px 0; }
             <label class="check"><input type="checkbox" id="rSecCourse" checked><span>Course-wise summary</span></label>
             <label class="check"><input type="checkbox" id="rSecBranch" checked><span>Branch-wise summary</span></label>
             <label class="check"><input type="checkbox" id="rSecDay" checked><span>Day-wise summary</span></label>
+            <label class="check"><input type="checkbox" id="rSecEnq" checked><span>Enquiries by department</span></label>
+            <label class="check"><input type="checkbox" id="rSecPay" checked><span>Fee collection</span></label>
             <label class="check"><input type="checkbox" id="rSecList" checked><span>Student list</span></label>
           </fieldset>
           <div class="report-actions">
@@ -447,7 +570,7 @@ footer.src td { padding: 3px 14px 3px 0; }
 </div>
 
 <div class="scrim" id="scrim" hidden></div>
-<aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-label="Student details"></aside>
+<aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-label="Details"></aside>
 <div class="modal" id="modal" hidden><div class="modal-card" id="modalCard" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="tip" id="tip" hidden></div>
@@ -463,6 +586,10 @@ footer.src td { padding: 3px 14px 3px 0; }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = s => String(s == null ? '' : s).trim().replace(/\s+/g, ' ').toLowerCase();
   const fmtN = n => Number(n || 0).toLocaleString('en-IN');
+  const money = n => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+  const amt = s => { const m = String(s == null ? '' : s).replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]) : 0; };
+  const appKey = s => { const k = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return k.length >= 3 ? k : ''; };
+  const mobKey = s => { const d = String(s || '').replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : ''; };
   const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
   const pad = n => String(n).padStart(2, '0');
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -482,6 +609,8 @@ footer.src td { padding: 3px 14px 3px 0; }
   const matchVal = (val, fv) => !fv || (fv === NONE ? val === '' : val === fv);
   const show = (el, on) => { el.hidden = !on; };
   const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+  const labelOr = v => v || 'Not specified';
+  const byText = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
 
   function call(fn, ...args) {
     return new Promise((resolve, reject) => {
@@ -491,19 +620,27 @@ footer.src td { padding: 3px 14px 3px 0; }
 
   // ───────────────────────── state ─────────────────────────
   const S = {
-    meta: {}, headers: [], map: {}, today: localKey(new Date()), seats: null, seatIdx: null, log: [],
-    students: [], byRow: new Map(), quotas: [], quotaByLabel: {}, canon: {}, meritLabel: '', mgmtLabel: '',
+    meta: {}, tabs: [], today: localKey(new Date()), seats: null, seatIdx: null, log: [],
+    students: [], byKey: new Map(), quotas: [], quotaByLabel: {}, canon: {}, meritLabel: '', mgmtLabel: '',
+    enq: { configured: false, list: [], map: {}, headers: [] }, pay: { configured: false, list: [], map: {}, headers: [] },
+    paidByKey: new Map(), payByKey: new Map(), enqByStudent: new Map(), statusColors: {},
     digest: '', loaded: false, loading: false, demo: !HAS_GAS,
     tab: 'overview',
     f: { range: 'all', from: '', to: '', course: '', branch: '', quota: '', status: 'active', q: '' },
-    sort: { key: 'd', dir: -1 }, page: 0, pageSize: 50,
+    sort: { key: 'd', dir: -1 }, page: 0, pageSize: 50, stTotal: 0,
     selected: new Set(), branchShowAll: false, dailyTable: false,
+    ef: { range: 'all', from: '', to: '', dept: '', status: '', q: '', page: 0, sort: { key: 'd', dir: -1 }, deptAll: false },
+    pf: { range: 'all', from: '', to: '', q: '', view: 'all', limit: 100 },
     autoRefresh: true, timer: null, logQ: ''
   };
-  const R = { range: 'today', from: '', to: '', course: '', branch: '', quota: '', secCourse: true, secBranch: true, secDay: true, secList: true, preset: 'today' };
+  const R = { range: 'today', from: '', to: '', course: '', branch: '', quota: '', secCourse: true, secBranch: true, secDay: true, secEnq: true, secPay: true, secList: true, preset: 'today' };
   const RANGES = [['all', 'All time'], ['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'This week'], ['last7', 'Last 7 days'],
     ['month', 'This month'], ['last30', 'Last 30 days'], ['custom', 'Custom range…']];
-  const has = f => S.map[f] !== undefined && S.map[f] !== null;
+  const has = f => S.tabs.some(t => t.map && t.map[f] !== undefined && t.map[f] !== null);
+  const hasE = f => S.enq.map && S.enq.map[f] !== undefined && S.enq.map[f] !== null;
+  const hasP = f => S.pay.map && S.pay.map[f] !== undefined && S.pay.map[f] !== null;
+  const enqOK = () => S.enq.configured && !S.enq.error;
+  const payOK = () => S.pay.configured && !S.pay.error;
 
   // ───────────────────────── loading ─────────────────────────
   async function load(opts) {
@@ -540,21 +677,20 @@ footer.src td { padding: 3px 14px 3px 0; }
     S.digest = res.digest || '';
     S.meta = res.meta || {};
     const c = res.core || {};
-    S.headers = c.headers || [];
-    S.map = c.map || {};
+    S.tabs = (c.tabs || []).map(t => ({ name: t.name, gid: t.gid, headerRow: t.headerRow, headers: t.headers || [], map: t.map || {} }));
     S.today = c.today || S.today;
     S.log = c.log || [];
     const inactive = (S.meta.inactiveStatuses || []).map(norm).filter(Boolean);
-    const m = S.map;
-    const get = (v, f) => (m[f] !== undefined && m[f] !== null) ? String(v[m[f]] == null ? '' : v[m[f]]).trim() : '';
     const list = (c.rows || []).map(row => {
-      const v = row.v || [];
+      const tab = S.tabs[row.s || 0] || { name: '', map: {}, headers: [] };
+      const m = tab.map, v = row.v || [];
+      const get = f => (m[f] !== undefined && m[f] !== null) ? String(v[m[f]] == null ? '' : v[m[f]]).trim() : '';
       const s = {
-        r: row.r, t: row.t || 0, d: row.d || '', v,
-        date: get(v, 'timestamp'), appNo: get(v, 'appNo'), name: get(v, 'name'),
-        course: get(v, 'course'), branch: get(v, 'branch'), quota: get(v, 'quota'),
-        mobile: get(v, 'mobile'), email: get(v, 'email'), gender: get(v, 'gender'),
-        community: get(v, 'community'), status: get(v, 'status')
+        r: row.r, s: row.s || 0, tab: tab.name, key: (row.s || 0) + ':' + row.r, t: row.t || 0, d: row.d || '', v,
+        date: get('timestamp'), appNo: get('appNo'), name: get('name'),
+        course: get('course'), branch: get('branch'), quota: get('quota'),
+        mobile: get('mobile'), email: get('email'), gender: get('gender'),
+        community: get('community'), status: get('status')
       };
       const st = norm(s.status);
       s.active = !st || !inactive.some(x => st.includes(x));
@@ -578,11 +714,13 @@ footer.src td { padding: 3px 14px 3px 0; }
       list.forEach(s => { if (s[f]) s[f] = canon.get(norm(s[f])); });
     });
     S.students = list;
-    S.byRow = new Map(list.map(s => [s.r, s]));
+    S.byKey = new Map(list.map(s => [s.key, s]));
     S.seats = c.seats || null;
     assignQuotaColors();
     buildSeatIndex();
-    S.selected.forEach(r => { if (!S.byRow.has(r)) S.selected.delete(r); });
+    S.selected.forEach(k => { if (!S.byKey.has(k)) S.selected.delete(k); });
+    ingestPayments(c.payments || { configured: false });
+    ingestEnquiries(c.enquiries || { configured: false });
     S.loaded = true;
   }
 
@@ -639,6 +777,113 @@ footer.src td { padding: 3px 14px 3px 0; }
     return found ? sum : null;
   }
 
+  // ── payments: parse amounts and match each payment to an admitted student ──
+  function ingestPayments(p) {
+    S.pay = { configured: !!p.configured, error: p.error || '', url: p.url || '', name: p.name || '', sheetName: p.sheetName || '', gid: p.gid,
+      headers: p.headers || [], map: p.map || {}, list: [] };
+    S.paidByKey = new Map(); S.payByKey = new Map();
+    if (!payOK()) return;
+    const m = S.pay.map;
+    const get = (v, f) => (m[f] !== undefined && m[f] !== null) ? String(v[m[f]] == null ? '' : v[m[f]]).trim() : '';
+    S.pay.hasAmount = hasP('amount') || hasP('advance');
+    S.pay.advanceCol = hasP('amount') && hasP('advance');       // a separate advance column next to the amount
+    const byApp = new Map(), byMob = new Map(), byName = new Map();
+    S.students.forEach(s => {
+      const a = appKey(s.appNo); if (a) byApp.set(a, s);
+      const mo = mobKey(s.mobile); if (mo) byMob.set(mo, s);
+      const n = norm(s.name); if (n) byName.set(n, byName.has(n) ? null : s);       // null = two students share the name
+    });
+    S.pay.list = (p.rows || []).map(row => {
+      const v = row.v || [];
+      const x = {
+        r: row.r, t: row.t || 0, d: row.d || '', v,
+        date: get(v, 'date'), receipt: get(v, 'receipt'), appNo: get(v, 'appNo'), name: get(v, 'name'), mobile: get(v, 'mobile'),
+        course: get(v, 'course'), branch: get(v, 'branch'), description: get(v, 'description'), mode: get(v, 'mode'),
+        amount: hasP('amount') ? amt(get(v, 'amount')) : amt(get(v, 'advance')),
+        advance: hasP('advance') ? amt(get(v, 'advance')) : 0,
+        balance: hasP('balance') ? amt(get(v, 'balance')) : null,
+        totalFee: hasP('totalFee') ? amt(get(v, 'totalFee')) : null
+      };
+      let st = null, how = '';
+      const a = appKey(x.appNo);
+      if (a && byApp.has(a)) { st = byApp.get(a); how = 'Application no'; }
+      if (!st) { const mo = mobKey(x.mobile); if (mo && byMob.has(mo)) { st = byMob.get(mo); how = 'Mobile'; } }
+      if (!st && x.name) {
+        // Name alone is the weakest match: only use it when the name is unique among students
+        // and, if the payment row has a course, the course agrees too.
+        const s2 = byName.get(norm(x.name));
+        if (s2 && (!x.course || norm(canonLabel('course', x.course)) === norm(s2.course))) { st = s2; how = 'Name'; }
+      }
+      x.student = st ? st.key : '';
+      x.how = how;
+      x.hay = norm(v.join(' '));
+      return x;
+    }).filter(x => x.amount || x.advance || x.name || x.appNo);
+    S.pay.list.forEach(x => {
+      if (!x.student) return;
+      S.paidByKey.set(x.student, (S.paidByKey.get(x.student) || 0) + x.amount);
+      if (!S.payByKey.has(x.student)) S.payByKey.set(x.student, []);
+      S.payByKey.get(x.student).push(x);
+    });
+  }
+
+  // ── enquiries: follow-up state and whether the enquiry became an admission ──
+  function ingestEnquiries(e) {
+    S.enq = { configured: !!e.configured, error: e.error || '', url: e.url || '', name: e.name || '', sheetName: e.sheetName || '', gid: e.gid,
+      headers: e.headers || [], map: e.map || {}, list: [] };
+    S.enqByStudent = new Map();
+    if (!enqOK()) return;
+    const m = S.enq.map;
+    const get = (v, f) => (m[f] !== undefined && m[f] !== null) ? String(v[m[f]] == null ? '' : v[m[f]]).trim() : '';
+    const closed = (S.meta.closedEnquiryStatuses || []).map(norm);
+    const byMob = new Map(), byMail = new Map();
+    S.students.forEach(s => { if (!s.active) return; const mo = mobKey(s.mobile); if (mo) byMob.set(mo, s); if (s.email) byMail.set(norm(s.email), s); });
+    // department spelling: reuse the admission branch spelling when it is the same department
+    const deptCanon = new Map();
+    S.enq.list = (e.rows || []).map(row => {
+      const v = row.v || [];
+      const x = {
+        r: row.r, t: row.t || 0, d: row.d || '', f: row.f || '', v,
+        id: get(v, 'id'), name: get(v, 'name'), mobile: get(v, 'mobile'), altPhone: get(v, 'altPhone'), email: get(v, 'email'),
+        course: canonLabel('course', get(v, 'course')), department: get(v, 'department'), city: get(v, 'city'), school: get(v, 'school'),
+        marks: get(v, 'marks'), source: get(v, 'source'), status: get(v, 'status'), handledBy: get(v, 'handledBy'), remarks: get(v, 'remarks')
+      };
+      if (x.department) {
+        const k = norm(x.department);
+        if (!deptCanon.has(k)) deptCanon.set(k, canonLabel('branch', x.department));
+        x.department = deptCanon.get(k);
+      }
+      x.key = x.id || ('row' + x.r);
+      const st = byMob.get(mobKey(x.mobile)) || byMob.get(mobKey(x.altPhone)) || (x.email ? byMail.get(norm(x.email)) : null) || null;
+      x.admitted = st ? st.key : '';
+      x.statusLabel = x.status || (S.meta.enquiryStatuses || ['New'])[0];
+      x.converted = !!st || norm(x.status) === 'admitted';
+      x.closed = x.converted || closed.includes(norm(x.status));
+      x.due = !x.closed && !!x.f && x.f <= S.today;
+      x.overdue = x.due && x.f < S.today;
+      x.hay = norm(v.join(' '));
+      if (st && !S.enqByStudent.has(st.key)) S.enqByStudent.set(st.key, x);
+      return x;
+    });
+    // status colours: configured order first (Admitted green, closed grey), then any others
+    const statuses = (S.meta.enquiryStatuses || []).slice();
+    S.enq.list.forEach(x => { if (!statuses.some(s => norm(s) === norm(x.statusLabel))) statuses.push(x.statusLabel); });
+    S.enq.statuses = statuses;
+    S.statusColors = {};
+    let slot = 1, extra = 7;
+    statuses.forEach(s => {
+      const n = norm(s);
+      let color, ink = '#ffffff';
+      if (n === 'admitted') color = 'var(--s6)';
+      else if (closed.includes(n)) { color = 'var(--none)'; ink = 'var(--none-ink)'; }
+      else if ((S.meta.enquiryStatuses || []).some(c => norm(c) === n) && slot <= 5) { color = `var(--s${slot})`; if (slot === 4) ink = 'var(--s4-ink)'; slot++; }
+      else if (extra <= 8) { color = `var(--s${extra})`; extra++; }
+      else { color = 'var(--none)'; ink = 'var(--none-ink)'; }
+      S.statusColors[n] = { name: s, color, ink };
+    });
+  }
+  const statusInfo = label => S.statusColors[norm(label)] || { name: label, color: 'var(--none)', ink: 'var(--none-ink)' };
+
   // ───────────────────────── filtering & grouping ─────────────────────────
   function bounds(range, from, to) {
     const t = S.today;
@@ -655,11 +900,12 @@ footer.src td { padding: 3px 14px 3px 0; }
   }
   function rangeLabel(range, from, to) {
     const [a, b] = bounds(range, from, to);
-    if (!a && !b) return range === 'custom' ? 'Custom range' : 'All admissions to date';
+    if (!a && !b) return range === 'custom' ? 'Custom range' : 'All to date';
     const name = range === 'custom' ? 'Custom range' : (RANGES.find(r => r[0] === range) || ['', ''])[1];
     if (a && b && a === b) return `${name} · ${fmtDayLong(a)}`;
     return `${name} · ${a ? fmtDay(a, !b || a.slice(0, 4) !== b.slice(0, 4)) : 'start'} – ${b ? fmtDay(b, true) : 'today'}`;
   }
+  const inBounds = (d, a, b) => !((a && (!d || d < a)) || (b && (!d || d > b)));
 
   function filterStudents(f, ignoreDate) {
     const [a, b] = ignoreDate ? [null, null] : bounds(f.range, f.from, f.to);
@@ -668,8 +914,7 @@ footer.src td { padding: 3px 14px 3px 0; }
       if (f.status === 'active' && !s.active) return false;
       if (f.status === 'inactive' && s.active) return false;
       if (!matchVal(s.course, f.course) || !matchVal(s.branch, f.branch) || !matchVal(s.quota, f.quota)) return false;
-      if (a && (!s.d || s.d < a)) return false;
-      if (b && (!s.d || s.d > b)) return false;
+      if (!inBounds(s.d, a, b)) return false;
       if (terms.length && !terms.every(t => s.hay.includes(t))) return false;
       return true;
     });
@@ -686,12 +931,11 @@ footer.src td { padding: 3px 14px 3px 0; }
     });
     return Array.from(m.values());
   }
-  const byTotal = (a, b) => b.total - a.total || String(a.key).localeCompare(String(b.key), undefined, { numeric: true });
+  const byTotal = (a, b) => b.total - a.total || byText(a.key, b.key);
   const quotasIn = list => S.quotas.filter(q => list.some(s => s.quota === q.label));
-  const labelOr = v => v || 'Not specified';
 
   function countsBy(field, list) { const m = new Map(); list.forEach(s => m.set(s[field], (m.get(s[field]) || 0) + 1)); return m; }
-  function sortedKeys(m) { return Array.from(m.keys()).sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, undefined, { numeric: true })); }
+  function sortedKeys(m) { return Array.from(m.keys()).sort((a, b) => (a === '') - (b === '') || byText(a, b)); }
 
   // ───────────────────────── render: shell ─────────────────────────
   function renderAll() {
@@ -701,22 +945,24 @@ footer.src td { padding: 3px 14px 3px 0; }
     $('#title').textContent = meta.title || 'Admissions Dashboard';
     show($('#inst'), !!meta.institution);
     $('#inst').textContent = meta.institution || '';
-    $('#source').textContent = S.demo ? 'Sample data (preview)' : `${meta.spreadsheetName || 'Master sheet'} › ${meta.sheetName || ''} · ${fmtN(S.students.length)} rows`;
-    if (meta.spreadsheetUrl) { const a = $('#sheetLink'); a.href = meta.spreadsheetUrl + (meta.sheetGid != null ? '#gid=' + meta.sheetGid : ''); a.hidden = false; }
+    $('#source').textContent = S.demo ? 'Sample data (preview)' : `${meta.spreadsheetName || 'Master sheet'} › ${S.tabs.map(t => t.name).join(' + ')} · ${fmtN(S.students.length)} rows`;
+    if (meta.spreadsheetUrl) { const a = $('#sheetLink'); a.href = meta.spreadsheetUrl + (S.tabs[0] ? '#gid=' + S.tabs[0].gid : ''); a.hidden = false; }
     renderBanners();
     renderFilterOptions();
+    const due = enqOK() ? S.enq.list.filter(x => x.due).length : 0;
+    $('#enqTabCount').textContent = due ? fmtN(due) : '';
     renderFooter();
     renderView();
   }
 
   function renderBanners() {
     const out = [];
-    if (S.demo) out.push(['info', 'i', '<b>Preview with sample data.</b> Open the dashboard from the Google Sheet (menu <b>Admissions Dashboard → Open dashboard</b>) or from its web-app link to see live admissions.']);
+    if (S.demo) out.push(['info', 'i', '<b>Preview with sample data.</b> Open the dashboard from the Google Sheet (menu <b>Admissions Dashboard → Open dashboard</b>) or from its web-app link to see live admissions, enquiries and payments.']);
     const missing = [];
     if (!has('course') && !has('branch')) missing.push('Course / Branch');
     if (!has('quota')) missing.push('Quota (Merit / Management)');
     if (!has('timestamp')) missing.push('Date / Timestamp');
-    if (missing.length) out.push(['warn', '!', `<b>Some columns were not found:</b> ${esc(missing.join(', '))}. Those parts of the dashboard are hidden. Use the sheet menu <b>Admissions Dashboard → Check column mapping</b>, then set the exact heading in <code>CONFIG.COLUMNS</code> at the top of Code.gs.`]);
+    if (missing.length) out.push(['warn', '!', `<b>Some admission columns were not found:</b> ${esc(missing.join(', '))}. Those parts of the dashboard are hidden. Use the sheet menu <b>Admissions Dashboard → Check column mapping</b>, then set the exact heading in <code>CONFIG.COLUMNS</code> at the top of Code.gs.`]);
     if (S.loaded && !S.meta.canEdit && !S.demo) out.push(['info', 'i', '<b>View only.</b> Your account is not in the EDITORS list, so moving students is turned off.']);
     $('#banners').innerHTML = out.map(([k, ico, html]) => `<div class="banner ${k}"><span class="ico" aria-hidden="true">${ico}</span><div>${html}</div></div>`).join('');
   }
@@ -724,11 +970,16 @@ footer.src td { padding: 3px 14px 3px 0; }
   function renderFooter() {
     const el = $('#footer');
     el.hidden = false;
-    const labels = S.meta.fieldLabels || {};
-    const rows = Object.keys(labels).map(f => `<tr><td>${esc(labels[f])}</td><td>${has(f) ? '“' + esc(S.headers[S.map[f]]) + '”' : '<span class="muted">not found</span>'}</td></tr>`).join('');
-    el.innerHTML = `Data source: ${S.demo ? 'sample data' : `tab “${esc(S.meta.sheetName)}”, header row ${esc(S.meta.headerRow)}`} · ${fmtN(S.students.length)} rows · time zone ${esc(S.meta.timezone || '')}
-      ${S.seatIdx ? ` · seat matrix: “${esc(S.meta.seatSheet)}”` : ` · no “${esc(S.meta.seatSheet || 'Seat Matrix')}” tab (vacancies hidden)`}
-      ${rows ? `<details><summary>Column mapping</summary><table>${rows}</table></details>` : ''}`;
+    const mapTable = (labels, headers, map) => `<table>${Object.keys(labels).map(f => `<tr><td>${esc(labels[f])}</td><td>${map[f] !== undefined && map[f] !== null ? '“' + esc(headers[map[f]]) + '”' : '<span class="muted">not found</span>'}</td></tr>`).join('')}</table>`;
+    const tabs = S.tabs.map(t => `<div><b>Admissions — tab “${esc(t.name)}”</b>, header row ${esc(t.headerRow)}</div>${mapTable(S.meta.fieldLabels || {}, t.headers, t.map)}`).join('');
+    const enq = !S.enq.configured ? 'Enquiries: not set up' : S.enq.error ? 'Enquiries: ' + esc(S.enq.error) : `Enquiries: “${esc(S.enq.name)}” › ${esc(S.enq.sheetName)} (${fmtN(S.enq.list.length)})`;
+    const pay = !S.pay.configured ? 'Payments: not connected' : S.pay.error ? 'Payments: ' + esc(S.pay.error) : `Payments: “${esc(S.pay.name)}” › ${esc(S.pay.sheetName)} (${fmtN(S.pay.list.length)} rows)`;
+    el.innerHTML = `Admissions: ${S.demo ? 'sample data' : S.tabs.map(t => '“' + esc(t.name) + '”').join(' + ')} · ${fmtN(S.students.length)} rows · ${enq} · ${pay} · time zone ${esc(S.meta.timezone || '')}
+      ${S.seatIdx ? ` · seat matrix “${esc(S.meta.seatSheet)}”` : ` · no “${esc(S.meta.seatSheet || 'Seat Matrix')}” tab (vacancies hidden)`}
+      <details><summary>Column mapping</summary>${tabs}
+        ${enqOK() ? `<div><b>Enquiries</b></div>${mapTable(S.meta.enquiryLabels || {}, S.enq.headers, S.enq.map)}` : ''}
+        ${payOK() ? `<div><b>Payments</b></div>${mapTable(S.meta.paymentLabels || {}, S.pay.headers, S.pay.map)}` : ''}
+      </details>`;
   }
 
   function fillSelect(sel, allLabel, entries, current) {
@@ -769,10 +1020,12 @@ footer.src td { padding: 3px 14px 3px 0; }
 
   function renderView() {
     if (!S.loaded) return;
-    ['overview', 'students', 'reports', 'log'].forEach(v => show($('#view-' + v), v === S.tab));
+    ['overview', 'students', 'enquiries', 'payments', 'reports', 'log'].forEach(v => show($('#view-' + v), v === S.tab));
     tipHide();
     if (S.tab === 'overview') renderOverview();
     else if (S.tab === 'students') renderStudents();
+    else if (S.tab === 'enquiries') renderEnquiries();
+    else if (S.tab === 'payments') renderPayments();
     else if (S.tab === 'reports') renderReportBuilder();
     else renderLog();
   }
@@ -781,6 +1034,90 @@ footer.src td { padding: 3px 14px 3px 0; }
     S.page = 0;
     renderFilterOptions();
     renderView();
+  }
+
+  // ───────────────────────── shared chart pieces ─────────────────────────
+  /** One whole split into parts: parts = [{ name, color, ink, n }]. */
+  function renderSegBar(bar, legend, parts, emptyText) {
+    bar.replaceChildren(); legend.replaceChildren();
+    const total = parts.reduce((t, p) => t + p.n, 0);
+    if (!total) { bar.innerHTML = '<div class="segbar-empty"></div>'; legend.textContent = emptyText || 'Nothing in this selection'; return; }
+    parts.filter(p => p.n > 0).forEach(p => {
+      const share = pct(p.n, total);
+      const b = document.createElement('div');
+      b.className = 'blk'; b.tabIndex = 0;
+      b.style.flex = `${p.n} 1 0`; b.style.background = p.color; b.style.color = p.ink;
+      b.textContent = share + '%';
+      b.setAttribute('aria-label', `${p.name}: ${fmtN(p.n)}, ${share}%`);
+      const tipFn = e => tipAt(e, null, [{ color: p.color, value: fmtN(p.n), label: `${p.name} · ${share}%` }]);
+      b.addEventListener('pointermove', tipFn); b.addEventListener('focus', tipFn);
+      b.addEventListener('pointerleave', tipHide); b.addEventListener('blur', tipHide);
+      bar.appendChild(b);
+      const lg = document.createElement('span');
+      lg.className = 'lg';
+      lg.innerHTML = `<i class="sw" style="background:${p.color}"></i><span></span> <b>${fmtN(p.n)}</b>`;
+      lg.children[1].textContent = p.name;
+      legend.appendChild(lg);
+    });
+    requestAnimationFrame(() => $$('.blk', bar).forEach(b => { if (b.scrollWidth > b.clientWidth + 0.5) b.textContent = ''; }));
+  }
+
+  function legendHTML(series) {
+    return series.length > 1 ? series.map(q => `<span class="lg"><i class="sw" style="background:${q.color}"></i>${esc(q.name)}</span>`).join('') : '';
+  }
+
+  /** Horizontal stacked bars. groups = [{ key, total, q: {seriesLabel: n} }]; o.series defaults to the quotas. */
+  function renderHBars(el, groups, o) {
+    el.replaceChildren();
+    if (!groups.length) { el.innerHTML = `<div class="empty">${esc(o.empty || 'No admissions match these filters.')}</div>`; return; }
+    const series = o.series || S.quotas;
+    const info = label => series.find(x => x.label === label) || qInfo(label);
+    const max = Math.max(1, ...groups.map(g => g.total));
+    const wrap = document.createElement('div');
+    wrap.className = 'hbar';
+    groups.forEach(g => {
+      const row = document.createElement('div');
+      row.className = 'hrow' + (o.isActive && o.isActive(g) ? ' active' : '');
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
+      const main = o.label(g), sub = o.sub ? o.sub(g) : '';
+      const segs = series.filter(q => g.q[q.label]).map(q => `<span class="seg" data-q="${esc(q.label)}" style="flex:${g.q[q.label]} 1 0;background:${q.color}"></span>`).join('');
+      row.innerHTML = `<div class="hlabel"><span class="hmain"></span>${sub ? '<span class="hsub"></span>' : ''}</div>
+        <div class="htrack"><div class="hfill" style="width:calc((100% - 56px) * ${(g.total / max).toFixed(4)})">${segs}</div><span class="hval">${fmtN(g.total)}</span></div>`;
+      row.querySelector('.hmain').textContent = main;
+      row.querySelector('.hmain').title = main;
+      if (sub) row.querySelector('.hsub').textContent = sub;
+      const ctx = sub ? `${main} · ${sub}` : main;
+      row.setAttribute('aria-label', `${ctx}: ${fmtN(g.total)}` + series.filter(q => g.q[q.label]).map(q => `, ${q.name} ${g.q[q.label]}`).join(''));
+      row.querySelectorAll('.seg').forEach(seg => {
+        const q = info(seg.dataset.q);
+        const n = g.q[seg.dataset.q];
+        seg.addEventListener('pointermove', e => tipAt(e, ctx, [{ color: q.color, value: fmtN(n), label: `${q.name} · ${pct(n, g.total)}% of ${fmtN(g.total)}` }]));
+        seg.addEventListener('pointerleave', tipHide);
+      });
+      row.addEventListener('focus', () => tipAtEl(row, ctx, series.filter(q => g.q[q.label]).map(q => ({ color: q.color, value: fmtN(g.q[q.label]), label: q.name }))));
+      row.addEventListener('blur', tipHide);
+      if (o.onClick) {
+        row.addEventListener('click', () => { tipHide(); o.onClick(g); });
+        row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tipHide(); o.onClick(g); } });
+      }
+      wrap.appendChild(row);
+    });
+    el.appendChild(wrap);
+  }
+
+  function tableHTML(cols, rows, totalRow, rowAttrs) {
+    const th = cols.map(c => `<th class="${c.num ? 'num' : ''}">${esc(c.label)}</th>`).join('');
+    const td = r => r.map((v, j) => `<td class="${cols[j] && cols[j].num ? 'num' : ''}">${v}</td>`).join('');
+    return `<table class="data"><thead><tr>${th}</tr></thead><tbody>${rows.map((r, i) => `<tr ${rowAttrs ? rowAttrs(i) : ''}>${td(r)}</tr>`).join('')}${totalRow ? `<tr class="total">${td(totalRow)}</tr>` : ''}</tbody></table>`;
+  }
+
+  function setTile(numSel, deltaSel, value, prev, vs, fmt) {
+    fmt = fmt || fmtN;
+    $(numSel).textContent = fmt(value);
+    const d = value - prev, el = $(deltaSel);
+    el.className = 'delta' + (d > 0 ? ' up' : '');
+    el.textContent = d > 0 ? `▲ ${fmt(d)} vs ${vs}` : d < 0 ? `▼ ${fmt(-d)} vs ${vs}` : `Same as ${vs}`;
   }
 
   // ───────────────────────── render: overview ─────────────────────────
@@ -801,7 +1138,9 @@ footer.src td { padding: 3px 14px 3px 0; }
     const noDate = filterStudents(f, true);
     $('#kTotal').textContent = fmtN(list.length);
     $('#kTotalSub').textContent = describe(f);
-    renderQuotaBar(list);
+    const qBar = $('#quotaBar'), qLeg = $('#quotaLegend');
+    show(qBar, has('quota')); show(qLeg, has('quota'));
+    if (has('quota')) renderSegBar(qBar, qLeg, S.quotas.map(q => ({ name: q.name, color: q.color, ink: q.ink, n: list.reduce((c, s) => c + (s.quota === q.label ? 1 : 0), 0) })), 'No admissions in this selection');
 
     if (has('timestamp')) {
       const t = S.today, cnt = (a, b) => noDate.reduce((n, s) => n + (s.d && s.d >= a && s.d <= b ? 1 : 0), 0);
@@ -817,13 +1156,6 @@ footer.src td { padding: 3px 14px 3px 0; }
     renderDaily(list);
     renderCourseTable(list, noDate);
     renderBranchTable(list, noDate);
-  }
-
-  function setTile(numSel, deltaSel, value, prev, vs) {
-    $(numSel).textContent = fmtN(value);
-    const d = value - prev, el = $(deltaSel);
-    el.className = 'delta' + (d > 0 ? ' up' : '');
-    el.textContent = d > 0 ? `▲ ${fmtN(d)} vs ${vs}` : d < 0 ? `▼ ${fmtN(-d)} vs ${vs}` : `Same as ${vs}`;
   }
 
   function renderSeatTile(noDate) {
@@ -848,80 +1180,10 @@ footer.src td { padding: 3px 14px 3px 0; }
     }
   }
 
-  function renderQuotaBar(list) {
-    const bar = $('#quotaBar'), legend = $('#quotaLegend');
-    bar.replaceChildren(); legend.replaceChildren();
-    if (!has('quota')) { bar.hidden = true; legend.hidden = true; return; }
-    bar.hidden = false; legend.hidden = false;
-    const total = list.length;
-    if (!total) { bar.innerHTML = '<div class="segbar-empty"></div>'; legend.textContent = 'No admissions in this selection'; return; }
-    const parts = S.quotas.map(q => ({ q, n: list.reduce((c, s) => c + (s.quota === q.label ? 1 : 0), 0) })).filter(p => p.n > 0);
-    parts.forEach(p => {
-      const share = pct(p.n, total);
-      const b = document.createElement('div');
-      b.className = 'blk'; b.tabIndex = 0;
-      b.style.flex = `${p.n} 1 0`; b.style.background = p.q.color; b.style.color = p.q.ink;
-      b.textContent = share + '%';
-      b.setAttribute('aria-label', `${p.q.name}: ${fmtN(p.n)} students, ${share}%`);
-      const tipFn = e => tipAt(e, null, [{ color: p.q.color, value: fmtN(p.n), label: `${p.q.name} · ${share}%` }]);
-      b.addEventListener('pointermove', tipFn); b.addEventListener('focus', tipFn);
-      b.addEventListener('pointerleave', tipHide); b.addEventListener('blur', tipHide);
-      bar.appendChild(b);
-      const lg = document.createElement('span');
-      lg.className = 'lg';
-      lg.innerHTML = `<i class="sw" style="background:${p.q.color}"></i><span></span> <b>${fmtN(p.n)}</b>`;
-      lg.children[1].textContent = p.q.name;
-      legend.appendChild(lg);
-    });
-    requestAnimationFrame(() => $$('.blk', bar).forEach(b => { if (b.scrollWidth > b.clientWidth + 0.5) b.textContent = ''; }));
-  }
-
-  function legendFor(el, list) {
-    const qs = quotasIn(list);
-    el.innerHTML = qs.length > 1 ? qs.map(q => `<span class="lg"><i class="sw" style="background:${q.color}"></i>${esc(q.name)}</span>`).join('') : '';
-  }
-
-  function renderHBars(el, groups, o) {
-    el.replaceChildren();
-    if (!groups.length) { el.innerHTML = '<div class="empty">No admissions match these filters.</div>'; return; }
-    const max = Math.max(1, ...groups.map(g => g.total));
-    const wrap = document.createElement('div');
-    wrap.className = 'hbar';
-    groups.forEach(g => {
-      const row = document.createElement('div');
-      row.className = 'hrow' + (o.isActive && o.isActive(g) ? ' active' : '');
-      row.tabIndex = 0;
-      row.setAttribute('role', 'button');
-      const main = o.label(g), sub = o.sub ? o.sub(g) : '';
-      const segs = S.quotas.filter(q => g.q[q.label]).map(q => `<span class="seg" data-q="${esc(q.label)}" style="flex:${g.q[q.label]} 1 0;background:${q.color}"></span>`).join('');
-      row.innerHTML = `<div class="hlabel"><span class="hmain"></span>${sub ? '<span class="hsub"></span>' : ''}</div>
-        <div class="htrack"><div class="hfill" style="width:calc((100% - 56px) * ${(g.total / max).toFixed(4)})">${segs}</div><span class="hval">${fmtN(g.total)}</span></div>`;
-      row.querySelector('.hmain').textContent = main;
-      row.querySelector('.hmain').title = main;
-      if (sub) row.querySelector('.hsub').textContent = sub;
-      const ctx = sub ? `${main} · ${sub}` : main;
-      row.setAttribute('aria-label', `${ctx}: ${fmtN(g.total)} admitted` + S.quotas.filter(q => g.q[q.label]).map(q => `, ${q.name} ${g.q[q.label]}`).join(''));
-      row.querySelectorAll('.seg').forEach(seg => {
-        const q = qInfo(seg.dataset.q);
-        const n = g.q[seg.dataset.q];
-        seg.addEventListener('pointermove', e => tipAt(e, ctx, [{ color: q.color, value: fmtN(n), label: `${q.name} · ${pct(n, g.total)}% of ${fmtN(g.total)}` }]));
-        seg.addEventListener('pointerleave', tipHide);
-      });
-      row.addEventListener('focus', () => tipAtEl(row, ctx, S.quotas.filter(q => g.q[q.label]).map(q => ({ color: q.color, value: fmtN(g.q[q.label]), label: q.name }))));
-      row.addEventListener('blur', tipHide);
-      if (o.onClick) {
-        row.addEventListener('click', () => { tipHide(); o.onClick(g); });
-        row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tipHide(); o.onClick(g); } });
-      }
-      wrap.appendChild(row);
-    });
-    el.appendChild(wrap);
-  }
-
   function renderCourseChart(list) {
     show($('#courseCard'), has('course'));
     if (!has('course')) return;
-    legendFor($('#courseLegend'), list);
+    $('#courseLegend').innerHTML = legendHTML(quotasIn(list));
     const groups = aggregate(list, s => s.course).sort(byTotal);
     renderHBars($('#courseChart'), groups, {
       label: g => labelOr(g.key),
@@ -934,12 +1196,11 @@ footer.src td { padding: 3px 14px 3px 0; }
   function renderBranchChart(list) {
     show($('#branchCard'), has('branch'));
     if (!has('branch')) return;
-    legendFor($('#branchLegend'), list);
+    $('#branchLegend').innerHTML = legendHTML(quotasIn(list));
     const multi = new Set(list.map(s => s.course)).size > 1;
     const groups = aggregate(list, s => s.course + '\u0001' + s.branch).sort(byTotal);
     const LIMIT = 12;
-    const shown = S.branchShowAll ? groups : groups.slice(0, LIMIT);
-    renderHBars($('#branchChart'), shown, {
+    renderHBars($('#branchChart'), S.branchShowAll ? groups : groups.slice(0, LIMIT), {
       label: g => labelOr(g.branch),
       sub: g => (multi && has('course')) ? labelOr(g.course) : '',
       isActive: g => S.f.branch && matchVal(g.branch, S.f.branch),
@@ -989,12 +1250,10 @@ footer.src td { padding: 3px 14px 3px 0; }
     show($('#dailyTable'), S.dailyTable);
     const el = $('#dailyChart');
     if (!buckets.length) { el.innerHTML = '<div class="empty">No dated admissions in this selection.</div>'; $('#dailyTable').innerHTML = ''; return; }
-    // table view
     const qs = quotasIn(list);
     $('#dailyTable').innerHTML = tableHTML(
       [{ label: unit === 'day' ? 'Date' : unit === 'week' ? 'Week' : 'Month' }].concat(qs.map(q => ({ label: q.name, num: true })), [{ label: 'Total', num: true }]),
       buckets.slice().reverse().map(x => [esc(bucketHead(x.key, unit))].concat(qs.map(q => fmtN(x.q[q.label] || 0)), [fmtN(x.total)])));
-    // chart
     const max = Math.max(...buckets.map(x => x.total));
     const ticks = niceTicks(max), top = ticks[ticks.length - 1];
     const peak = max > 0 ? buckets.map(x => x.total).lastIndexOf(max) : -1;
@@ -1015,17 +1274,9 @@ footer.src td { padding: 3px 14px 3px 0; }
     });
   }
 
-  function tableHTML(cols, rows, totalRow, rowAttrs) {
-    const th = cols.map(c => `<th class="${c.num ? 'num' : ''}">${esc(c.label)}</th>`).join('');
-    const td = (r, i) => r.map((v, j) => `<td class="${cols[j] && cols[j].num ? 'num' : ''}">${v}</td>`).join('');
-    return `<table class="data"><thead><tr>${th}</tr></thead><tbody>${rows.map((r, i) => `<tr ${rowAttrs ? rowAttrs(i) : ''}>${td(r, i)}</tr>`).join('')}${totalRow ? `<tr class="total">${td(totalRow)}</tr>` : ''}</tbody></table>`;
-  }
-
   const vacancyCell = (cap, filled) => cap == null ? '<span class="muted">—</span>' : (cap - filled < 0 ? `<span class="over" title="Admitted exceeds intake">⚠ ${fmtN(filled - cap)} over</span>` : fmtN(cap - filled));
   const quotaFilter = () => (S.f.quota && S.f.quota !== NONE ? S.f.quota : '');
-
   function seatColumns(rows, capFn, filledFn) {
-    // returns [intake, vacant, filled%] cells for each row
     return rows.map(g => {
       const cap = capFn(g), filled = filledFn(g);
       return [cap == null ? '<span class="muted">—</span>' : fmtN(cap), vacancyCell(cap, filled), cap ? pct(filled, cap) + '%' : '<span class="muted">—</span>'];
@@ -1064,7 +1315,7 @@ footer.src td { padding: 3px 14px 3px 0; }
     const qs = quotasIn(list);
     const key = s => s.course + '\u0001' + s.branch;
     const courseTotals = new Map(aggregate(list, s => s.course).map(g => [g.key, g.total]));
-    const groups = aggregate(list, key).sort((a, b) => (courseTotals.get(b.course) - courseTotals.get(a.course)) || a.course.localeCompare(b.course) || byTotal(a, b));
+    const groups = aggregate(list, key).sort((a, b) => (courseTotals.get(b.course) - courseTotals.get(a.course)) || byText(a.course, b.course) || byTotal(a, b));
     const seat = !!S.seatIdx;
     const allTime = seat ? new Map(aggregate(noDate, key).map(g => [g.key, g.total])) : null;
     const cols = (has('course') ? [{ label: 'Course' }] : []).concat([{ label: 'Branch' }], qs.map(q => ({ label: q.name, num: true })), [{ label: 'Total', num: true }]);
@@ -1095,16 +1346,23 @@ footer.src td { padding: 3px 14px 3px 0; }
     { key: 'mobile', field: 'mobile', label: 'Mobile', html: s => esc(s.mobile) },
     { key: 'status', field: 'status', label: 'Status', html: s => s.active ? esc(s.status) : `<span class="over">${esc(s.status)}</span>` }
   ];
+  const PAID_COL = { key: 'paid', label: 'Paid', num: true, html: s => S.paidByKey.has(s.key) ? `<span class="money">${money(S.paidByKey.get(s.key))}</span>` : '<span class="muted">—</span>', sort: s => S.paidByKey.get(s.key) || 0 };
   const canMove = () => !!S.meta.canEdit && (has('quota') || has('course') || has('branch'));
+  function studentCols() {
+    const cols = ST_COLS.filter(c => has(c.field));
+    if (!has('name')) cols.unshift({ key: 'r', label: 'Sheet row', html: s => 'Row ' + s.r, sort: s => s.r });
+    if (payOK() && S.pay.hasAmount) cols.push(PAID_COL);
+    return cols;
+  }
 
   function sortedStudents() {
     const list = filterStudents(S.f);
-    const col = ST_COLS.find(c => c.key === S.sort.key);
+    const col = studentCols().find(c => c.key === S.sort.key) || ST_COLS.find(c => c.key === S.sort.key);
     const val = col && col.sort ? col.sort : (s => s[S.sort.key] == null ? s.r : s[S.sort.key]);
     const dir = S.sort.dir;
     return list.sort((a, b) => {
       const x = val(a), y = val(b);
-      const c = (typeof x === 'number' && typeof y === 'number') ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true, sensitivity: 'base' });
+      const c = (typeof x === 'number' && typeof y === 'number') ? x - y : byText(x, y);
       return (c || a.r - b.r) * dir;
     });
   }
@@ -1112,23 +1370,21 @@ footer.src td { padding: 3px 14px 3px 0; }
   function renderStudents() {
     if (!has('timestamp') && S.sort.key === 'd') S.sort = { key: 'r', dir: -1 };
     const list = sortedStudents();
-    const cols = ST_COLS.filter(c => has(c.field));
-    if (!has('name')) cols.unshift({ key: 'r', label: 'Sheet row', html: s => 'Row ' + s.r, sort: s => s.r });
+    const cols = studentCols();
     const size = S.pageSize === 0 ? list.length || 1 : S.pageSize;
     const pages = Math.max(1, Math.ceil(list.length / size));
     S.page = Math.min(S.page, pages - 1);
     const pageRows = list.slice(S.page * size, S.page * size + size);
     const moveOK = canMove();
-    const allOnPage = pageRows.length > 0 && pageRows.every(s => S.selected.has(s.r));
-    const head = (moveOK ? `<th class="chk"><input type="checkbox" id="stAllPage" aria-label="Select all on this page" ${allOnPage ? 'checked' : ''}></th>` : '') +
+    const head = (moveOK ? `<th class="chk"><input type="checkbox" id="stAllPage" aria-label="Select all on this page"></th>` : '') +
       cols.map(c => {
         const on = S.sort.key === c.key;
-        return `<th aria-sort="${on ? (S.sort.dir > 0 ? 'ascending' : 'descending') : 'none'}"><button class="sort" type="button" data-sort="${c.key}">${esc(c.label)}<span class="sort-ind">${on ? (S.sort.dir > 0 ? '↑' : '↓') : ''}</span></button></th>`;
+        return `<th class="${c.num ? 'num' : ''}" aria-sort="${on ? (S.sort.dir > 0 ? 'ascending' : 'descending') : 'none'}"><button class="sort" type="button" data-sort="${c.key}">${esc(c.label)}<span class="sort-ind">${on ? (S.sort.dir > 0 ? '↑' : '↓') : ''}</span></button></th>`;
       }).join('') + (moveOK ? '<th></th>' : '');
-    const body = pageRows.map(s => `<tr class="click${S.selected.has(s.r) ? ' sel' : ''}" data-r="${s.r}">` +
-      (moveOK ? `<td class="chk"><input type="checkbox" data-pick="${s.r}" aria-label="Select ${esc(s.name || 'row ' + s.r)}" ${S.selected.has(s.r) ? 'checked' : ''}></td>` : '') +
-      cols.map(c => `<td>${c.html(s)}</td>`).join('') +
-      (moveOK ? `<td class="num"><button class="btn ghost sm" type="button" data-move="${s.r}">Move</button></td>` : '') + '</tr>').join('');
+    const body = pageRows.map(s => `<tr class="click${S.selected.has(s.key) ? ' sel' : ''}" data-k="${esc(s.key)}">` +
+      (moveOK ? `<td class="chk"><input type="checkbox" data-pick="${esc(s.key)}" aria-label="Select ${esc(s.name || 'row ' + s.r)}" ${S.selected.has(s.key) ? 'checked' : ''}></td>` : '') +
+      cols.map(c => `<td class="${c.num ? 'num' : ''}">${c.html(s)}</td>`).join('') +
+      (moveOK ? `<td class="num"><button class="btn ghost sm" type="button" data-move="${esc(s.key)}">Move</button></td>` : '') + '</tr>').join('');
     $('#stTable').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body || `<tr><td colspan="${cols.length + 2}"><div class="empty">No students match these filters.</div></td></tr>`}</tbody>`;
     $('#stCount').textContent = `${fmtN(list.length)} student${list.length === 1 ? '' : 's'}`;
     const from = list.length ? S.page * size + 1 : 0, to = Math.min(list.length, (S.page + 1) * size);
@@ -1171,22 +1427,41 @@ footer.src td { padding: 3px 14px 3px 0; }
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
-  // ───────────────────────── drawer ─────────────────────────
+  function studentsCSV(list) {
+    if (S.tabs.length === 1) return [S.tabs[0].headers].concat(list.map(s => s.v));
+    const head = ['Sheet tab', 'Date', 'Application No', 'Student Name', 'Course', 'Branch', 'Quota', 'Mobile', 'Email', 'Community', 'Status'];
+    return [head].concat(list.map(s => [s.tab, s.date, s.appNo, s.name, s.course, s.branch, s.quota, s.mobile, s.email, s.community, s.status]));
+  }
+
+  // ───────────────────────── drawer (student) ─────────────────────────
+  const telLink = m => String(m || '').replace(/[^\d+]/g, '');
+  const waLink = m => { const d = String(m || '').replace(/\D/g, ''); return d.length === 10 ? '91' + d : d; };
+
   function openDrawer(s) {
+    if (!s) return;
     const d = $('#drawer');
-    const rowUrl = S.meta.spreadsheetUrl ? `${S.meta.spreadsheetUrl}#gid=${S.meta.sheetGid}&range=A${s.r}` : '';
-    const history = S.log.filter(x => x.r === s.r && norm(x.name) === norm(s.name));
+    const tab = S.tabs[s.s] || { headers: [], gid: '' };
+    const rowUrl = S.meta.spreadsheetUrl ? `${S.meta.spreadsheetUrl}#gid=${tab.gid}&range=A${s.r}` : '';
+    const history = S.log.filter(x => x.r === s.r && norm(x.name) === norm(s.name) && (!x.tab || x.tab === s.tab));
+    const pays = S.payByKey.get(s.key) || [];
+    const enq = S.enqByStudent.get(s.key);
+    d.setAttribute('aria-label', 'Student details');
     d.innerHTML = `<div class="dr-head"><div>
         <div class="label">${esc([s.course, s.branch].filter(Boolean).join(' · ') || 'Sheet row ' + s.r)}</div>
         <h2>${esc(s.name || 'Row ' + s.r)}</h2>${has('quota') ? quotaPill(s.quota) : ''}${!s.active ? ` <span class="over">${esc(s.status)}</span>` : ''}
       </div><button class="icon-btn" type="button" data-close aria-label="Close">✕</button></div>
       <div class="dr-actions">
-        ${canMove() ? `<button class="btn" type="button" data-move="${s.r}">Move student…</button>` : ''}
+        ${canMove() ? `<button class="btn" type="button" data-move="${esc(s.key)}">Move student…</button>` : ''}
+        ${s.mobile ? `<a class="btn ghost" href="tel:${esc(telLink(s.mobile))}">Call</a>` : ''}
         ${rowUrl ? `<a class="btn ghost" href="${esc(rowUrl)}" target="_blank" rel="noopener">Open row in sheet ↗</a>` : ''}
       </div>
       <div class="dr-body">
-        <dl class="kv">${S.headers.map((h, i) => `<div><dt>${esc(h || 'Column ' + (i + 1))}</dt><dd>${s.v[i] !== '' && s.v[i] != null ? esc(s.v[i]) : '<span class="muted">—</span>'}</dd></div>`).join('')}</dl>
+        ${payOK() && S.pay.hasAmount ? `<div class="history"><h3>Payments ${pays.length ? '· ' + money(pays.reduce((t, x) => t + x.amount, 0)) : ''}</h3>${pays.length
+          ? `<ul>${pays.map(x => `<li><b class="money">${money(x.amount)}</b> ${esc(x.description || '')} <span class="muted">${esc(x.d ? fmtDay(x.d, true) : x.date)}${x.receipt ? ' · receipt ' + esc(x.receipt) : ''}${x.mode ? ' · ' + esc(x.mode) : ''} · matched by ${esc(x.how)}</span></li>`).join('')}</ul>`
+          : '<div class="muted">No payment found in the Payments sheet.</div>'}</div>` : ''}
+        ${enq ? `<div class="history"><h3>Enquiry</h3><div>${esc(enq.id || 'Enquiry')} on ${esc(enq.d ? fmtDay(enq.d, true) : '')}${enq.source ? ' · ' + esc(enq.source) : ''}${enq.handledBy ? ' · handled by ' + esc(enq.handledBy) : ''}</div></div>` : ''}
         ${history.length ? `<div class="history"><h3>Movement history</h3><ul>${history.map(x => `<li>${esc(x.when)} — ${esc(changeText(x))}${x.reason ? ` <span class="muted">(${esc(x.reason)})</span>` : ''} <span class="muted">by ${esc(x.by)}</span></li>`).join('')}</ul></div>` : ''}
+        <dl class="kv" style="margin-top:14px">${tab.headers.map((h, i) => `<div><dt>${esc(h || 'Column ' + (i + 1))}</dt><dd>${s.v[i] !== '' && s.v[i] != null ? esc(s.v[i]) : '<span class="muted">—</span>'}</dd></div>`).join('')}</dl>
       </div>`;
     d.hidden = false; $('#scrim').hidden = false;
     d.querySelector('[data-close]').focus();
@@ -1198,12 +1473,12 @@ footer.src td { padding: 3px 14px 3px 0; }
     const set = new Set();
     S.students.forEach(s => { if ((course == null || s.course === course) && s.branch) set.add(s.branch); });
     if (S.seatIdx) S.seatIdx.forEach(e => { if ((course == null || norm(e.course) === norm(course)) && e.branch) set.add(e.branch); });
-    return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    return Array.from(set).sort(byText);
   }
   function allCourses() {
     const set = new Set(S.students.map(s => s.course).filter(Boolean));
     if (S.seatIdx) S.seatIdx.forEach(e => { if (e.course) set.add(e.course); });
-    return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    return Array.from(set).sort(byText);
   }
   function quotaOptions() {
     const out = S.quotas.filter(q => q.label).map(q => q.label);
@@ -1213,19 +1488,19 @@ footer.src td { padding: 3px 14px 3px 0; }
     });
     return out;
   }
+  const opt = (v, l, sel) => `<option value="${esc(v)}" ${sel ? 'selected' : ''}>${esc(l)}</option>`;
 
   function openMove(rows) {
     rows = rows.filter(Boolean);
     if (!rows.length || !canMove()) return;
     closeDrawer();
-    const uniq = (f) => Array.from(new Set(rows.map(s => s[f])));
+    const uniq = f => Array.from(new Set(rows.map(s => s[f])));
     const curQuotas = uniq('quota'), curCourses = uniq('course');
     let preQuota = '';
     if (curQuotas.length === 1 && S.meritLabel && S.mgmtLabel) {
       if (curQuotas[0] === S.mgmtLabel) preQuota = S.meritLabel;
       else if (curQuotas[0] === S.meritLabel) preQuota = S.mgmtLabel;
     }
-    const opt = (v, l, sel) => `<option value="${esc(v)}" ${sel ? 'selected' : ''}>${esc(l)}</option>`;
     const card = $('#modalCard');
     card.setAttribute('aria-label', 'Move students');
     card.innerHTML = `
@@ -1253,9 +1528,8 @@ footer.src td { padding: 3px 14px 3px 0; }
     const update = () => {
       const to = { quota: $('#mQuota') ? $('#mQuota').value : '', course: $('#mCourse') ? $('#mCourse').value : '', branch: $('#mBranch') ? $('#mBranch').value : '' };
       const lines = [], errs = [];
-      const fields = [['quota', 'Quota'], ['course', 'Course'], ['branch', 'Branch']].filter(([f]) => has(f));
       let changes = 0;
-      fields.forEach(([f, label]) => {
+      [['quota', 'Quota'], ['course', 'Course'], ['branch', 'Branch']].filter(([f]) => has(f)).forEach(([f, label]) => {
         const cur = uniq(f);
         const curText = cur.length === 1 ? (f === 'quota' ? qInfo(cur[0]).name : labelOr(cur[0])) : 'mixed';
         if (to[f] && rows.some(s => norm(s[f]) !== norm(to[f]))) { changes++; lines.push(`<div><b>${label}:</b> ${esc(curText)} → <b>${esc(to[f])}</b></div>`); }
@@ -1264,7 +1538,6 @@ footer.src td { padding: 3px 14px 3px 0; }
       if (to.course && has('branch') && !to.branch) errs.push('Choose the branch in the new course.');
       if (!changes) errs.push('Pick a new quota, course or branch.');
       $('#mSummary').innerHTML = lines.join('') + errs.map(e => `<div class="err">${esc(e)}</div>`).join('');
-      // seats
       const seatEl = $('#mSeats');
       seatEl.innerHTML = '';
       if (S.seatIdx && changes) {
@@ -1299,16 +1572,16 @@ footer.src td { padding: 3px 14px 3px 0; }
       const btn = $('#mConfirm');
       btn.disabled = true; btn.textContent = 'Saving…';
       const req = {
-        students: rows.map(s => ({ r: s.r, expect: { name: s.name, course: s.course, branch: s.branch, quota: s.quota } })),
+        students: rows.map(s => ({ tab: s.tab, r: s.r, expect: { name: s.name, course: s.course, branch: s.branch, quota: s.quota } })),
         to: st.to, reason: $('#mReason').value.trim()
       };
       try {
         const res = HAS_GAS ? JSON.parse(await call('moveStudents', JSON.stringify(req))) : demoMove(req);
         closeModal();
         const moved = res.moved.length, failed = res.failed || [];
-        if (failed.length) showMoveFailures(moved, failed);
+        if (failed.length) showMessage(`${fmtN(moved)} moved, ${fmtN(failed.length)} not moved`, failed.map(f => [f.name || 'Row ' + f.r, f.error]));
         else toast(`Moved ${fmtN(moved)} student${moved === 1 ? '' : 's'}. The sheet and the movement log are updated.`);
-        res.moved.forEach(m => S.selected.delete(m.r));
+        rows.forEach(s => { if (res.moved.some(m => m.r === s.r && (!m.tab || m.tab === s.tab))) S.selected.delete(s.key); });
         await load({ force: true });
       } catch (err) {
         btn.disabled = false; btn.textContent = 'Try again';
@@ -1319,11 +1592,11 @@ footer.src td { padding: 3px 14px 3px 0; }
     (card.querySelector('select') || card.querySelector('input')).focus();
   }
 
-  function showMoveFailures(moved, failed) {
+  function showMessage(title, lines) {
     const card = $('#modalCard');
-    card.setAttribute('aria-label', 'Move result');
-    card.innerHTML = `<h2>${fmtN(moved)} moved, ${fmtN(failed.length)} not moved</h2>
-      <div class="move-list">${failed.map(f => `<div><span>${esc(f.name || 'Row ' + f.r)}</span><span class="muted">${esc(f.error)}</span></div>`).join('')}</div>
+    card.setAttribute('aria-label', title);
+    card.innerHTML = `<h2>${esc(title)}</h2>
+      <div class="move-list">${lines.map(([a, b]) => `<div><span>${esc(a)}</span><span class="muted">${esc(b)}</span></div>`).join('')}</div>
       <div class="modal-actions"><button class="btn" type="button" data-close>OK</button></div>`;
     openModal();
   }
@@ -1331,13 +1604,380 @@ footer.src td { padding: 3px 14px 3px 0; }
   function openModal() { $('#modal').hidden = false; $('#scrim').hidden = false; }
   function closeModal() { $('#modal').hidden = true; if ($('#drawer').hidden) $('#scrim').hidden = true; }
 
+  // ───────────────────────── enquiries ─────────────────────────
+  function setupCard(el, kind) {
+    const isEnq = kind === 'enq';
+    const err = isEnq ? S.enq.error : S.pay.error;
+    el.innerHTML = isEnq ? `
+      <h2>Phone & walk-in enquiries</h2>
+      ${err ? `<div class="notice">${esc(err)}</div>` : '<div class="muted">Keep every enquiry in one Google Sheet, follow up on time, and see which enquiries turned into admissions.</div>'}
+      <ol>
+        <li>In the master admission sheet, open the menu <b>Admissions Dashboard → Set up Enquiries sheet…</b></li>
+        <li>Paste the link of a blank Google Sheet (create it in the same Drive folder with <b>New → Google Sheets</b>), or leave the box empty to have one created for you.</li>
+        <li>The sheet gets these columns, with dropdowns for course, department, source and status: Enquiry ID, Date, Student Name, Mobile, Parent / Alternate Number, Email, Course Interested, Department Interested, City / District, School / Board, 12th Marks / Cut-off, Source, Status, Next Follow-up, Handled By, Remarks.</li>
+        <li>Share it as <b>Editor</b> with the staff who take phone calls, then press <b>Refresh</b> here.</li>
+      </ol>`
+      : `
+      <h2>Advance & fee payments</h2>
+      ${err ? `<div class="notice">${esc(err)}</div>` : '<div class="muted">Show the accounts office\'s payment sheet here and match each payment to the admitted student.</div>'}
+      <ol>
+        <li>In the master admission sheet, open the menu <b>Admissions Dashboard → Connect Payments sheet…</b></li>
+        <li>Paste the link of the payments Google Sheet. <b>View access is enough</b> — the dashboard only reads it, never changes it.</li>
+        <li>Payments are matched to students by Application No, then Mobile, then Name, so it helps if the payments sheet has one of those columns.</li>
+        <li>Press <b>Refresh</b> here.</li>
+      </ol>`;
+  }
+
+  function filterEnq(ignoreDate) {
+    const f = S.ef;
+    const [a, b] = ignoreDate ? [null, null] : bounds(f.range, f.from, f.to);
+    const terms = norm(f.q).split(' ').filter(Boolean);
+    return S.enq.list.filter(x => {
+      if (f.dept && !matchVal(x.department, f.dept)) return false;
+      if (f.status === '__due') { if (!x.due) return false; }
+      else if (f.status === '__open') { if (x.closed) return false; }
+      else if (f.status === '__conv') { if (!x.converted) return false; }
+      else if (f.status && norm(x.statusLabel) !== norm(f.status)) return false;
+      if (!inBounds(x.d, a, b)) return false;
+      if (terms.length && !terms.every(t => x.hay.includes(t))) return false;
+      return true;
+    });
+  }
+
+  function renderEnquiries() {
+    const ok = enqOK();
+    show($('#enqSetup'), !ok); show($('#enqMain'), ok);
+    if (!ok) { setupCard($('#enqSetup'), 'enq'); return; }
+    const f = S.ef;
+    // filters
+    if (!$('#eRange').options.length) fillSelect($('#eRange'), '', RANGES, 'all');
+    $('#eRange').value = f.range;
+    show($('#eCustom'), f.range === 'custom');
+    show($('#eDept'), hasE('department'));
+    const dc = countsBy('department', S.enq.list);
+    f.dept = fillSelect($('#eDept'), 'All departments', sortedKeys(dc).map(k => [k || NONE, `${labelOr(k)} (${fmtN(dc.get(k))})`]), f.dept);
+    const sc = new Map(); S.enq.list.forEach(x => sc.set(norm(x.statusLabel), (sc.get(norm(x.statusLabel)) || 0) + 1));
+    f.status = fillSelect($('#eStatus'), 'All statuses', [['__open', 'Open (not closed)'], ['__due', 'Follow-up due'], ['__conv', 'Became admissions']]
+      .concat((S.enq.statuses || []).filter(s => sc.has(norm(s))).map(s => [s, `${s} (${fmtN(sc.get(norm(s)))})`])), f.status);
+    show($('#eReset'), f.range !== 'all' || !!f.dept || !!f.status || !!f.q);
+    const list = filterEnq();
+    const noDate = filterEnq(true);
+    // tiles
+    $('#eKTotal').textContent = fmtN(list.length);
+    $('#eKTotalSub').textContent = f.range === 'all' ? 'All enquiries to date' : rangeLabel(f.range, f.from, f.to);
+    const t = S.today, cnt = (a, b) => noDate.filter(x => x.d && x.d >= a && x.d <= b).length;
+    setTile('#eKToday', '#eKTodayDelta', cnt(t, t), cnt(addDays(t, -1), addDays(t, -1)), 'yesterday');
+    const due = noDate.filter(x => x.due), overdue = due.filter(x => x.overdue).length;
+    $('#eKDue').textContent = fmtN(due.length);
+    $('#eKDueSub').innerHTML = due.length ? (overdue ? `<span class="chip warn">${fmtN(overdue)} overdue</span> · ${fmtN(due.length - overdue)} due today` : `${fmtN(due.length)} due today`) : 'Nothing due';
+    const conv = list.filter(x => x.converted).length;
+    $('#eKConv').textContent = fmtN(conv);
+    $('#eKConvSub').textContent = list.length ? `${pct(conv, list.length)}% of these enquiries` : '—';
+    // department chart
+    const series = [{ label: 'conv', name: 'Became admission', color: 'var(--s6)' }, { label: 'open', name: 'Not yet admitted', color: 'var(--none)' }];
+    const groups = new Map();
+    list.forEach(x => { const k = x.department; const g = groups.get(k) || { key: k, total: 0, q: { conv: 0, open: 0 } }; g.total++; g.q[x.converted ? 'conv' : 'open']++; groups.set(k, g); });
+    const garr = Array.from(groups.values()).sort(byTotal);
+    $('#eDeptLegend').innerHTML = legendHTML(series.filter(sr => garr.some(g => g.q[sr.label])));
+    const LIMIT = 10;
+    renderHBars($('#eDeptChart'), f.deptAll ? garr : garr.slice(0, LIMIT), {
+      series, empty: 'No enquiries match these filters.',
+      label: g => labelOr(g.key),
+      sub: g => g.q.conv ? `${pct(g.q.conv, g.total)}% became admissions` : '',
+      isActive: g => f.dept && matchVal(g.key, f.dept),
+      onClick: g => { const v = g.key || NONE; f.dept = f.dept === v ? '' : v; f.page = 0; renderEnquiries(); }
+    });
+    const more = $('#eDeptMore');
+    more.hidden = garr.length <= LIMIT;
+    more.textContent = f.deptAll ? `Show top ${LIMIT} only` : `Show all ${garr.length} departments`;
+    // status split
+    renderSegBar($('#eStatusBar'), $('#eStatusLegend'), (S.enq.statuses || []).map(s => {
+      const i = statusInfo(s);
+      return { name: s, color: i.color, ink: i.ink, n: list.filter(x => norm(x.statusLabel) === norm(s)).length };
+    }), 'No enquiries in this selection');
+    // conversion table
+    const cols = [{ label: 'Department' }, { label: 'Enquiries', num: true }, { label: 'Became admissions', num: true }, { label: 'Conversion', num: true }, { label: 'Open', num: true }, { label: 'Follow-ups due', num: true }];
+    const rows = garr.map(g => {
+      const items = list.filter(x => x.department === g.key);
+      return [esc(labelOr(g.key)), fmtN(g.total), fmtN(g.q.conv), pct(g.q.conv, g.total) + '%', fmtN(items.filter(x => !x.closed).length), fmtN(items.filter(x => x.due).length)];
+    });
+    const total = garr.length > 1 ? ['Total', fmtN(list.length), fmtN(conv), pct(conv, list.length) + '%', fmtN(list.filter(x => !x.closed).length), fmtN(list.filter(x => x.due).length)] : null;
+    $('#eConvTable').innerHTML = garr.length ? tableHTML(cols, rows, total) : '<div class="empty">No enquiries match these filters.</div>';
+    renderEnqTable(list);
+    const link = $('#eSheetLink');
+    link.hidden = !S.enq.url;
+    if (S.enq.url) link.href = S.enq.url + (S.enq.gid != null ? '#gid=' + S.enq.gid : '');
+  }
+
+  const ENQ_COLS = [
+    { key: 'd', label: 'Date', html: x => x.d ? esc(fmtDay(x.d, true)) : '', sort: x => x.t || 0 },
+    { key: 'id', f: 'id', label: 'ID', html: x => `<span class="muted">${esc(x.id)}</span>` },
+    { key: 'name', f: 'name', label: 'Name', html: x => `<b style="font-weight:560">${esc(x.name)}</b>${x.city ? `<div class="muted" style="font-size:12px">${esc(x.city)}</div>` : ''}` },
+    { key: 'mobile', f: 'mobile', label: 'Mobile', html: x => esc(x.mobile) },
+    { key: 'course', f: 'course', label: 'Course', html: x => esc(x.course) },
+    { key: 'department', f: 'department', label: 'Department', html: x => esc(x.department) },
+    { key: 'source', f: 'source', label: 'Source', html: x => esc(x.source) },
+    { key: 'statusLabel', f: 'status', label: 'Status', html: x => { const i = statusInfo(x.statusLabel); return `<span class="pill"><i style="background:${i.color}"></i>${esc(x.statusLabel)}</span>`; } },
+    { key: 'f', f: 'followUp', label: 'Next follow-up', html: x => x.f ? (x.overdue ? `<span class="chip warn">Overdue · ${esc(fmtDay(x.f))}</span>` : x.due ? `<span class="chip warn">Today</span>` : esc(fmtDay(x.f, true))) : '', sort: x => x.f || (S.ef.sort.dir > 0 ? '9999' : '') },
+    { key: 'converted', label: 'Admitted', html: x => x.admitted ? `<span class="ok-ink">✓ ${esc((S.byKey.get(x.admitted) || {}).course || 'Yes')}</span>` : x.converted ? '<span class="ok-ink">✓</span>' : '', sort: x => x.converted ? 1 : 0 }
+  ];
+
+  function renderEnqTable(list) {
+    const f = S.ef;
+    const cols = ENQ_COLS.filter(c => !c.f || hasE(c.f) || (c.key === 'd' && hasE('date')));
+    const col = cols.find(c => c.key === f.sort.key) || cols[0];
+    const val = col.sort || (x => x[col.key] || '');
+    const sorted = list.slice().sort((a, b) => { const x = val(a), y = val(b); const c = (typeof x === 'number' && typeof y === 'number') ? x - y : byText(x, y); return (c || a.r - b.r) * f.sort.dir; });
+    const size = 50, pages = Math.max(1, Math.ceil(sorted.length / size));
+    f.page = Math.min(f.page, pages - 1);
+    const pageRows = sorted.slice(f.page * size, f.page * size + size);
+    $('#eTable').innerHTML = `<thead><tr>${cols.map(c => { const on = f.sort.key === c.key; return `<th aria-sort="${on ? (f.sort.dir > 0 ? 'ascending' : 'descending') : 'none'}"><button class="sort" type="button" data-esort="${c.key}">${esc(c.label)}<span class="sort-ind">${on ? (f.sort.dir > 0 ? '↑' : '↓') : ''}</span></button></th>`; }).join('')}<th></th></tr></thead>
+      <tbody>${pageRows.map(x => `<tr class="click" data-ek="${esc(x.key)}">${cols.map(c => `<td>${c.html(x)}</td>`).join('')}<td class="num"><button class="btn ghost sm" type="button" data-eupd="${esc(x.key)}">Update</button></td></tr>`).join('') ||
+      `<tr><td colspan="${cols.length + 1}"><div class="empty">No enquiries match these filters.</div></td></tr>`}</tbody>`;
+    $('#eCount').textContent = `${fmtN(sorted.length)} enquir${sorted.length === 1 ? 'y' : 'ies'}`;
+    const from = sorted.length ? f.page * size + 1 : 0, to = Math.min(sorted.length, (f.page + 1) * size);
+    $('#ePager').innerHTML = pages > 1 ? `<span>${fmtN(from)}–${fmtN(to)} of ${fmtN(sorted.length)}</span>
+      <button class="btn ghost sm" type="button" data-epage="-1" ${f.page === 0 ? 'disabled' : ''}>‹ Previous</button>
+      <button class="btn ghost sm" type="button" data-epage="1" ${f.page >= pages - 1 ? 'disabled' : ''}>Next ›</button>` : '';
+    S.enqSorted = sorted;
+  }
+
+  const findEnq = key => S.enq.list.find(x => x.key === key);
+
+  function openEnquiryDrawer(x) {
+    if (!x) return;
+    const d = $('#drawer');
+    const rowUrl = S.enq.url ? `${S.enq.url}#gid=${S.enq.gid}&range=A${x.r}` : '';
+    const st = x.admitted ? S.byKey.get(x.admitted) : null;
+    const statuses = (S.enq.statuses || []).slice();
+    d.setAttribute('aria-label', 'Enquiry details');
+    d.innerHTML = `<div class="dr-head"><div>
+        <div class="label">${esc([x.id, x.d ? 'enquired ' + fmtDay(x.d, true) : '', x.source].filter(Boolean).join(' · '))}</div>
+        <h2>${esc(x.name || 'Enquiry')}</h2>
+        <div>${(i => `<span class="pill"><i style="background:${i.color}"></i>${esc(x.statusLabel)}</span>`)(statusInfo(x.statusLabel))}
+          ${x.overdue ? ' <span class="chip warn">Follow-up overdue</span>' : x.due ? ' <span class="chip warn">Follow-up today</span>' : ''}</div>
+      </div><button class="icon-btn" type="button" data-close aria-label="Close">✕</button></div>
+      <div class="dr-actions">
+        ${x.mobile ? `<a class="btn ghost" href="tel:${esc(telLink(x.mobile))}">Call ${esc(x.mobile)}</a><a class="btn ghost" href="https://wa.me/${esc(waLink(x.mobile))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+        ${st ? `<button class="btn ghost" type="button" data-open-student="${esc(st.key)}">Open admitted student</button>` : ''}
+        ${rowUrl ? `<a class="btn ghost" href="${esc(rowUrl)}" target="_blank" rel="noopener">Open row in sheet ↗</a>` : ''}
+      </div>
+      <div class="dr-body">
+        ${st ? `<div class="notice" style="border-left-color:var(--s6)"><b>Admitted:</b> ${esc(st.name)} · ${esc([st.course, st.branch, qInfo(st.quota).name].filter(Boolean).join(' · '))}${st.d ? ' · ' + esc(fmtDay(st.d, true)) : ''}</div>` : ''}
+        <form class="dr-form" id="uForm">
+          <h3>Follow-up</h3>
+          <div class="form-grid cols-2">
+            ${hasE('status') ? `<label>Status<select id="uStatus">${statuses.map(s => opt(s, s, norm(s) === norm(x.statusLabel))).join('')}</select></label>` : ''}
+            ${hasE('followUp') ? `<label>Next follow-up<input type="date" id="uFollow" value="${esc(x.f)}"></label>` : ''}
+          </div>
+          ${hasE('remarks') ? `<label>Add a note<textarea id="uNote" maxlength="500" placeholder="e.g. Called; parents will visit on Saturday"></textarea></label>` : ''}
+          <div class="links">
+            <button class="btn" type="submit" id="uSave">Save</button>
+            ${hasE('followUp') ? `<button class="btn ghost sm" type="button" data-follow="1">Tomorrow</button><button class="btn ghost sm" type="button" data-follow="3">In 3 days</button><button class="btn ghost sm" type="button" data-follow="7">Next week</button>` : ''}
+          </div>
+          <div id="uMsg"></div>
+        </form>
+        <dl class="kv">${S.enq.headers.map((h, i) => `<div><dt>${esc(h || 'Column ' + (i + 1))}</dt><dd>${x.v[i] !== '' && x.v[i] != null ? esc(x.v[i]) : '<span class="muted">—</span>'}</dd></div>`).join('')}</dl>
+      </div>`;
+    d.hidden = false; $('#scrim').hidden = false;
+    d.querySelectorAll('[data-follow]').forEach(b => b.addEventListener('click', () => { $('#uFollow').value = addDays(S.today, +b.dataset.follow); }));
+    $('#uForm').addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const changes = {};
+      if ($('#uStatus') && norm($('#uStatus').value) !== norm(x.statusLabel)) changes.status = $('#uStatus').value;
+      if ($('#uFollow') && $('#uFollow').value !== x.f) changes.followUp = $('#uFollow').value;
+      if ($('#uNote') && $('#uNote').value.trim()) changes.remarks = $('#uNote').value.trim();
+      if (!Object.keys(changes).length) { $('#uMsg').innerHTML = '<div class="err">Nothing to save yet.</div>'; return; }
+      const btn = $('#uSave'); btn.disabled = true; btn.textContent = 'Saving…';
+      try {
+        const req = { id: x.id, r: x.r, expect: { name: x.name, mobile: x.mobile }, changes };
+        if (HAS_GAS) await call('updateEnquiry', JSON.stringify(req)); else demoUpdateEnquiry(req);
+        closeDrawer();
+        toast(`Saved ${x.id || 'the enquiry'}.`);
+        await load({ force: true });
+      } catch (err) {
+        btn.disabled = false; btn.textContent = 'Save';
+        $('#uMsg').innerHTML = `<div class="err">${esc(err.message || err)}</div>`;
+      }
+    });
+    d.querySelector('[data-close]').focus();
+  }
+
+  function enquiryDepartments(course) {
+    const set = new Set(branchesFor(course || null));
+    S.enq.list.forEach(x => { if (x.department && (!course || norm(x.course) === norm(course))) set.add(x.department); });
+    if (course && !set.size) return enquiryDepartments('');
+    return Array.from(set).sort(byText);
+  }
+
+  function openNewEnquiry() {
+    if (!enqOK()) return;
+    const courses = Array.from(new Set(allCourses().concat(S.enq.list.map(x => x.course).filter(Boolean)))).sort(byText);
+    const sources = S.meta.enquirySources || [];
+    const statuses = S.meta.enquiryStatuses || ['New'];
+    const field = (f, html) => hasE(f) ? html : '';
+    const card = $('#modalCard');
+    card.setAttribute('aria-label', 'New enquiry');
+    card.innerHTML = `<h2>New enquiry</h2>
+      <div class="muted">Saved to the Enquiries sheet “${esc(S.enq.name)}”.</div>
+      <form id="nForm" class="form-grid" style="margin-top:14px" autocomplete="off">
+        <label>Student name *<input type="text" id="nName" maxlength="120" required></label>
+        ${field('mobile', '<label>Mobile *<input type="tel" id="nMobile" maxlength="20" inputmode="tel"></label>')}
+        ${field('altPhone', '<label>Parent / alternate number<input type="tel" id="nAlt" maxlength="20" inputmode="tel"></label>')}
+        ${field('email', '<label>Email ID<input type="email" id="nEmail" maxlength="120"></label>')}
+        ${field('course', `<label>Course interested<select id="nCourse">${opt('', 'Not decided')}${courses.map(c => opt(c, c)).join('')}</select></label>`)}
+        ${field('department', '<label>Department interested<select id="nDept"></select></label>')}
+        ${field('city', '<label>City / District<input type="text" id="nCity" maxlength="80"></label>')}
+        ${field('school', '<label>School / Board<input type="text" id="nSchool" maxlength="120"></label>')}
+        ${field('marks', '<label>12th marks / cut-off<input type="text" id="nMarks" maxlength="40"></label>')}
+        ${field('source', `<label>Source<select id="nSource">${sources.map((s, i) => opt(s, s, i === 0)).join('')}</select></label>`)}
+        ${field('status', `<label>Status<select id="nStatus">${statuses.map((s, i) => opt(s, s, i === 0)).join('')}</select></label>`)}
+        ${field('followUp', `<label>Next follow-up<input type="date" id="nFollow" value="${esc(addDays(S.today, 1))}"></label>`)}
+        ${field('remarks', '<label class="full">Remarks<textarea id="nRemarks" maxlength="500" placeholder="What did they ask about? Fees, hostel, transport…"></textarea></label>')}
+      </form>
+      <div id="nDup"></div>
+      <div class="modal-actions"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn" type="button" id="nSave">Save enquiry</button></div>`;
+    const fillDept = () => {
+      const sel = $('#nDept'); if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = opt('', 'Not decided') + enquiryDepartments($('#nCourse') ? $('#nCourse').value : '').map(d => opt(d, d)).join('');
+      if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+    };
+    fillDept();
+    if ($('#nCourse')) $('#nCourse').addEventListener('change', fillDept);
+    const checkDup = () => {
+      const out = [];
+      const mk = mobKey($('#nMobile') ? $('#nMobile').value : '');
+      const mail = $('#nEmail') ? norm($('#nEmail').value) : '';
+      if (mk || mail) {
+        const prev = S.enq.list.filter(x => (mk && (mobKey(x.mobile) === mk || mobKey(x.altPhone) === mk)) || (mail && norm(x.email) === mail));
+        if (prev.length) out.push(`Already enquired: ${prev.slice(0, 3).map(x => `${esc(x.id || x.name)} on ${esc(x.d ? fmtDay(x.d, true) : '?')} (${esc(x.statusLabel)})`).join('; ')}. You can still save a new one, or update the existing enquiry instead.`);
+        const st = S.students.find(s => (mk && mobKey(s.mobile) === mk) || (mail && s.email && norm(s.email) === mail));
+        if (st) out.push(`This number / email belongs to an admitted student: ${esc(st.name)} (${esc([st.course, st.branch].filter(Boolean).join(' · '))}).`);
+      }
+      $('#nDup').innerHTML = out.map(t => `<div class="notice">${t}</div>`).join('');
+    };
+    ['#nMobile', '#nEmail'].forEach(id => { if ($(id)) $(id).addEventListener('input', debounce(checkDup, 250)); });
+    $('#nSave').addEventListener('click', async () => {
+      const val = id => $(id) ? $(id).value.trim() : '';
+      const e = { name: val('#nName'), mobile: val('#nMobile'), altPhone: val('#nAlt'), email: val('#nEmail'), course: val('#nCourse'), department: val('#nDept'),
+        city: val('#nCity'), school: val('#nSchool'), marks: val('#nMarks'), source: val('#nSource'), status: val('#nStatus'), followUp: val('#nFollow'), remarks: val('#nRemarks') };
+      const errs = [];
+      if (!e.name) errs.push('Enter the student\'s name.');
+      if (!e.mobile && !e.email) errs.push('Enter a mobile number or an email ID.');
+      if (e.mobile && String(e.mobile).replace(/\D/g, '').length < 10) errs.push('The mobile number looks too short.');
+      if (errs.length) { $('#nDup').innerHTML = errs.map(t => `<div class="err" style="margin-top:8px">${esc(t)}</div>`).join(''); return; }
+      const btn = $('#nSave'); btn.disabled = true; btn.textContent = 'Saving…';
+      try {
+        const res = HAS_GAS ? JSON.parse(await call('addEnquiry', JSON.stringify(e))) : demoAddEnquiry(e);
+        closeModal();
+        toast(`Saved enquiry ${res.id}.`);
+        await load({ force: true });
+      } catch (err) {
+        btn.disabled = false; btn.textContent = 'Save enquiry';
+        $('#nDup').innerHTML = `<div class="err" style="margin-top:8px">${esc(err.message || err)}</div>`;
+      }
+    });
+    openModal();
+    $('#nName').focus();
+  }
+
+  // ───────────────────────── payments ─────────────────────────
+  function filterPay(ignoreDate) {
+    const f = S.pf;
+    const [a, b] = ignoreDate ? [null, null] : bounds(f.range, f.from, f.to);
+    const terms = norm(f.q).split(' ').filter(Boolean);
+    return S.pay.list.filter(x => inBounds(x.d, a, b) && (!terms.length || terms.every(t => x.hay.includes(t))));
+  }
+
+  function renderPayments() {
+    const ok = payOK();
+    show($('#paySetup'), !ok); show($('#payMain'), ok);
+    if (!ok) { setupCard($('#paySetup'), 'pay'); return; }
+    const f = S.pf;
+    if (!$('#pRange').options.length) fillSelect($('#pRange'), '', RANGES, 'all');
+    $('#pRange').value = f.range;
+    show($('#pCustom'), f.range === 'custom');
+    $('#pSource').textContent = `${S.pay.name} › ${S.pay.sheetName} (read only)`;
+    const link = $('#pSheetLink');
+    link.hidden = !S.pay.url;
+    if (S.pay.url) link.href = S.pay.url + (S.pay.gid != null ? '#gid=' + S.pay.gid : '');
+    const list = filterPay();
+    const all = filterPay(true);
+    const sum = arr => arr.reduce((t, x) => t + x.amount, 0);
+    if (!S.pay.hasAmount) {
+      ['#pKTotal', '#pKToday', '#pK7'].forEach(id => { $(id).textContent = '–'; });
+      $('#pKTotalSub').textContent = 'No amount column found — see Column mapping below';
+    } else {
+      $('#pKTotal').textContent = money(sum(list));
+      $('#pKTotalSub').textContent = `${fmtN(list.length)} payment${list.length === 1 ? '' : 's'}` + (S.pay.advanceCol ? ` · advance ${money(list.reduce((t, x) => t + x.advance, 0))}` : '') + (f.range === 'all' ? '' : ' · ' + rangeLabel(f.range, f.from, f.to));
+      const t = S.today, s2 = (a, b) => sum(all.filter(x => x.d && x.d >= a && x.d <= b));
+      setTile('#pKToday', '#pKTodaySub', s2(t, t), s2(addDays(t, -1), addDays(t, -1)), 'yesterday', money);
+      setTile('#pK7', '#pK7Sub', s2(addDays(t, -6), t), s2(addDays(t, -13), addDays(t, -7)), 'previous 7 days', money);
+    }
+    const unpaid = S.students.filter(s => s.active && !S.payByKey.has(s.key));
+    $('#pKNone').textContent = fmtN(unpaid.length);
+    $('#pKNoneSub').textContent = S.students.length ? `of ${fmtN(S.students.filter(s => s.active).length)} admitted students` : '';
+    // by description (or mode)
+    const byField = hasP('description') ? 'description' : hasP('mode') ? 'mode' : '';
+    $('#pByTitle').textContent = byField === 'description' ? 'By description' : byField === 'mode' ? 'By payment mode' : 'Summary';
+    const grp = new Map();
+    list.forEach(x => { const k = byField ? (x[byField] || 'Not specified') : 'All payments'; const g = grp.get(k) || { key: k, n: 0, amount: 0, adv: 0 }; g.n++; g.amount += x.amount; g.adv += x.advance; grp.set(k, g); });
+    const garr = Array.from(grp.values()).sort((a, b) => b.amount - a.amount);
+    const bCols = [{ label: byField === 'mode' ? 'Mode' : 'Description' }, { label: 'Payments', num: true }, { label: 'Amount', num: true }].concat(S.pay.advanceCol ? [{ label: 'Advance', num: true }] : []);
+    $('#pByTable').innerHTML = garr.length ? tableHTML(bCols, garr.map(g => [esc(g.key), fmtN(g.n), money(g.amount)].concat(S.pay.advanceCol ? [money(g.adv)] : [])),
+      garr.length > 1 ? ['Total', fmtN(list.length), money(sum(list))].concat(S.pay.advanceCol ? [money(list.reduce((t, x) => t + x.advance, 0))] : []) : null) : '<div class="empty">No payments in this selection.</div>';
+    // by course
+    const cg = new Map();
+    S.students.filter(s => s.active).forEach(s => { const g = cg.get(s.course) || { key: s.course, admitted: 0, unpaid: 0, paidStudents: new Set(), amount: 0 }; g.admitted++; if (!S.payByKey.has(s.key)) g.unpaid++; cg.set(s.course, g); });
+    list.forEach(x => { if (!x.student) return; const s = S.byKey.get(x.student); if (!s) return; const g = cg.get(s.course) || { key: s.course, admitted: 0, unpaid: 0, paidStudents: new Set(), amount: 0 }; g.paidStudents.add(s.key); g.amount += x.amount; cg.set(s.course, g); });
+    const carr = Array.from(cg.values()).sort((a, b) => b.amount - a.amount || byText(a.key, b.key));
+    $('#pCourseTable').innerHTML = carr.length ? tableHTML([{ label: 'Course' }, { label: 'Students paid', num: true }, { label: 'Amount', num: true }, { label: 'Admitted', num: true }, { label: 'No payment yet', num: true }],
+      carr.map(g => [esc(labelOr(g.key)), fmtN(g.paidStudents.size), money(g.amount), fmtN(g.admitted), g.unpaid ? `<b>${fmtN(g.unpaid)}</b>` : '0']),
+      carr.length > 1 ? ['Total', fmtN(carr.reduce((t, g) => t + g.paidStudents.size, 0)), money(carr.reduce((t, g) => t + g.amount, 0)), fmtN(carr.reduce((t, g) => t + g.admitted, 0)), fmtN(carr.reduce((t, g) => t + g.unpaid, 0))] : null)
+      : '<div class="empty">No admitted students yet.</div>';
+    renderPayTable(list, unpaid);
+  }
+
+  function renderPayTable(list, unpaid) {
+    const f = S.pf;
+    $$('#pViews button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === f.view)));
+    let head, rows, count;
+    if (f.view === 'none') {
+      const terms = norm(f.q).split(' ').filter(Boolean);
+      const items = unpaid.filter(s => !terms.length || terms.every(t => s.hay.includes(t))).sort((a, b) => (b.t - a.t) || byText(a.name, b.name));
+      count = `${fmtN(items.length)} admitted student${items.length === 1 ? '' : 's'} with no payment found`;
+      head = ['Date admitted', 'Application no', 'Student name', 'Course', 'Branch', 'Quota', 'Mobile'];
+      rows = items.slice(0, f.limit).map(s => `<tr class="click" data-k="${esc(s.key)}"><td>${s.d ? esc(fmtDay(s.d, true)) : ''}</td><td>${esc(s.appNo)}</td><td><b style="font-weight:560">${esc(s.name)}</b></td><td>${esc(s.course)}</td><td>${esc(s.branch)}</td><td>${quotaPill(s.quota)}</td><td>${esc(s.mobile)}</td></tr>`);
+      S.payCsv = [head].concat(items.map(s => [s.date, s.appNo, s.name, s.course, s.branch, s.quota, s.mobile]));
+      S.payTotal = items.length;
+    } else {
+      const items = (f.view === 'unmatched' ? list.filter(x => !x.student) : list).slice().sort((a, b) => (b.t - a.t) || b.r - a.r);
+      count = `${fmtN(items.length)} payment${items.length === 1 ? '' : 's'} · ${money(items.reduce((t, x) => t + x.amount, 0))}`;
+      const cols = [['Date', x => x.d ? esc(fmtDay(x.d, true)) : esc(x.date), true], ['Receipt', x => esc(x.receipt), hasP('receipt')], ['Name', x => `<b style="font-weight:560">${esc(x.name)}</b>`, hasP('name')],
+        ['Application no', x => esc(x.appNo), hasP('appNo')], ['Course', x => esc(x.course || (S.byKey.get(x.student) || {}).course || ''), true], ['Description', x => esc(x.description), hasP('description')],
+        ['Mode', x => esc(x.mode), hasP('mode')], ['Amount', x => `<span class="money">${money(x.amount)}</span>`, true], ['Advance', x => `<span class="money">${money(x.advance)}</span>`, S.pay.advanceCol],
+        ['Balance', x => x.balance != null ? `<span class="money">${money(x.balance)}</span>` : '', hasP('balance')],
+        ['Matched student', x => x.student ? `<span class="ok-ink">✓</span> ${esc((S.byKey.get(x.student) || {}).name || '')} <span class="muted">(${esc(x.how)})</span>` : '<span class="muted">Not matched</span>', true]].filter(c => c[2]);
+      head = cols.map(c => c[0]);
+      const numCols = ['Amount', 'Advance', 'Balance'];
+      rows = items.slice(0, f.limit).map(x => `<tr class="${x.student ? 'click' : ''}" ${x.student ? `data-k="${esc(x.student)}"` : ''}>${cols.map(c => `<td class="${numCols.includes(c[0]) ? 'num' : ''}">${c[1](x)}</td>`).join('')}</tr>`);
+      S.payCsv = [S.pay.headers.concat(['Matched student', 'Matched by'])].concat(items.map(x => x.v.concat([(S.byKey.get(x.student) || {}).name || '', x.how])));
+      S.payTotal = items.length;
+      head = head.map(h => ({ h, num: numCols.includes(h) }));
+    }
+    $('#pCount').textContent = count;
+    $('#pTable').innerHTML = `<thead><tr>${head.map(h => typeof h === 'string' ? `<th>${esc(h)}</th>` : `<th class="${h.num ? 'num' : ''}">${esc(h.h)}</th>`).join('')}</tr></thead><tbody>${rows.join('') || `<tr><td colspan="${head.length}"><div class="empty">Nothing to show.</div></td></tr>`}</tbody>`;
+    $('#pPager').innerHTML = S.payTotal > f.limit ? `<span>Showing ${fmtN(f.limit)} of ${fmtN(S.payTotal)}</span><button class="btn ghost sm" type="button" id="pMore">Show all</button>` : '';
+  }
+
   // ───────────────────────── reports ─────────────────────────
   function presetReport(p) {
     R.preset = p;
-    if (p === 'today') Object.assign(R, { range: 'today', course: '', branch: '', quota: '', secCourse: true, secBranch: true, secDay: false, secList: true });
-    if (p === 'week') Object.assign(R, { range: 'week', course: '', branch: '', quota: '', secCourse: true, secBranch: true, secDay: true, secList: true });
-    if (p === 'course') Object.assign(R, { range: 'all', branch: '', secCourse: true, secBranch: true, secDay: false, secList: !!R.course });
-    if (p === 'branch') Object.assign(R, { range: 'all', secCourse: false, secBranch: true, secDay: false, secList: !!R.branch });
+    if (p === 'today') Object.assign(R, { range: 'today', course: '', branch: '', quota: '', secCourse: true, secBranch: true, secDay: false, secEnq: true, secPay: true, secList: true });
+    if (p === 'week') Object.assign(R, { range: 'week', course: '', branch: '', quota: '', secCourse: true, secBranch: true, secDay: true, secEnq: true, secPay: true, secList: true });
+    if (p === 'course') Object.assign(R, { range: 'all', branch: '', secCourse: true, secBranch: true, secDay: false, secEnq: false, secPay: false, secList: !!R.course });
+    if (p === 'branch') Object.assign(R, { range: 'all', secCourse: false, secBranch: true, secDay: false, secEnq: false, secPay: false, secList: !!R.branch });
     renderReportBuilder();
     if (p === 'course' && has('course')) $('#rCourse').focus();
     if (p === 'branch' && has('branch')) $('#rBranch').focus();
@@ -1362,6 +2002,8 @@ footer.src td { padding: 3px 14px 3px 0; }
     set('#rSecCourse', R.secCourse, !R.course, has('course'));
     set('#rSecBranch', R.secBranch, !R.branch, has('branch'));
     set('#rSecDay', R.secDay, multiDay, has('timestamp'));
+    set('#rSecEnq', R.secEnq, true, enqOK());
+    set('#rSecPay', R.secPay, true, payOK() && !!S.pay.hasAmount);
     set('#rSecList', R.secList, true, true);
     $$('#rPresets .btn').forEach(btn => btn.classList.toggle('on', btn.dataset.preset === R.preset));
     $('#rSaved').innerHTML = '';
@@ -1399,24 +2041,53 @@ footer.src td { padding: 3px 14px 3px 0; }
       const capT = seat ? groups.reduce((n, g) => n + (intake(g.key, null, qf) || 0), 0) : 0;
       const filledT = seat ? groups.reduce((n, g) => n + (intake(g.key, null, qf) != null ? (at.get(g.key) || 0) : 0), 0) : 0;
       const total = ['Total'].concat(qs.map(q => sumQ(groups, q)), [list.length], seat ? [capT || '—', capT ? capT - filledT : '—'] : []);
-      sections.push({ id: 'course', heading: 'Course-wise summary', columns: cols, rows, total, numFrom: 1 });
+      sections.push({ heading: 'Course-wise summary', columns: cols, rows, total, numFrom: 1 });
     }
     if (R.secBranch && !R.branch && has('branch')) {
       const key = s => s.course + '\u0001' + s.branch;
-      const groups = aggregate(list, key).sort((x, y) => x.course.localeCompare(y.course, undefined, { numeric: true }) || byTotal(x, y));
+      const groups = aggregate(list, key).sort((x, y) => byText(x.course, y.course) || byTotal(x, y));
       const at = new Map(aggregate(allTime, key).map(g => [g.key, g.total]));
       const showCourse = has('course') && !R.course;
       const cols = (showCourse ? ['Course'] : []).concat(['Branch'], qCols, ['Total'], seat ? ['Intake', 'Vacant'] : []);
       const rows = groups.map(g => { const cap = intake(g.course, g.branch, qf); return (showCourse ? [labelOr(g.course)] : []).concat([labelOr(g.branch)], qs.map(q => g.q[q.label] || 0), [g.total], seat ? [cap == null ? '—' : cap, cap == null ? '—' : cap - (at.get(g.key) || 0)] : []); });
       const total = (showCourse ? ['Total', ''] : ['Total']).concat(qs.map(q => sumQ(groups, q)), [list.length], seat ? ['', ''] : []);
-      sections.push({ id: 'branch', heading: 'Branch-wise summary', columns: cols, rows, total, numFrom: showCourse ? 2 : 1 });
+      sections.push({ heading: 'Branch-wise summary', columns: cols, rows, total, numFrom: showCourse ? 2 : 1 });
     }
     if (R.secDay && has('timestamp') && (!a || !b || a !== b)) {
       const groups = aggregate(list.filter(s => s.d), s => s.d).sort((x, y) => x.key.localeCompare(y.key));
       const cols = ['Date'].concat(qCols, ['Total']);
       const rows = groups.map(g => [fmtDayLong(g.key)].concat(qs.map(q => g.q[q.label] || 0), [g.total]));
       const total = ['Total'].concat(qs.map(q => sumQ(groups, q)), [groups.reduce((n, g) => n + g.total, 0)]);
-      sections.push({ id: 'day', heading: 'Day-wise summary', columns: cols, rows, total, numFrom: 1 });
+      sections.push({ heading: 'Day-wise summary', columns: cols, rows, total, numFrom: 1 });
+    }
+    const extraTotals = [];
+    if (R.secEnq && enqOK()) {
+      const el = S.enq.list.filter(x => inBounds(x.d, a, b)
+        && (!R.course || R.course === NONE || norm(x.course) === norm(R.course))
+        && (!R.branch || R.branch === NONE || norm(x.department) === norm(R.branch)));
+      const g = new Map();
+      el.forEach(x => { const k = x.department || 'Not specified'; const e = g.get(k) || { key: k, total: 0, conv: 0 }; e.total++; if (x.converted) e.conv++; g.set(k, e); });
+      const garr = Array.from(g.values()).sort(byTotal);
+      const conv = el.filter(x => x.converted).length;
+      sections.push({ heading: `Enquiries by department (${fmtN(el.length)})`, columns: ['Department', 'Enquiries', 'Became admissions', 'Conversion %'],
+        rows: garr.map(e => [e.key, e.total, e.conv, pct(e.conv, e.total)]), total: ['Total', el.length, conv, pct(conv, el.length)], numFrom: 1 });
+      extraTotals.push(['Enquiries', el.length]);
+    }
+    if (R.secPay && payOK() && S.pay.hasAmount) {
+      const pl = S.pay.list.filter(x => {
+        if (!inBounds(x.d, a, b)) return false;
+        if (!R.course && !R.branch && !R.quota) return true;
+        const s = S.byKey.get(x.student);
+        return !!s && matchVal(s.course, R.course) && matchVal(s.branch, R.branch) && matchVal(s.quota, R.quota);
+      });
+      const by = hasP('description') ? 'description' : hasP('mode') ? 'mode' : '';
+      const g = new Map();
+      pl.forEach(x => { const k = by ? (x[by] || 'Not specified') : 'All payments'; const e = g.get(k) || { key: k, n: 0, amount: 0 }; e.n++; e.amount += x.amount; g.set(k, e); });
+      const garr = Array.from(g.values()).sort((x, y) => y.amount - x.amount);
+      const total = pl.reduce((t, x) => t + x.amount, 0);
+      sections.push({ heading: 'Fee collection', columns: [by === 'mode' ? 'Mode' : 'Description', 'Payments', 'Amount (₹)'],
+        rows: garr.map(e => [e.key, e.n, Math.round(e.amount)]), total: ['Total', pl.length, Math.round(total)], numFrom: 1, money: [2] });
+      extraTotals.push(['Fees collected', money(total)]);
     }
     if (R.secList) {
       const lc = [['No.', null]];
@@ -1428,29 +2099,30 @@ footer.src td { padding: 3px 14px 3px 0; }
       if (has('quota') && !R.quota) lc.push(['Quota', s => qInfo(s.quota).name]);
       if (has('community')) lc.push(['Community', s => s.community]);
       if (has('mobile')) lc.push(['Mobile', s => s.mobile]);
-      const sorted = list.slice().sort((x, y) => (x.t - y.t) || x.name.localeCompare(y.name));
-      sections.push({ id: 'list', heading: `Student list (${fmtN(list.length)})`, columns: lc.map(c => c[0]), rows: sorted.map((s, i) => lc.map(c => c[1] ? c[1](s) : i + 1)), text: true, numFrom: 99 });
+      if (payOK() && S.pay.hasAmount) lc.push(['Paid (₹)', s => Math.round(S.paidByKey.get(s.key) || 0)]);
+      const sorted = list.slice().sort((x, y) => (x.t - y.t) || byText(x.name, y.name));
+      sections.push({ heading: `Student list (${fmtN(list.length)})`, columns: lc.map(c => c[0]), rows: sorted.map((s, i) => lc.map(c => c[1] ? c[1](s) : i + 1)), text: true, numFrom: 99 });
     }
-    const totals = [['Total admitted', list.length]].concat(has('quota') && !quota ? qs.map(q => [q.name, list.filter(s => s.quota === q.label).length]).filter(x => x[1] > 0 || x[0] !== 'Not specified') : []);
+    const totals = [['Admitted', list.length]].concat(has('quota') && !quota ? qs.map(q => [q.name, list.filter(s => s.quota === q.label).length]).filter(x => x[1] > 0 || x[0] !== 'Not specified') : [], extraTotals);
     return { title, period, generated: nowText(), totals, sections, count: list.length };
   }
 
   function renderReport() {
     const rep = buildReport();
     S.report = rep;
-    const doc = $('#reportDoc');
     const table = sec => {
       const isNum = j => j >= sec.numFrom;
+      const fmtCell = (v, j) => typeof v === 'number' ? ((sec.money || []).includes(j) ? money(v) : fmtN(v)) : v;
       const head = sec.columns.map((c, j) => `<th class="${isNum(j) ? 'num' : ''}">${esc(c)}</th>`).join('');
-      const row = r => r.map((v, j) => `<td class="${isNum(j) ? 'num' : ''}">${esc(typeof v === 'number' ? fmtN(v) : v)}</td>`).join('');
+      const row = r => r.map((v, j) => `<td class="${isNum(j) ? 'num' : ''}">${esc(fmtCell(v, j))}</td>`).join('');
       return `<table class="data"><thead><tr>${head}</tr></thead><tbody>${sec.rows.map(r => `<tr>${row(r)}</tr>`).join('')}${sec.total && sec.rows.length > 1 ? `<tr class="total">${row(sec.total)}</tr>` : ''}</tbody></table>`;
     };
-    doc.innerHTML = `
+    $('#reportDoc').innerHTML = `
       ${S.meta.institution ? `<div class="rd-inst">${esc(S.meta.institution)}</div>` : ''}
       <h1>${esc(rep.title)}</h1>
       <div class="rd-meta">${esc(rep.period)} · Generated ${esc(rep.generated)}</div>
-      <div class="rd-totals">${rep.totals.map(([l, n]) => `<div><span>${esc(l)}</span><b>${fmtN(n)}</b></div>`).join('')}</div>
-      ${rep.count ? rep.sections.map(sec => `<h3>${esc(sec.heading)}</h3>${sec.rows.length ? `<div class="table-wrap">${table(sec)}</div>` : '<div class="muted">Nothing to show.</div>'}`).join('') : '<p class="muted">No admissions in this period.</p>'}
+      <div class="rd-totals">${rep.totals.map(([l, n]) => `<div><span>${esc(l)}</span><b>${esc(typeof n === 'number' ? fmtN(n) : n)}</b></div>`).join('')}</div>
+      ${rep.sections.map(sec => `<h3>${esc(sec.heading)}</h3>${sec.rows.length ? `<div class="table-wrap">${table(sec)}</div>` : '<div class="muted">Nothing in this period.</div>'}`).join('')}
       <div class="rd-sign"><div>Prepared by</div><div>Dean — Admissions</div></div>`;
   }
 
@@ -1491,10 +2163,10 @@ footer.src td { padding: 3px 14px 3px 0; }
     tip.hidden = false;
   }
   function tipPlace(x, y) {
-    const w = tip.offsetWidth, h = tip.offsetHeight, pad = 14;
-    let left = x + pad, top = y + pad;
-    if (left + w > window.innerWidth - 8) left = x - w - pad;
-    if (top + h > window.innerHeight - 8) top = y - h - pad;
+    const w = tip.offsetWidth, h = tip.offsetHeight, padding = 14;
+    let left = x + padding, top = y + padding;
+    if (left + w > window.innerWidth - 8) left = x - w - padding;
+    if (top + h > window.innerHeight - 8) top = y - h - padding;
     tip.style.left = Math.max(8, left) + 'px'; tip.style.top = Math.max(8, top) + 'px';
   }
   function tipAt(e, head, rows) {
@@ -1516,6 +2188,7 @@ footer.src td { padding: 3px 14px 3px 0; }
     $('#refreshBtn').addEventListener('click', () => load({ force: true, visible: true }));
     $('#autoRefresh').addEventListener('change', e => { S.autoRefresh = e.target.checked; });
 
+    // admissions filters
     $('#fRange').addEventListener('change', e => { S.f.range = e.target.value; onFilterChange(); });
     $('#fFrom').addEventListener('change', e => { S.f.from = e.target.value; onFilterChange(); });
     $('#fTo').addEventListener('change', e => { S.f.to = e.target.value; onFilterChange(); });
@@ -1538,18 +2211,18 @@ footer.src td { padding: 3px 14px 3px 0; }
     // students table
     $('#stTable').addEventListener('click', e => {
       const sortBtn = e.target.closest('[data-sort]');
-      if (sortBtn) { const k = sortBtn.dataset.sort; S.sort = S.sort.key === k ? { key: k, dir: -S.sort.dir } : { key: k, dir: k === 'd' ? -1 : 1 }; renderStudents(); return; }
+      if (sortBtn) { const k = sortBtn.dataset.sort; S.sort = S.sort.key === k ? { key: k, dir: -S.sort.dir } : { key: k, dir: (k === 'd' || k === 'paid') ? -1 : 1 }; renderStudents(); return; }
       const mv = e.target.closest('[data-move]');
-      if (mv) { openMove([S.byRow.get(+mv.dataset.move)]); return; }
+      if (mv) { openMove([S.byKey.get(mv.dataset.move)]); return; }
       if (e.target.closest('input')) return;
-      const tr = e.target.closest('tr[data-r]');
-      if (tr) openDrawer(S.byRow.get(+tr.dataset.r));
+      const tr = e.target.closest('tr[data-k]');
+      if (tr) openDrawer(S.byKey.get(tr.dataset.k));
     });
     $('#stTable').addEventListener('change', e => {
       const pickRow = (cb, on) => {
-        const r = +cb.dataset.pick;
+        const k = cb.dataset.pick;
         cb.checked = on;
-        if (on) S.selected.add(r); else S.selected.delete(r);
+        if (on) S.selected.add(k); else S.selected.delete(k);
         cb.closest('tr').classList.toggle('sel', on);
       };
       if (e.target.id === 'stAllPage') $$('input[data-pick]', $('#stTable')).forEach(cb => pickRow(cb, e.target.checked));
@@ -1559,25 +2232,59 @@ footer.src td { padding: 3px 14px 3px 0; }
     });
     $('#stPager').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b) { S.page += +b.dataset.page; renderStudents(); } });
     $('#stPager').addEventListener('change', e => { if (e.target.id === 'stSize') { S.pageSize = +e.target.value; S.page = 0; renderStudents(); } });
-    $('#stSelAll').addEventListener('click', () => { filterStudents(S.f).forEach(s => S.selected.add(s.r)); renderStudents(); });
+    $('#stSelAll').addEventListener('click', () => { filterStudents(S.f).forEach(s => S.selected.add(s.key)); renderStudents(); });
     $('#stSelClear').addEventListener('click', () => { S.selected.clear(); renderStudents(); });
-    $('#stMove').addEventListener('click', () => openMove(Array.from(S.selected).map(r => S.byRow.get(r))));
-    $('#stCsv').addEventListener('click', () => {
-      const list = sortedStudents();
-      downloadCSV(`Admitted students ${S.today}`, [S.headers].concat(list.map(s => s.v)));
-    });
+    $('#stMove').addEventListener('click', () => openMove(Array.from(S.selected).map(k => S.byKey.get(k))));
+    $('#stCsv').addEventListener('click', () => downloadCSV(`Admitted students ${S.today}`, studentsCSV(sortedStudents())));
     $('#stReport').addEventListener('click', () => {
       const f = S.f, [a, b] = bounds(f.range, f.from, f.to);
       Object.assign(R, { range: f.range, from: f.from, to: f.to, course: f.course, branch: f.branch, quota: f.quota,
-        secCourse: !f.course, secBranch: !f.branch, secDay: !a || !b || a !== b, secList: true, preset: '' });
+        secCourse: !f.course, secBranch: !f.branch, secDay: !a || !b || a !== b, secEnq: false, secPay: false, secList: true, preset: '' });
       setTab('reports');
     });
+
+    // enquiries
+    $('#eRange').addEventListener('change', e => { S.ef.range = e.target.value; S.ef.page = 0; renderEnquiries(); });
+    $('#eFrom').addEventListener('change', e => { S.ef.from = e.target.value; renderEnquiries(); });
+    $('#eTo').addEventListener('change', e => { S.ef.to = e.target.value; renderEnquiries(); });
+    $('#eDept').addEventListener('change', e => { S.ef.dept = e.target.value; S.ef.page = 0; renderEnquiries(); });
+    $('#eStatus').addEventListener('change', e => { S.ef.status = e.target.value; S.ef.page = 0; renderEnquiries(); });
+    $('#eSearch').addEventListener('input', debounce(e => { S.ef.q = e.target.value; S.ef.page = 0; renderEnquiries(); }, 200));
+    $('#eReset').addEventListener('click', () => { Object.assign(S.ef, { range: 'all', from: '', to: '', dept: '', status: '', q: '', page: 0 }); $('#eSearch').value = ''; renderEnquiries(); });
+    $('#eNew').addEventListener('click', openNewEnquiry);
+    $('#eDeptMore').addEventListener('click', () => { S.ef.deptAll = !S.ef.deptAll; renderEnquiries(); });
+    const dueTile = () => { S.ef.status = '__due'; S.ef.range = 'all'; S.ef.page = 0; renderEnquiries(); $('#eTable').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    $('#eKDueTile').addEventListener('click', dueTile);
+    $('#eKDueTile').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dueTile(); } });
+    $('#eTable').addEventListener('click', e => {
+      const s = e.target.closest('[data-esort]');
+      if (s) { const k = s.dataset.esort; S.ef.sort = S.ef.sort.key === k ? { key: k, dir: -S.ef.sort.dir } : { key: k, dir: (k === 'd') ? -1 : 1 }; renderEnquiries(); return; }
+      const tr = e.target.closest('tr[data-ek]');
+      if (tr) openEnquiryDrawer(findEnq(tr.dataset.ek));
+    });
+    $('#ePager').addEventListener('click', e => { const b = e.target.closest('[data-epage]'); if (b) { S.ef.page += +b.dataset.epage; renderEnquiries(); } });
+    $('#eCsv').addEventListener('click', () => downloadCSV(`Enquiries ${S.today}`, [S.enq.headers].concat((S.enqSorted || filterEnq()).map(x => x.v))));
+
+    // payments
+    $('#pRange').addEventListener('change', e => { S.pf.range = e.target.value; renderPayments(); });
+    $('#pFrom').addEventListener('change', e => { S.pf.from = e.target.value; renderPayments(); });
+    $('#pTo').addEventListener('change', e => { S.pf.to = e.target.value; renderPayments(); });
+    $('#pSearch').addEventListener('input', debounce(e => { S.pf.q = e.target.value; renderPayments(); }, 200));
+    $('#pViews').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) { S.pf.view = b.dataset.view; S.pf.limit = 100; renderPayments(); } });
+    const noneTile = () => { S.pf.view = 'none'; S.pf.limit = 100; renderPayments(); $('#pTable').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    $('#pKNoneTile').addEventListener('click', noneTile);
+    $('#pKNoneTile').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); noneTile(); } });
+    $('#pPager').addEventListener('click', e => { if (e.target.id === 'pMore') { S.pf.limit = Infinity; renderPayments(); } });
+    $('#pTable').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if (tr) openDrawer(S.byKey.get(tr.dataset.k)); });
+    $('#pCsv').addEventListener('click', () => downloadCSV(S.pf.view === 'none' ? `Admitted without payment ${S.today}` : `Payments ${S.today}`, S.payCsv || []));
 
     // drawer / modal
     $('#drawer').addEventListener('click', e => {
       if (e.target.closest('[data-close]')) closeDrawer();
       const mv = e.target.closest('[data-move]');
-      if (mv) openMove([S.byRow.get(+mv.dataset.move)]);
+      if (mv) openMove([S.byKey.get(mv.dataset.move)]);
+      const os = e.target.closest('[data-open-student]');
+      if (os) openDrawer(S.byKey.get(os.dataset.openStudent));
     });
     $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
     $('#scrim').addEventListener('click', () => { closeModal(); closeDrawer(); });
@@ -1589,7 +2296,8 @@ footer.src td { padding: 3px 14px 3px 0; }
     rSet('#rRange', 'range'); rSet('#rFrom', 'from'); rSet('#rTo', 'to');
     rSet('#rCourse', 'course', () => { R.branch = ''; });
     rSet('#rBranch', 'branch'); rSet('#rQuota', 'quota');
-    rSet('#rSecCourse', 'secCourse'); rSet('#rSecBranch', 'secBranch'); rSet('#rSecDay', 'secDay'); rSet('#rSecList', 'secList');
+    rSet('#rSecCourse', 'secCourse'); rSet('#rSecBranch', 'secBranch'); rSet('#rSecDay', 'secDay');
+    rSet('#rSecEnq', 'secEnq'); rSet('#rSecPay', 'secPay'); rSet('#rSecList', 'secList');
     $('#rPrint').addEventListener('click', () => { tipHide(); window.print(); });
     $('#rCsv').addEventListener('click', () => { const rep = S.report || buildReport(); downloadCSV(`${rep.title} ${S.today}`, reportCSVRows(rep)); });
     $('#rSheet').addEventListener('click', async () => {
@@ -1599,7 +2307,7 @@ footer.src td { padding: 3px 14px 3px 0; }
       const btn = $('#rSheet'); btn.disabled = true; btn.textContent = 'Saving…';
       try {
         const payload = { title: `${rep.title} — ${rep.period.split(' · ').pop()}`, subtitle: `${rep.period} · Generated ${rep.generated}`,
-          sections: [{ heading: 'Summary', columns: ['', 'Students'], rows: rep.totals }].concat(rep.sections.map(s => ({ heading: s.heading, columns: s.columns, rows: s.rows.concat(s.total && s.rows.length > 1 ? [s.total] : []), text: !!s.text, totalRow: !!(s.total && s.rows.length > 1) }))) };
+          sections: [{ heading: 'Summary', columns: ['', 'Value'], rows: rep.totals }].concat(rep.sections.map(s => ({ heading: s.heading, columns: s.columns, rows: s.rows.concat(s.total && s.rows.length > 1 ? [s.total] : []), text: !!s.text, totalRow: !!(s.total && s.rows.length > 1) }))) };
         const res = JSON.parse(await call('saveReportToSheets', JSON.stringify(payload)));
         out.innerHTML = `<a href="${esc(res.url)}" target="_blank" rel="noopener">Open the saved report ↗</a><a href="${esc(res.pdfUrl)}" target="_blank" rel="noopener">Download it as PDF ↗</a>`;
       } catch (err) {
@@ -1610,9 +2318,9 @@ footer.src td { padding: 3px 14px 3px 0; }
     // log
     $('#logSearch').addEventListener('input', debounce(e => { S.logQ = e.target.value; renderLog(); }, 150));
 
-    window.addEventListener('resize', debounce(() => { if (S.tab === 'overview') renderOverview(); }, 200));
+    window.addEventListener('resize', debounce(() => { if (S.tab === 'overview') renderOverview(); else if (S.tab === 'enquiries') renderEnquiries(); }, 200));
     window.addEventListener('scroll', tipHide, { passive: true });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.loaded && S.autoRefresh) load(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.loaded && S.autoRefresh && $('#modal').hidden) load(); });
   }
 
   function startAutoRefresh() {
@@ -1646,9 +2354,11 @@ footer.src td { padding: 3px 14px 3px 0; }
     ];
     const first = ['Aarav', 'Priya', 'Karthik', 'Divya', 'Arjun', 'Sneha', 'Vignesh', 'Keerthana', 'Rahul', 'Ananya', 'Surya', 'Harini', 'Pranav', 'Meera', 'Ashwin', 'Nandhini', 'Rohit', 'Lakshmi', 'Gokul', 'Swetha', 'Dinesh', 'Kavya', 'Manoj', 'Pooja', 'Naveen', 'Sowmya', 'Ajay', 'Deepika', 'Hari', 'Janani'];
     const last = ['Kumar', 'R', 'S', 'Raj', 'Krishnan', 'M', 'Subramanian', 'Prakash', 'Venkatesh', 'N', 'Iyer', 'Selvam', 'Babu', 'P', 'Murugan'];
+    const cities = ['Chennai', 'Coimbatore', 'Madurai', 'Salem', 'Tiruchy', 'Vellore', 'Erode', 'Tirunelveli', 'Thanjavur', 'Karur'];
     const communities = ['OC', 'BC', 'BC', 'BC', 'MBC', 'MBC', 'SC', 'ST', 'BCM'];
     const headers = ['Timestamp', 'Application No', 'Student Name', 'Gender', 'Date of Birth', 'Community', 'Mobile Number', 'Email Address', 'Course', 'Branch', 'Admission Quota', 'Admission Status', "Father's Name", 'Remarks'];
     const today = localKey(new Date());
+    const dmy = (d, hh, mm) => { const [y, mo, dd] = d.split('-'); return `${dd}/${mo}/${y}` + (hh != null ? ` ${hh}:${pad(mm)}:${pad(Math.floor(rnd() * 60))}` : ''); };
     const rows = [], seats = [];
     let seq = 1;
     programs.forEach(([course, branches]) => branches.forEach(([branch, cap]) => {
@@ -1657,37 +2367,82 @@ footer.src td { padding: 3px 14px 3px 0; }
       [['Merit', meritCap], ['Management', mgmtCap]].forEach(([quota, qc]) => {
         const n = Math.round(qc * (0.45 + rnd() * 0.5));
         for (let i = 0; i < n; i++) {
-          let back = Math.floor(Math.pow(rnd(), 1.6) * 45);
-          let d = addDays(today, -back);
+          let d = addDays(today, -Math.floor(Math.pow(rnd(), 1.6) * 45));
           if (k2d(d).getUTCDay() === 0 && rnd() < 0.8) d = addDays(d, -1);
           const hh = 9 + Math.floor(rnd() * 8), mm = Math.floor(rnd() * 60);
-          const [y, mo, dd] = d.split('-');
-          const g = rnd() < 0.5 ? 'Male' : 'Female';
           const fn = pick(first), ln = pick(last);
-          const v = [`${dd}/${mo}/${y} ${hh}:${pad(mm)}:${pad(Math.floor(rnd() * 60))}`, `ADM26${String(seq).padStart(4, '0')}`, `${fn} ${ln}`, g,
+          const v = [dmy(d, hh, mm), `ADM26${String(seq).padStart(4, '0')}`, `${fn} ${ln}`, rnd() < 0.5 ? 'Male' : 'Female',
             `${pad(1 + Math.floor(rnd() * 28))}/${pad(1 + Math.floor(rnd() * 12))}/${2007 + Math.floor(rnd() * 2)}`, pick(communities),
             `9${String(Math.floor(rnd() * 1e9)).padStart(9, '0')}`, `${fn.toLowerCase()}.${seq}@example.com`, course, branch, quota,
             rnd() < 0.03 ? 'Cancelled' : 'Admitted', `${pick(first)} ${ln}`, ''];
-          const t = new Date(`${d}T${pad(hh)}:${pad(mm)}:00`).getTime();
-          rows.push({ t, d, v });
+          rows.push({ s: 0, t: new Date(`${d}T${pad(hh)}:${pad(mm)}:00`).getTime(), d, v });
           seq++;
         }
       });
     }));
     rows.sort((a, b) => a.t - b.t);
     rows.forEach((r, i) => { r.r = i + 2; });
+
+    // enquiries: some became admissions (same mobile), the rest are at various stages
+    const statuses = ['New', 'Contacted', 'Follow-up', 'Visited campus', 'Applied', 'Admitted', 'Not interested'];
+    const sources = ['Phone call', 'Phone call', 'Phone call', 'Walk-in', 'WhatsApp', 'Website', 'Referral', 'Social media'];
+    const enqRows = [];
+    const enqRow = (d, name, mobile, course, dept, status, f) => {
+      const id = 'ENQ-' + String(enqRows.length + 1).padStart(4, '0');
+      enqRows.push({ t: new Date(`${d}T10:00:00`).getTime(), d, f: f || '', v: [id, dmy(d, 10, 0), name, mobile, `9${String(Math.floor(rnd() * 1e9)).padStart(9, '0')}`,
+        `${name.split(' ')[0].toLowerCase()}${enqRows.length}@example.com`, course, dept, pick(cities), 'State Board', String(150 + Math.floor(rnd() * 50)),
+        pick(sources), status, f ? dmy(f) : '', pick(['Front office', 'Mr. Ravi', 'Ms. Anitha']), rnd() < 0.5 ? 'Asked about fees and hostel' : '', dmy(d, 12, 0)] });
+    };
+    rows.forEach(r => { if (rnd() < 0.4) enqRow(addDays(r.d, -(3 + Math.floor(rnd() * 15))), r.v[2], r.v[6], r.v[8], r.v[9], 'Applied', ''); });
+    for (let i = 0; i < 260; i++) {
+      const [course, branches] = pick(programs.slice(0, 3).concat(programs.slice(0, 2)));
+      const d = addDays(today, -Math.floor(Math.pow(rnd(), 1.3) * 45));
+      const status = pick(statuses.slice(0, 5).concat(['Not interested', 'Follow-up', 'New']));
+      const open = status !== 'Not interested';
+      const f = open ? addDays(today, Math.floor(rnd() * 9) - 3) : '';
+      enqRow(d, `${pick(first)} ${pick(last)}`, `8${String(Math.floor(rnd() * 1e9)).padStart(9, '0')}`, course, pick(branches)[0], status, f);
+    }
+    enqRows.sort((a, b) => a.t - b.t);
+    enqRows.forEach((r, i) => { r.r = i + 2; });
+    const enqHeaders = ['Enquiry ID', 'Date', 'Student Name', 'Mobile', 'Parent / Alternate Number', 'Email', 'Course Interested', 'Department Interested', 'City / District', 'School / Board', '12th Marks / Cut-off', 'Source', 'Status', 'Next Follow-up', 'Handled By', 'Remarks', 'Last Updated'];
+    const enqMap = { id: 0, date: 1, name: 2, mobile: 3, altPhone: 4, email: 5, course: 6, department: 7, city: 8, school: 9, marks: 10, source: 11, status: 12, followUp: 13, handledBy: 14, remarks: 15, updated: 16 };
+
+    // payments: advance from most students, tuition from some, a few that don't match anyone
+    const payRows = [];
+    let rec = 5001;
+    const payRow = (d, appNo, name, course, desc, mode, amount) => payRows.push({ t: new Date(`${d}T11:00:00`).getTime(), d, v: [dmy(d), 'R' + (rec++), appNo, name, course, desc, mode, amount.toLocaleString('en-IN')] });
+    rows.forEach(r => {
+      if (r.v[11] !== 'Admitted' || rnd() > 0.72) return;
+      const later = addDays(r.d, Math.floor(rnd() * 3));
+      const d = later > today ? r.d : later;
+      payRow(d, r.v[1], r.v[2], r.v[8], 'Advance', pick(['UPI', 'UPI', 'Cash', 'NEFT', 'Card']), pick([10000, 15000, 20000, 25000]));
+      if (rnd() < 0.3) payRow(addDays(d, 0), r.v[1], r.v[2], r.v[8], 'Tuition fee', pick(['NEFT', 'UPI', 'DD']), pick([45000, 55000, 65000, 85000]));
+    });
+    ['Lokesh V', 'Bharath K', 'Revathi T', 'Sanjay D', 'Mythili G', 'Prakash J'].forEach(n => payRow(addDays(today, -Math.floor(rnd() * 20)), '', n, 'B.E.', 'Advance', 'Cash', 10000));
+    payRows.sort((a, b) => a.t - b.t);
+    payRows.forEach((r, i) => { r.r = i + 2; });
+    const payHeaders = ['Date', 'Receipt No', 'Application No', 'Student Name', 'Course', 'Description', 'Mode', 'Amount'];
+
     return {
       digest: 'demo',
-      meta: { title: 'Admissions Dashboard', institution: '', spreadsheetName: 'Sample admission register', spreadsheetUrl: '', sheetName: 'Form Responses 1', sheetGid: 0,
-        headerRow: 1, timezone: 'Asia/Kolkata', quotaOptions: ['Merit', 'Management'], inactiveStatuses: ['cancel', 'withdraw', 'discontinu', 'reject', 'refund', 'not joined'],
-        autoRefreshSeconds: 60, seatSheet: 'Seat Matrix', logSheet: 'Dashboard Movement Log', canEdit: true,
-        fieldLabels: { timestamp: 'Date', appNo: 'Application No', quota: 'Quota', course: 'Course', branch: 'Branch', name: 'Student Name', mobile: 'Mobile', email: 'Email', gender: 'Gender', community: 'Community', status: 'Status' } },
-      core: { headers, map: { timestamp: 0, appNo: 1, name: 2, gender: 3, community: 5, mobile: 6, email: 7, course: 8, branch: 9, quota: 10, status: 11 }, rows, seats, log: [], today }
+      meta: { title: 'Admissions Dashboard', institution: '', spreadsheetName: 'Sample admission register', spreadsheetUrl: '', timezone: 'Asia/Kolkata',
+        quotaOptions: ['Merit', 'Management'], inactiveStatuses: ['cancel', 'withdraw', 'discontinu', 'reject', 'refund', 'not joined'],
+        autoRefreshSeconds: 60, seatSheet: 'Seat Matrix', logSheet: 'Dashboard Movement Log', canEdit: true, user: 'you (preview)',
+        enquiryStatuses: statuses, closedEnquiryStatuses: ['admitted', 'not interested', 'joined elsewhere', 'closed'], enquirySources: ['Phone call', 'Walk-in', 'WhatsApp', 'Website', 'Referral', 'Social media', 'Education fair', 'Other'],
+        fieldLabels: { timestamp: 'Date', appNo: 'Application No', quota: 'Quota', course: 'Course', branch: 'Branch', name: 'Student Name', mobile: 'Mobile', email: 'Email', gender: 'Gender', community: 'Community', status: 'Status' },
+        enquiryLabels: Object.fromEntries(Object.keys(enqMap).map(k => [k, enqHeaders[enqMap[k]]])),
+        paymentLabels: { date: 'Date', receipt: 'Receipt No', appNo: 'Application No', name: 'Student Name', course: 'Course', description: 'Description', mode: 'Mode', amount: 'Amount Paid' } },
+      core: {
+        tabs: [{ name: 'Admissions', gid: 0, headerRow: 1, headers, map: { timestamp: 0, appNo: 1, name: 2, gender: 3, community: 5, mobile: 6, email: 7, course: 8, branch: 9, quota: 10, status: 11 } }],
+        rows, seats, log: [], today,
+        enquiries: { configured: true, url: '', name: 'Admission Enquiries', sheetName: 'Enquiries', gid: 0, headers: enqHeaders, map: enqMap, rows: enqRows },
+        payments: { configured: true, url: '', name: 'Fee Collection 2026', sheetName: 'Receipts', gid: 0, headers: payHeaders, map: { date: 0, receipt: 1, appNo: 2, name: 3, course: 4, description: 5, mode: 6, amount: 7 }, rows: payRows }
+      }
     };
   }
 
   function demoMove(req) {
-    const demo = S._demo, map = demo.core.map, moved = [], failed = [];
+    const demo = S._demo, map = demo.core.tabs[0].map, moved = [], failed = [];
     const when = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     req.students.forEach(st => {
       const row = demo.core.rows.find(x => x.r === st.r);
@@ -1696,11 +2451,37 @@ footer.src td { padding: 3px 14px 3px 0; }
       ['course', 'branch', 'quota'].forEach(f => { if (req.to[f]) row.v[map[f]] = req.to[f]; });
       const to = [row.v[map.course], row.v[map.branch], row.v[map.quota]];
       if (from.join('|') === to.join('|')) { failed.push({ r: st.r, name: st.expect.name, error: 'Already in the chosen quota / course / branch.' }); return; }
-      demo.core.log.unshift({ t: Date.now(), when, by: 'you (preview)', r: row.r, name: row.v[map.name], appNo: row.v[map.appNo], from, to, reason: req.reason });
-      moved.push({ r: st.r, name: row.v[map.name] });
+      demo.core.log.unshift({ t: Date.now(), when, by: 'you (preview)', r: row.r, name: row.v[map.name], appNo: row.v[map.appNo], from, to, reason: req.reason, tab: 'Admissions' });
+      moved.push({ r: st.r, tab: 'Admissions', name: row.v[map.name] });
     });
     S._demoVersion++;
     return { moved, failed };
+  }
+
+  function demoAddEnquiry(e) {
+    const enq = S._demo.core.enquiries, m = enq.map;
+    const id = 'ENQ-' + String(enq.rows.length + 1).padStart(4, '0');
+    const v = enq.headers.map(() => '');
+    const [y, mo, d] = S.today.split('-');
+    v[m.id] = id; v[m.date] = `${d}/${mo}/${y} ${new Date().toTimeString().slice(0, 5)}`;
+    ['name', 'mobile', 'altPhone', 'email', 'course', 'department', 'city', 'school', 'marks', 'source', 'status'].forEach(k => { v[m[k]] = e[k] || ''; });
+    if (e.followUp) { const [fy, fm, fd] = e.followUp.split('-'); v[m.followUp] = `${fd}/${fm}/${fy}`; }
+    v[m.remarks] = e.remarks ? `${d} ${MONTHS[+mo - 1]}: ${e.remarks}` : '';
+    v[m.handledBy] = 'you (preview)';
+    enq.rows.push({ r: enq.rows.length + 2, t: Date.now(), d: S.today, f: e.followUp || '', v });
+    S._demoVersion++;
+    return { id };
+  }
+
+  function demoUpdateEnquiry(req) {
+    const enq = S._demo.core.enquiries, m = enq.map;
+    const row = enq.rows.find(r => r.v[m.id] === req.id);
+    if (!row) throw new Error('Enquiry not found');
+    const c = req.changes;
+    if (c.status !== undefined) row.v[m.status] = c.status;
+    if (c.followUp !== undefined) { row.f = c.followUp; row.v[m.followUp] = c.followUp ? c.followUp.split('-').reverse().join('/') : ''; }
+    if (c.remarks) { const [, mo, d] = S.today.split('-'); row.v[m.remarks] = (row.v[m.remarks] ? row.v[m.remarks] + '\n' : '') + `${d} ${MONTHS[+mo - 1]}: ${c.remarks}`; }
+    S._demoVersion++;
   }
 
   // ───────────────────────── start ─────────────────────────

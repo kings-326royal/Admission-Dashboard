@@ -1,20 +1,18 @@
 # Admissions Dashboard
 
-A live dashboard for the admission master sheet (fed by the Google Form). It runs as a Google Apps Script attached to the sheet, so it always reads the current data. Nothing is copied to another server.
+One live dashboard for the admission office's three Google Sheets. It runs as a Google Apps Script attached to the admission master sheet, so it always reads the current data. Nothing is copied to another server.
 
-**What the Dean can do**
+| Sheet | What the dashboard does with it | Access needed |
+|---|---|---|
+| **1. Admission master** (fed by the Google Form) | Live counts per course, branch and quota; student list; move students Management ↔ Merit or to another course / branch (every move logged) | Owner / Editor |
+| **2. Enquiries** (phone and walk-in calls) | Add enquiries, set follow-up dates, update status, see which enquiries became admissions, conversion by department | Owner / Editor (created for you) |
+| **3. Payments** (accounts office: advance and fee amounts) | Collections today / this week, by description and by course, each payment matched to the student, list of admitted students with no payment yet | **Viewer is enough**: it is only read |
 
-| Need | Where |
-|---|---|
-| Admissions per course and per branch, Merit vs Management split, seats filled / vacant | **Overview** tab (click any course or branch to drill down) |
-| Choose and search courses, branches, quotas, dates; search by name, application no., mobile | Filter row above Overview and Students |
-| See the admitted student list, open any student's full form entry | **Admitted students** tab |
-| Move students Management ↔ Merit, or to another course / branch (one or many at once) | **Move** button on a row, or tick several rows → **Move selected…** |
-| Course-wise / branch-wise report, today's report, this week's report, any date range | **Reports** tab → Print / Save as PDF, Download CSV, or Save to Google Sheets |
-| Audit trail of every move (who, when, from → to, reason) | **Movement log** tab (also saved in the sheet tab *Dashboard Movement Log*) |
-| Daily and weekly summary by email | Sheet menu **Admissions Dashboard → Turn on automatic daily & weekly emails** |
+**Dashboard tabs:** Overview · Admitted students · Enquiries · Payments · Reports · Movement log
 
-New Google Form submissions show up within a minute. An open dashboard re-checks the sheet every 60 seconds and redraws only when something changed. The **Refresh** button checks immediately.
+New Google Form submissions, new enquiries and new payment rows show up within a minute. An open dashboard re-checks the sheets every 60 seconds. The **Refresh** button checks immediately.
+
+To preview the dashboard with **sample data**, open `apps-script/Index.html` in a browser (double-click it).
 
 ---
 
@@ -22,113 +20,119 @@ New Google Form submissions show up within a minute. An open dashboard re-checks
 
 ```
 apps-script/
-  Code.gs           server side: reads the sheet, moves students, reports, emails
+  Code.gs           server side: reads the sheets, moves students, enquiries, payments, reports, emails
   Index.html        the dashboard page
   appsscript.json   project settings (time zone Asia/Kolkata, web-app defaults)
 ```
 
-To preview the dashboard with **sample data**, open `apps-script/Index.html` in a browser (double-click it).
-
 ---
 
-## Setup (about 10 minutes)
+## Setup
 
-### 1. Make sure the master file is a Google Sheet
+### Step 1: Turn the uploaded Excel file into a real Google Sheet
 
-Apps Script only works with native Google Sheets. If the file name shows an **.XLSX** badge, open it and choose **File → Save as Google Sheets**, then use that new copy from here on. If the Google Form wrote into the old file, re-link it: in the form, go to **Responses → ⋮ → Select response destination** and pick the new sheet.
+The master file is an uploaded Excel (.xlsx) file. Apps Script and Google Forms only work with real Google Sheets.
 
-### 2. Add the script to the sheet
+1. Open the master file from Google Drive.
+2. **File → Save as Google Sheets.** Google creates a converted copy **in the same Drive folder** and opens it. The original .xlsx stays untouched.
+3. Rename the copy if you like (e.g. *Admission Master 2026*). From now on, use this copy.
+4. Optional, to avoid confusion: move the old .xlsx into an *Archive* folder.
 
-1. In the master sheet: **Extensions → Apps Script**.
+**Connect the Google Form to the new sheet:** open the form → **Responses** tab → **⋮ → Select response destination → Select existing spreadsheet** → choose the new Google Sheet. Google adds a tab called *Form Responses 1*, and new submissions go there. Step 4 shows how to read both the old records and the new form tab together.
+
+### Step 2: Add the script
+
+1. In the new Google Sheet: **Extensions → Apps Script**.
 2. Open `Code.gs` in the editor, delete what is there, and paste the contents of `apps-script/Code.gs`.
 3. Click **+ → HTML**, name it `Index` (exactly), and paste the contents of `apps-script/Index.html`.
-4. Optional, but it sets the time zone: **Project Settings (⚙) → tick "Show appsscript.json manifest file in editor"**, then paste `apps-script/appsscript.json` into that file.
-5. Click **Save** (💾).
+4. **Project Settings (⚙) → tick "Show appsscript.json manifest file in editor"**, then paste `apps-script/appsscript.json` into that file.
+5. Click **Save** (💾), then reload the Google Sheet. A menu called **Admissions Dashboard** appears.
 
-### 3. First run
+The first time you use the menu, Google asks for permission. Because this is your own script, it shows "Google hasn't verified this app". Click **Advanced → Go to … (unsafe)** → **Allow**.
 
-1. Reload the sheet. A new menu, **Admissions Dashboard**, appears after a few seconds.
-2. Choose **Admissions Dashboard → Check column mapping**. Google asks for permission the first time. Because this is your own script, it shows "Google hasn't verified this app": click **Advanced → Go to … (unsafe)** → **Allow**.
-3. Check the list it shows: Course, Branch, Quota, Date and Student Name should each point at the right column. If one is wrong, see *Column mapping* below.
-4. Choose **Admissions Dashboard → Open dashboard**.
+### Step 3: Check the columns
 
-### 4. A link of its own (recommended)
+**Admissions Dashboard → Check column mapping.** Course, Branch, Quota, Date and Student Name should each point at the right column. If one is wrong, type its exact heading in `CONFIG.COLUMNS` at the top of `Code.gs`.
 
-To open the dashboard as a normal web page you can bookmark or open on a phone:
+### Step 4: Old records + Form Responses (if you linked the form)
+
+**Admissions Dashboard → Choose admission tabs…** and type both tab names, for example `Sheet1, Form Responses 1`. The dashboard reads them as one list, and moves are written back to whichever tab the student is in. Each tab can have its own column order.
+
+### Step 5: Set up the Enquiries sheet
+
+1. Open the master sheet's folder in Google Drive and click **New → Google Sheets**. Name it *Admission Enquiries* and copy its link.
+2. In the master sheet: **Admissions Dashboard → Set up Enquiries sheet…** and paste the link. If you leave the box empty, a new sheet is created in your My Drive instead (move it to the folder afterwards).
+3. The sheet gets these columns, with dropdowns for course, department, source and status:
+
+   `Enquiry ID · Date · Student Name · Mobile · Parent / Alternate Number · Email · Course Interested · Department Interested · City / District · School / Board · 12th Marks / Cut-off · Source · Status · Next Follow-up · Handled By · Remarks · Last Updated`
+
+4. Share it as **Editor** with the front-office staff who take phone calls. They can type directly in the sheet, or use the dashboard's **+ New enquiry** button.
+
+If you already keep enquiries in a sheet, paste that link instead. Existing rows are kept, and missing columns (Enquiry ID, Status, Next Follow-up, Handled By, Remarks, Last Updated) are added at the end.
+
+### Step 6: Connect the Payments sheet (view-only is fine)
+
+**Admissions Dashboard → Connect Payments sheet…**, paste the link, and pick the tab that lists the payments if asked. The dashboard shows which columns it found (date, receipt no, application no, name, description, mode, amount, advance, balance).
+
+* Payments are matched to admitted students by **Application No**, then **Mobile**, then **Name**. A name-only match is used only when the name is unique and the course agrees. Every payment shows how it was matched.
+* The dashboard never writes to this sheet.
+* The account running the dashboard needs at least **Viewer** access to it.
+
+### Step 7: A link of its own (recommended)
 
 1. In the Apps Script editor: **Deploy → New deployment → ⚙ → Web app**.
 2. **Execute as:** *Me*. **Who has access:** *Only myself* (the safest choice for the Dean alone).
-3. **Deploy**, and copy the **Web app URL**.
+3. **Deploy**, and bookmark the **Web app URL**. It also works on a phone.
 
 After any later change to the code, use **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**. The URL stays the same.
 
-To give colleagues access as well, see *Who can see and move students*.
-
 ---
 
-## Column mapping
+## Day-to-day use
 
-Columns are found by their headings: "Course" / "Programme", "Branch" / "Department", "Quota" / "Admission Type" / "Admission Category", "Timestamp" / "Date of Admission", and so on. The header row may sit below title rows. If the quota heading is unusual, the column is also recognised by values such as *Management*, *Merit* or *GQ / MQ*.
+**Admissions:** filter by date, course, branch, quota or search. Click any course or branch bar to drill down. Tick students and **Move selected…** to change quota, course or branch. The dialog warns when a move would take a quota over its intake (needs the Seat Matrix, below).
 
-If a column is picked up wrongly, type its exact heading at the top of `Code.gs`:
+**Enquiries:**
+* The **Follow-ups due** tile (and the number on the Enquiries tab) shows calls that are due today or overdue. Click it to see the list.
+* Click an enquiry to call it, open WhatsApp, change its status, set the next follow-up (Tomorrow / In 3 days / Next week), or add a note. Notes are added with the date and never overwrite earlier notes.
+* An enquiry counts as having **become an admission** when its mobile (or parent number, or email) matches an admitted student. Nobody has to update it by hand.
+* **+ New enquiry** warns if the number has enquired before, or already belongs to an admitted student.
 
-```js
-COLUMNS: {
-  quota: 'Type of Admission',
-  branch: 'Department Allotted',
-  ...
-}
-```
+**Payments:** collections for any period, totals by description (Advance, Tuition fee …) and by course. **Admitted – no payment** lists students to chase. **Not matched** lists payments that couldn't be tied to a student, usually a missing or mistyped application number.
 
-Other settings in the same `CONFIG` block:
+**Reports:** **Today** and **This week** give the daily and weekly report: admissions course-wise and branch-wise, day-wise, enquiries by department, fee collection, and the student list. **Course-wise** / **Branch-wise** let you pick one course or branch. Each report can be printed or saved as PDF, downloaded as CSV, or saved as a new Google Sheet.
 
-| Setting | What it does |
-|---|---|
-| `INSTITUTION_NAME` | Printed at the top of every report |
-| `SHEET_GID` / `SHEET_NAME` | Which tab holds the admissions (defaults to the tab in the link you shared, `gid=490012714`; if that tab isn't found, it picks the tab that looks most like an admission register) |
-| `QUOTA_OPTIONS` | Quotas offered in the Move dialog, in addition to the ones already in the sheet |
-| `INACTIVE_STATUSES` | Status words that mean "not admitted any more" (cancelled, withdrawn, …). Those rows are left out of the counts but can be shown with the status filter |
-| `EDITORS` | Emails allowed to move students (empty = anyone who can open the dashboard) |
-| `REPORT_EMAILS`, `REPORT_HOUR` | Who gets the automatic emails, and at what hour |
-| `AUTO_REFRESH_SECONDS` | How often an open dashboard re-checks the sheet |
+**Emails:** **Turn on automatic daily & weekly emails** sends a summary every evening (default 7 pm) and every Saturday. The summary covers admissions by course and branch, the number of new enquiries, and the amount collected.
 
 ---
 
 ## Seats and vacancies (optional)
 
-Choose **Admissions Dashboard → Create Seat Matrix tab**. It creates a *Seat Matrix* tab listing every course / branch / quota found in the data. Type the sanctioned seats in the **Intake** column. To give one total for a branch instead of per quota, leave **Quota** empty on that row.
-
-The dashboard then shows seats filled, vacant and % filled per course and branch. The Move dialog warns when a move would take a quota over its intake.
+**Admissions Dashboard → Create Seat Matrix tab** lists every course / branch / quota. Type the sanctioned seats in **Intake**. To give one total for a branch instead of per quota, leave **Quota** empty on that row. The dashboard then shows seats filled, vacant and % filled.
 
 ---
 
-## How moving students works
+## Settings (top of Code.gs)
 
-* The new value is written straight into the master sheet: the Quota, Course and/or Branch cell of that student's row.
-* Before writing, each row is re-checked against what the dashboard showed. If someone edited or re-sorted the sheet in the meantime, that student is skipped (with a message) instead of a wrong row being changed.
-* Every move is appended to the *Dashboard Movement Log* tab: time, who, sheet row, student, application no., from → to, and the reason typed.
-* Only those three cells change. The rest of the form response stays as submitted.
+| Setting | What it does |
+|---|---|
+| `INSTITUTION_NAME` | Printed at the top of every report and email |
+| `COLUMNS` / `PAYMENT_COLUMNS` | Exact headings, only if a column is detected wrongly |
+| `ENQUIRY_STATUSES`, `ENQUIRY_SOURCES` | Dropdown choices in the Enquiries sheet and dashboard |
+| `QUOTA_OPTIONS` | Quotas offered in the Move dialog, besides those already in the sheet |
+| `INACTIVE_STATUSES` | Admission status words that mean "not admitted any more" (cancelled, withdrawn, …) |
+| `EDITORS` | Emails allowed to move students (empty = anyone who can open the dashboard) |
+| `REPORT_EMAILS`, `REPORT_HOUR` | Who gets the automatic emails, and when |
+
+The Enquiries / Payments links and the admission tab list are saved by the menu, so you don't need to edit code for them.
 
 ---
 
-## Who can see and move students
+## Who can see what
 
-* **Only the Dean:** deploy with *Execute as: Me* and *Who has access: Only myself* (step 4).
-* **Office staff too:** deploy with *Who has access: Anyone within [your college domain]* and list the people allowed to move students in `EDITORS`. Everyone else can view but not move. With *Execute as: Me*, all edits are made through your account. The log records the signed-in person's email when everyone is on the same Google Workspace domain.
-* Opening the dashboard from the sheet's menu works for anyone who can edit the sheet.
-
----
-
-## Reports
-
-* **Today** and **This week** buttons give the daily and weekly totals (course-wise, branch-wise, day-wise, and the student list).
-* **Course-wise** / **Branch-wise**: choose a single course or branch for an individual report, or leave *All* for the full breakdown.
-* **Print / Save as PDF** prints only the report. **Download CSV** opens in Excel. **Save to Google Sheets** creates a new spreadsheet in your Drive and gives a PDF download link.
-* From the *Admitted students* tab, **Make report** turns the current filters into a report.
-
-## Daily and weekly emails
-
-**Admissions Dashboard → Turn on automatic daily & weekly emails** sends a summary every evening (at `REPORT_HOUR`, default 7 pm) and a week-to-date summary every Saturday. Use **Email today's report now** to test it.
+* **Dean only:** web app with *Execute as: Me* and *Who has access: Only myself*.
+* **Office staff too:** *Who has access: Anyone within [your college domain]*, and list the people allowed to move students in `EDITORS`. Everyone else can view but not move. Staff can add and update enquiries.
+* Front-office staff who only handle enquiries can simply be given the Enquiries sheet, without the dashboard.
 
 ---
 
@@ -137,7 +141,9 @@ The dashboard then shows seats filled, vacant and % filled per course and branch
 | Problem | Fix |
 |---|---|
 | No *Admissions Dashboard* menu | Reload the sheet; make sure the code was saved in **this** sheet's Extensions → Apps Script |
-| "Could not open the master sheet" | The file is probably still .xlsx — see step 1 |
-| A section is missing (e.g. no branch chart) | That column wasn't found. Run *Check column mapping* and set `COLUMNS` |
-| Dates look wrong | The sheet's time zone is under File → Settings. Text dates are read day-first (dd/mm/yyyy) |
-| Changes to the code don't show in the web-app link | Deploy a **new version** (step 4) |
+| "Could not open the master sheet" | The file is still .xlsx — see Step 1 |
+| New form entries don't appear | The form writes to *Form Responses 1*: add it with **Choose admission tabs…** (Step 4) |
+| Payments tab says it can't open the sheet | Ask the accounts office to share it with your account (Viewer) |
+| Many payments "Not matched" | Ask accounts to record the Application No (or student mobile) on each receipt |
+| A section is missing (e.g. no branch chart) | That column wasn't found — run *Check column mapping* |
+| Code changes don't show in the web-app link | Deploy a **new version** (Step 7) |

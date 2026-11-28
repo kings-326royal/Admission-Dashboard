@@ -76,6 +76,10 @@ select, input[type="search"], input[type="date"], input[type="text"], input[type
   height: 34px; border: 1px solid var(--border-strong); background: var(--surface); border-radius: 8px; padding: 0 10px; min-width: 0; }
 select { padding-right: 26px; max-width: 260px; }
 input[type="search"] { flex: 1 1 240px; min-width: 200px; max-width: 380px; }
+input[type="file"] { font-size: 13px; padding: 8px; border: 1px dashed var(--border-strong); border-radius: 8px; background: var(--surface); width: 100%; }
+.preview-box { margin-top: 14px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+.preview-box .figs { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.preview-box .figs b { font-size: 18px; display: block; }
 textarea { border: 1px solid var(--border-strong); background: var(--surface); border-radius: 8px; padding: 8px 10px; width: 100%; min-height: 64px; resize: vertical; color: var(--ink); }
 
 /* tabs + filters */
@@ -198,6 +202,20 @@ table.data th button.sort:hover { color: var(--ink); }
 .over { color: var(--critical-ink); font-weight: 600; white-space: nowrap; }
 .ok-ink { color: var(--good-ink); font-weight: 600; white-space: nowrap; }
 .money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.minibar { display: inline-block; width: 52px; height: 6px; border-radius: 3px; background: var(--surface-2); vertical-align: middle; overflow: hidden; margin-right: 6px; }
+.minibar i { display: block; height: 100%; border-radius: 3px; background: var(--s1); }
+.minibar.over i { background: var(--critical); }
+.minigrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 6px; }
+.mini { padding: 10px 12px; border-radius: 8px; background: var(--surface-2); }
+.mini span { display: block; font-size: 12px; color: var(--ink-2); }
+.mini b { font-size: 18px; font-weight: 650; }
+.dlist { list-style: none; padding: 0; margin: 0; }
+.dlist li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; cursor: pointer; }
+.dlist li:hover { background: var(--hover); }
+table.data td.dept { min-width: 150px; }
+table.data.compact th, table.data.compact td { padding: 8px 6px; }
+table.data.compact th:first-child, table.data.compact td:first-child { padding-left: 10px; }
+table.data td.nowrap { white-space: nowrap; }
 .footnote { font-size: 12px; color: var(--ink-2); margin-top: 10px; }
 
 /* toolbars, pager, sub-tabs */
@@ -315,6 +333,8 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
     <div class="top-actions">
       <span class="sync" id="sync" data-state="syncing" aria-live="polite"><span class="dot"></span><span id="syncText">Connecting…</span></span>
       <label class="switch"><input type="checkbox" id="autoRefresh" checked> Auto-refresh</label>
+      <a class="btn sm" id="webLink" target="_blank" rel="noopener" hidden>Open as web page ↗</a>
+      <button class="btn sm" id="importBtn" type="button" hidden>Import from AMS</button>
       <button class="btn ghost sm" id="refreshBtn" type="button">Refresh</button>
       <a class="btn ghost sm" id="sheetLink" target="_blank" rel="noopener" hidden>Open sheet ↗</a>
     </div>
@@ -324,11 +344,12 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
 
   <nav class="tabs" role="tablist" aria-label="Dashboard sections">
     <button class="tab" role="tab" type="button" data-tab="overview" aria-selected="true">Overview</button>
+    <button class="tab" role="tab" type="button" data-tab="depts" aria-selected="false">Departments</button>
     <button class="tab" role="tab" type="button" data-tab="students" aria-selected="false">Admitted students<span class="count" id="tabCount"></span></button>
     <button class="tab" role="tab" type="button" data-tab="enquiries" aria-selected="false">Enquiries<span class="count" id="enqTabCount" title="Follow-ups due"></span></button>
     <button class="tab" role="tab" type="button" data-tab="payments" aria-selected="false">Payments</button>
     <button class="tab" role="tab" type="button" data-tab="reports" aria-selected="false">Reports</button>
-    <button class="tab" role="tab" type="button" data-tab="log" aria-selected="false">Movement log</button>
+    <button class="tab" role="tab" type="button" data-tab="log" aria-selected="false">Assignments<span class="count" id="logTabCount" title="Waiting for AMS update"></span></button>
   </nav>
 
   <section class="filters" id="filters" aria-label="Filters">
@@ -367,6 +388,11 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
           <div class="meter" id="kSeatMeter" hidden><i></i></div><div class="delta" id="kSeatSub"></div>
         </div>
 
+        <div class="card span-3 tile click" data-go="enquiries" tabindex="0" role="button"><div class="label">Enquiries today</div><div class="tile-num" id="oEnq">–</div><div class="delta" id="oEnqSub"></div></div>
+        <div class="card span-3 tile click" data-go="payments" tabindex="0" role="button"><div class="label">Fees collected today</div><div class="tile-num" id="oPay">–</div><div class="delta" id="oPaySub"></div></div>
+        <div class="card span-3 tile click" data-go="log" tabindex="0" role="button"><div class="label" id="oWaitLabel">Waiting for AMS update</div><div class="tile-num" id="oWait">–</div><div class="delta" id="oWaitSub"></div></div>
+        <div class="card span-3 tile click" data-go="depts" tabindex="0" role="button"><div class="label">Departments</div><div class="tile-num" id="oDept">–</div><div class="delta" id="oDeptSub"></div></div>
+
         <div class="card span-6" id="courseCard">
           <div class="card-head"><h2>Admissions by course</h2><div class="legend" id="courseLegend"></div></div>
           <div id="courseChart"></div>
@@ -397,6 +423,21 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
           <div class="table-wrap tall" id="branchTable"></div>
           <div class="footnote" id="branchTableNote" hidden></div>
         </div>
+      </div>
+    </section>
+
+    <!-- DEPARTMENTS: every source, one row per department -->
+    <section class="view" id="view-depts" hidden>
+      <div class="card">
+        <div class="toolbar">
+          <div class="subtabs" id="dSorts" role="group" aria-label="Sort departments"></div>
+          <span class="spacer"></span>
+          <input type="search" id="dSearch" placeholder="Search department or course…" aria-label="Search departments">
+          <button class="btn ghost" id="dCsv" type="button">Download CSV</button>
+        </div>
+        <div class="toolbar" style="margin-bottom:6px"><span class="count" id="dCount"></span><span class="muted" id="dNote" style="font-size:12.5px"></span></div>
+        <div class="table-wrap"><table class="data compact" id="dTable"></table></div>
+        <div class="footnote">Click a department to see its students, follow-ups due, unpaid students and moves waiting for the AMS. Click a column heading to sort by it.</div>
       </div>
     </section>
 
@@ -554,13 +595,20 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
       </div>
     </section>
 
-    <!-- MOVEMENT LOG -->
+    <!-- ASSIGNMENTS: waiting for AMS, movement history, AMS imports -->
     <section class="view" id="view-log" hidden>
       <div class="card">
         <div class="toolbar">
+          <div class="subtabs" id="logViews" role="group" aria-label="Assignments">
+            <button type="button" data-lview="pending" aria-pressed="true">Waiting for AMS update</button>
+            <button type="button" data-lview="history" aria-pressed="false">Movement history</button>
+            <button type="button" data-lview="imports" aria-pressed="false">AMS imports</button>
+          </div>
           <span class="count" id="logCount"></span><span class="spacer"></span>
-          <input type="search" id="logSearch" placeholder="Search the log…" aria-label="Search the movement log">
+          <input type="search" id="logSearch" placeholder="Search…" aria-label="Search">
+          <button class="btn ghost" id="logCsv" type="button">Download list for AMS</button>
         </div>
+        <div class="footnote" id="logNote" style="margin:0 0 12px"></div>
         <div class="table-wrap"><table class="data" id="logTable"></table></div>
       </div>
     </section>
@@ -590,6 +638,14 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
   const amt = s => { const m = String(s == null ? '' : s).replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]) : 0; };
   const appKey = s => { const k = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return k.length >= 3 ? k : ''; };
   const mobKey = s => { const d = String(s || '').replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : ''; };
+  /** How a student is recognised across AMS imports — must match studentKey_ in Code.gs. */
+  const studentKey = (appNo, mobile, name) => {
+    const a = String(appNo == null ? '' : appNo).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (a.length >= 3) return 'A:' + a;
+    const m = String(mobile == null ? '' : mobile).replace(/\D/g, '');
+    if (m.length >= 10) return 'M:' + m.slice(-10) + ':' + norm(name);
+    return norm(name) ? 'N:' + norm(name) : '';
+  };
   const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
   const pad = n => String(n).padStart(2, '0');
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -624,6 +680,7 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
     students: [], byKey: new Map(), quotas: [], quotaByLabel: {}, canon: {}, meritLabel: '', mgmtLabel: '',
     enq: { configured: false, list: [], map: {}, headers: [] }, pay: { configured: false, list: [], map: {}, headers: [] },
     paidByKey: new Map(), payByKey: new Map(), enqByStudent: new Map(), statusColors: {},
+    assign: new Map(), orphans: [], imports: [], logView: 'pending',
     digest: '', loaded: false, loading: false, demo: !HAS_GAS,
     tab: 'overview',
     f: { range: 'all', from: '', to: '', course: '', branch: '', quota: '', status: 'active', q: '' },
@@ -639,6 +696,11 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
   const has = f => S.tabs.some(t => t.map && t.map[f] !== undefined && t.map[f] !== null);
   const hasE = f => S.enq.map && S.enq.map[f] !== undefined && S.enq.map[f] !== null;
   const hasP = f => S.pay.map && S.pay.map[f] !== undefined && S.pay.map[f] !== null;
+  const amsName = () => (S.meta && S.meta.amsName) || 'AMS';
+  const FIELD_NAMES = { course: 'Course', branch: 'Branch', quota: 'Quota' };
+  const pendingText = s => s.pending.map(f => `${FIELD_NAMES[f]}: ${s.ams[f] || '—'} → ${s[f]}`).join('; ');
+  const amsMark = (s, f) => s.pending && s.pending.includes(f)
+    ? ` <span class="chip" title="Changed in the dashboard; the ${esc(amsName())} still shows ${esc(s.ams[f] || 'nothing')}">${esc(amsName())}: ${esc(s.ams[f] || '—')}</span>` : '';
   const enqOK = () => S.enq.configured && !S.enq.error;
   const payOK = () => S.pay.configured && !S.pay.error;
 
@@ -713,6 +775,26 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
       S.canon[f] = canon;
       list.forEach(s => { if (s[f]) s[f] = canon.get(norm(s[f])); });
     });
+    // Moves made in the dashboard sit on top of the AMS values; the AMS data itself is never changed.
+    S.assign = new Map((c.assignments || []).map(a => [a.key, a]));
+    S.imports = c.imports || [];
+    const matched = new Set();
+    list.forEach(s => {
+      s.skey = studentKey(s.appNo, s.mobile, s.name);
+      s.ams = { course: s.course, branch: s.branch, quota: s.quota };
+      s.pending = [];
+      const a = s.skey ? S.assign.get(s.skey) : null;
+      s.assigned = a || null;
+      if (!a) return;
+      matched.add(a.key);
+      ['course', 'branch', 'quota'].forEach(f => {
+        if (!a.to[f]) return;
+        const val = canonLabel(f, a.to[f]);
+        if (norm(val) !== norm(s.ams[f])) s.pending.push(f);
+        s[f] = val;
+      });
+    });
+    S.orphans = Array.from(S.assign.values()).filter(a => !matched.has(a.key));
     S.students = list;
     S.byKey = new Map(list.map(s => [s.key, s]));
     S.seats = c.seats || null;
@@ -945,7 +1027,17 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
     $('#title').textContent = meta.title || 'Admissions Dashboard';
     show($('#inst'), !!meta.institution);
     $('#inst').textContent = meta.institution || '';
-    $('#source').textContent = S.demo ? 'Sample data (preview)' : `${meta.spreadsheetName || 'Master sheet'} › ${S.tabs.map(t => t.name).join(' + ')} · ${fmtN(S.students.length)} rows`;
+    const imp = S.imports[0];
+    $('#source').textContent = (S.demo ? 'Sample data (preview)' : `${meta.spreadsheetName || 'Master sheet'} › ${S.tabs.map(t => t.name).join(' + ')}`) +
+      ` · ${fmtN(S.students.length)} rows` + (imp ? ` · ${amsName()} data imported ${imp.when}` : '');
+    const ib = $('#importBtn');
+    ib.textContent = `Import from ${amsName()}`;
+    ib.hidden = !(S.meta.canEdit || S.demo);
+    const wl = $('#webLink');
+    wl.hidden = !(window.DASH_MODE === 'sheet' && S.meta.webAppUrl);
+    if (!wl.hidden) wl.href = S.meta.webAppUrl;
+    const waiting = S.students.filter(s => s.pending.length).length + S.orphans.length;
+    $('#logTabCount').textContent = waiting ? fmtN(waiting) : '';
     if (meta.spreadsheetUrl) { const a = $('#sheetLink'); a.href = meta.spreadsheetUrl + (S.tabs[0] ? '#gid=' + S.tabs[0].gid : ''); a.hidden = false; }
     renderBanners();
     renderFilterOptions();
@@ -957,6 +1049,9 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
 
   function renderBanners() {
     const out = [];
+    if (window.DASH_MODE === 'sheet') out.push(['info', '↗', S.meta.webAppUrl
+      ? `<b>You're viewing the dashboard inside Google Sheets.</b> <a href="${esc(S.meta.webAppUrl)}" target="_blank" rel="noopener">Open it as a full web page ↗</a> and bookmark that link on your laptop and phone.`
+      : `<b>You're viewing the dashboard inside Google Sheets.</b> To have it as its own web page (full screen, works on a phone), publish it once: the menu <b>Admissions Dashboard → Open dashboard (web page)</b> shows the 2-minute steps.`]);
     if (S.demo) out.push(['info', 'i', '<b>Preview with sample data.</b> Open the dashboard from the Google Sheet (menu <b>Admissions Dashboard → Open dashboard</b>) or from its web-app link to see live admissions, enquiries and payments.']);
     const missing = [];
     if (!has('course') && !has('branch')) missing.push('Course / Branch');
@@ -1014,15 +1109,16 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
   function setTab(t) {
     S.tab = t;
     $$('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-    show($('#filters'), t === 'overview' || t === 'students');
+    show($('#filters'), t === 'overview' || t === 'depts' || t === 'students');
     renderView();
   }
 
   function renderView() {
     if (!S.loaded) return;
-    ['overview', 'students', 'enquiries', 'payments', 'reports', 'log'].forEach(v => show($('#view-' + v), v === S.tab));
+    ['overview', 'depts', 'students', 'enquiries', 'payments', 'reports', 'log'].forEach(v => show($('#view-' + v), v === S.tab));
     tipHide();
     if (S.tab === 'overview') renderOverview();
+    else if (S.tab === 'depts') renderDepartments();
     else if (S.tab === 'students') renderStudents();
     else if (S.tab === 'enquiries') renderEnquiries();
     else if (S.tab === 'payments') renderPayments();
@@ -1156,6 +1252,201 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
     renderDaily(list);
     renderCourseTable(list, noDate);
     renderBranchTable(list, noDate);
+    renderOverviewTiles(noDate);
+  }
+
+  /** Second row of the Overview: the other sources at a glance, each a door to its tab. */
+  function renderOverviewTiles(noDate) {
+    const f = S.f, t = S.today, A = amsName();
+    if (enqOK()) {
+      const el = S.enq.list.filter(x => (!f.course || matchVal(x.course, f.course)) && (!f.branch || matchVal(x.department, f.branch)));
+      const due = el.filter(x => x.due), over = due.filter(x => x.overdue).length;
+      $('#oEnq').textContent = fmtN(el.filter(x => x.d === t).length);
+      $('#oEnqSub').innerHTML = due.length ? `${fmtN(due.length)} follow-up${due.length === 1 ? '' : 's'} due${over ? ` · <span class="chip warn">${fmtN(over)} overdue</span>` : ''}` : 'No follow-ups due';
+    } else { $('#oEnq').textContent = '–'; $('#oEnqSub').textContent = S.enq.error ? 'Enquiries sheet can\'t be opened' : 'Not set up yet — click to set up'; }
+    if (payOK() && S.pay.hasAmount) {
+      const keys = new Set(noDate.map(s => s.key));
+      const pl = (f.course || f.branch || f.quota) ? S.pay.list.filter(x => keys.has(x.student)) : S.pay.list;
+      const sum = (a, b) => pl.reduce((n, x) => n + (x.d && x.d >= a && x.d <= b ? x.amount : 0), 0);
+      $('#oPay').textContent = money(sum(t, t));
+      $('#oPaySub').textContent = `${money(sum(addDays(t, -6), t))} in the last 7 days`;
+    } else { $('#oPay').textContent = '–'; $('#oPaySub').textContent = S.pay.error ? 'Payments sheet can\'t be opened' : 'Not connected — click to connect'; }
+    const waiting = noDate.filter(s => s.pending.length).length;
+    $('#oWaitLabel').textContent = `Waiting for ${A} update`;
+    $('#oWait').textContent = fmtN(waiting);
+    $('#oWaitSub').textContent = waiting ? `moves not yet entered in the ${A}` : `The ${A} matches every move`;
+    const rows = buildDepartments();
+    const full = rows.filter(r => r.intake && r.vacant <= 0).length, near = rows.filter(r => r.intake && r.vacant > 0 && r.fill >= 0.9).length;
+    $('#oDept').textContent = fmtN(rows.filter(r => r.admitted || r.filled || r.enq).length);
+    $('#oDeptSub').textContent = S.seatIdx ? `${fmtN(full)} full · ${fmtN(near)} almost full` : 'Department-wise view of every source';
+  }
+
+  // ───────────────────────── departments: every source, one row per department ─────────────────────────
+  const D_SORTS = [['admitted', 'Most admitted', 'admitted', -1], ['vacant', 'Most vacant seats', 'vacant', -1], ['demand', 'Most enquiries', 'enq', -1],
+    ['conversion', 'Lowest conversion', 'convRate', 1], ['unpaid', 'Most fees pending', 'unpaid', -1], ['waiting', 'Waiting for AMS', 'waiting', -1]];
+  S.dv = { preset: 'admitted', sort: { key: 'admitted', dir: -1 }, q: '' };
+
+  function buildDepartments() {
+    const f = Object.assign({}, S.f, { branch: '', q: '' });
+    const [a, b] = bounds(f.range, f.from, f.to);
+    const qf = f.quota && f.quota !== NONE ? f.quota : '';
+    const map = new Map();
+    const row = (course, branch) => {
+      const k = course + '\u0001' + branch;
+      let r = map.get(k);
+      if (!r) map.set(k, r = { key: k, course, branch, admitted: 0, q: {}, filled: 0, enq: 0, conv: 0, due: 0, overdue: 0, collected: 0, payers: new Set(),
+        unpaid: 0, waiting: 0, enquiries: [], unpaidList: [], waitingList: [] });
+      return r;
+    };
+    filterStudents(f).forEach(s => { const r = row(s.course, s.branch); r.admitted++; r.q[s.quota] = (r.q[s.quota] || 0) + 1; });
+    const payTracked = payOK() && S.pay.hasAmount;
+    filterStudents(f, true).forEach(s => {
+      const r = row(s.course, s.branch);
+      r.filled++;
+      if (s.pending.length) { r.waiting++; r.waitingList.push(s); }
+      if (payTracked && s.active && !S.payByKey.has(s.key)) { r.unpaid++; r.unpaidList.push(s); }
+    });
+    if (enqOK()) {
+      // an enquiry that names only the department goes to the course offering it, when there is exactly one
+      const coursesOf = new Map();
+      S.students.forEach(s => { if (!s.branch) return; const k = norm(s.branch); if (!coursesOf.has(k)) coursesOf.set(k, new Set()); coursesOf.get(k).add(s.course); });
+      S.enq.list.forEach(x => {
+        if (!inBounds(x.d, a, b)) return;
+        let course = x.course;
+        if (!course) { const set = coursesOf.get(norm(x.department)); course = set && set.size === 1 ? Array.from(set)[0] : ''; }
+        if (f.course && !matchVal(course, f.course)) return;
+        const r = row(course, x.department);
+        r.enq++; if (x.converted) r.conv++; if (x.due) r.due++; if (x.overdue) r.overdue++;
+        r.enquiries.push(x);
+      });
+    }
+    if (payTracked) {
+      S.pay.list.forEach(x => {
+        if (!x.student || !inBounds(x.d, a, b)) return;
+        const s = S.byKey.get(x.student);
+        if (!s || !matchVal(s.course, f.course) || (qf && s.quota !== qf)) return;
+        const r = row(s.course, s.branch);
+        r.collected += x.amount; r.payers.add(s.key);
+      });
+    }
+    map.forEach(r => {
+      r.intake = intake(r.course, r.branch, qf);
+      r.vacant = r.intake == null ? null : r.intake - r.filled;
+      r.fill = r.intake ? r.filled / r.intake : null;
+      r.convRate = r.enq ? r.conv / r.enq : null;
+      r.merit = S.meritLabel ? (r.q[S.meritLabel] || 0) : 0;
+      r.mgmt = S.mgmtLabel ? (r.q[S.mgmtLabel] || 0) : 0;
+    });
+    return Array.from(map.values());
+  }
+
+  function deptFlags(r) {
+    const out = [];
+    if (r.intake && r.vacant < 0) out.push(['warn', `${fmtN(-r.vacant)} over intake`]);
+    else if (r.intake && r.vacant === 0) out.push(['', 'Full']);
+    else if (r.fill != null && r.fill >= 0.9) out.push(['', 'Almost full']);
+    if (r.enq >= 10 && r.convRate < 0.2) out.push(['', 'Low conversion']);
+    if (r.overdue) out.push(['warn', `${fmtN(r.overdue)} follow-up${r.overdue === 1 ? '' : 's'} overdue`]);
+    return out;
+  }
+  const flagChips = r => deptFlags(r).map(([c, t]) => ` <span class="chip ${c}">${esc(t)}</span>`).join('');
+  const fillCell = r => r.fill == null ? '<span class="muted">—</span>' : `<span class="minibar${r.fill > 1 ? ' over' : ''}"><i style="width:${Math.min(100, Math.round(r.fill * 100))}%"></i></span>${Math.round(r.fill * 100)}%`;
+
+  function deptCols() {
+    const seat = !!S.seatIdx, e = enqOK(), p = payOK() && S.pay.hasAmount;
+    return [
+      { k: 'branch', l: 'Department', v: r => r.branch || '~', h: r => `<b style="font-weight:600">${esc(labelOr(r.branch))}</b>${flagChips(r)}`, cls: 'dept' },
+      { k: 'course', l: 'Course', v: r => r.course || '~', h: r => esc(r.course || '—'), show: has('course') },
+      { k: 'intake', l: 'Intake', num: 1, v: r => r.intake, h: r => r.intake == null ? '<span class="muted">—</span>' : fmtN(r.intake), show: seat },
+      { k: 'admitted', l: 'Admitted', num: 1, v: r => r.admitted, h: r => `<b>${fmtN(r.admitted)}</b>` },
+      { k: 'merit', l: S.meritLabel || 'Merit', num: 1, v: r => r.merit, h: r => fmtN(r.merit), show: !!S.meritLabel },
+      { k: 'mgmt', l: S.mgmtLabel || 'Management', num: 1, v: r => r.mgmt, h: r => fmtN(r.mgmt), show: !!S.mgmtLabel },
+      { k: 'vacant', l: 'Vacant', num: 1, v: r => r.vacant, h: r => vacancyCell(r.intake, r.filled), show: seat },
+      { k: 'fill', l: 'Filled', v: r => r.fill, h: fillCell, show: seat, cls: 'nowrap' },
+      { k: 'enq', l: 'Enquiries', num: 1, v: r => r.enq, h: r => fmtN(r.enq), show: e },
+      { k: 'convRate', l: 'Conversion', num: 1, v: r => r.convRate, h: r => r.convRate == null ? '<span class="muted">—</span>' : Math.round(r.convRate * 100) + '%', show: e },
+      { k: 'due', l: 'Follow-ups', num: 1, v: r => r.due, h: r => r.due ? `<b>${fmtN(r.due)}</b>` : '0', show: e },
+      { k: 'collected', l: 'Collected', num: 1, v: r => r.collected, h: r => money(r.collected), show: p },
+      { k: 'unpaid', l: 'Not paid', num: 1, v: r => r.unpaid, h: r => r.unpaid ? `<b>${fmtN(r.unpaid)}</b>` : '0', show: p },
+      { k: 'waiting', l: `Waiting ${amsName()}`, num: 1, v: r => r.waiting, h: r => r.waiting ? `<b>${fmtN(r.waiting)}</b>` : '0' }
+    ].filter(c => c.show !== false);
+  }
+
+  function renderDepartments() {
+    const dv = S.dv;
+    $('#dSorts').innerHTML = D_SORTS.filter(([id]) => (id !== 'vacant' || S.seatIdx) && (id !== 'demand' && id !== 'conversion' || enqOK()) && (id !== 'unpaid' || (payOK() && S.pay.hasAmount)))
+      .map(([id, label]) => `<button type="button" data-dsort="${id}" aria-pressed="${dv.preset === id}">${esc(label)}</button>`).join('');
+    const cols = deptCols();
+    const terms = norm(dv.q).split(' ').filter(Boolean);
+    let rows = buildDepartments().filter(r => r.admitted || r.filled || r.enq || r.collected);
+    if (terms.length) rows = rows.filter(r => terms.every(t => norm(r.branch + ' ' + r.course).includes(t)));
+    if (dv.preset === 'conversion') rows = rows.filter(r => r.enq >= 5);
+    const col = cols.find(c => c.k === dv.sort.key) || cols.find(c => c.k === 'admitted');
+    rows.sort((x, y) => {
+      const a = col.v(x), b = col.v(y);
+      if (a == null && b == null) return 0;
+      if (a == null) return 1;                     // unknown values always last
+      if (b == null) return -1;
+      const c = (typeof a === 'number' && typeof b === 'number') ? a - b : byText(a, b);
+      return (c * dv.sort.dir) || byText(x.branch, y.branch);
+    });
+    S.deptRows = new Map(rows.map(r => [r.key, r]));
+    const sum = k => rows.reduce((n, r) => n + (r[k] || 0), 0);
+    const intakeSum = rows.reduce((n, r) => n + (r.intake || 0), 0), filledSum = rows.reduce((n, r) => n + (r.intake != null ? r.filled : 0), 0);
+    const enqSum = sum('enq'), convSum = sum('conv');
+    const total = { branch: 'Total', course: '', intake: intakeSum || null, admitted: sum('admitted'), merit: sum('merit'), mgmt: sum('mgmt'), filled: filledSum,
+      vacant: intakeSum ? intakeSum - filledSum : null, fill: intakeSum ? filledSum / intakeSum : null, enq: enqSum, conv: convSum, convRate: enqSum ? convSum / enqSum : null,
+      due: sum('due'), overdue: 0, collected: sum('collected'), unpaid: sum('unpaid'), waiting: sum('waiting') };
+    const head = cols.map(c => { const on = dv.sort.key === c.k; return `<th class="${c.num ? 'num' : ''}" aria-sort="${on ? (dv.sort.dir > 0 ? 'ascending' : 'descending') : 'none'}"><button class="sort" type="button" data-dcol="${c.k}">${esc(c.l)}<span class="sort-ind">${on ? (dv.sort.dir > 0 ? '↑' : '↓') : ''}</span></button></th>`; }).join('');
+    const cell = (c, r) => `<td class="${c.num ? 'num' : ''} ${c.cls || ''}">${c.h(r)}</td>`;
+    $('#dTable').innerHTML = rows.length
+      ? `<thead><tr>${head}</tr></thead><tbody>${rows.map(r => `<tr class="click" data-dept="${esc(r.key)}">${cols.map(c => cell(c, r)).join('')}</tr>`).join('')}
+         ${rows.length > 1 ? `<tr class="total">${cols.map(c => c.k === 'branch' ? '<td>Total</td>' : c.k === 'course' ? '<td></td>' : cell(c, total)).join('')}</tr>` : ''}</tbody>`
+      : `<tbody><tr><td><div class="empty">No departments match.</div></td></tr></tbody>`;
+    $('#dCount').textContent = `${fmtN(rows.length)} department${rows.length === 1 ? '' : 's'}`;
+    $('#dNote').textContent = S.f.range === 'all' ? '' : `· Admitted, enquiries and collections: ${rangeLabel(S.f.range, S.f.from, S.f.to)}. Seats, unpaid and waiting count everything to date.`;
+    S.deptCsv = [cols.map(c => c.l)].concat(rows.map(r => cols.map(c => {
+      const v = c.v(r);
+      if (c.k === 'branch') return labelOr(r.branch);
+      if (c.k === 'course') return r.course;
+      if (v == null) return '';
+      return (c.k === 'fill' || c.k === 'convRate') ? Math.round(v * 100) + '%' : (c.k === 'collected' ? Math.round(v) : v);
+    })));
+  }
+
+  function openDeptDrawer(r) {
+    if (!r) return;
+    const d = $('#drawer');
+    const seat = r.intake != null, e = enqOK(), p = payOK() && S.pay.hasAmount, A = amsName();
+    const mini = (label, value) => `<div class="mini"><span>${esc(label)}</span><b>${value}</b></div>`;
+    const list = (title, items, fn, attr, empty) => `<div class="history"><h3>${esc(title)} (${fmtN(items.length)})</h3>${items.length
+      ? `<ul class="dlist">${items.slice(0, 25).map(x => `<li ${attr(x)}>${fn(x)}</li>`).join('')}</ul>${items.length > 25 ? `<div class="muted" style="font-size:12.5px">…and ${fmtN(items.length - 25)} more</div>` : ''}`
+      : `<div class="muted" style="font-size:13px">${esc(empty)}</div>`}</div>`;
+    const due = r.enquiries.filter(x => x.due).sort((a, b) => a.f.localeCompare(b.f));
+    d.setAttribute('aria-label', 'Department details');
+    d.innerHTML = `<div class="dr-head"><div><div class="label">${esc(r.course || 'Department')}</div><h2>${esc(labelOr(r.branch))}</h2><div>${flagChips(r)}</div></div>
+        <button class="icon-btn" type="button" data-close aria-label="Close">✕</button></div>
+      <div class="dr-actions">
+        <button class="btn ghost sm" type="button" data-dgo="students">Students</button>
+        ${e ? '<button class="btn ghost sm" type="button" data-dgo="enquiries">Enquiries</button>' : ''}
+        <button class="btn ghost sm" type="button" data-dgo="report">Department report</button>
+      </div>
+      <div class="dr-body">
+        <div class="minigrid">
+          ${mini('Admitted', fmtN(r.admitted))}
+          ${seat ? mini('Intake', fmtN(r.intake)) + mini('Vacant', vacancyCell(r.intake, r.filled)) : ''}
+          ${S.meritLabel ? mini(S.meritLabel, fmtN(r.merit)) : ''}${S.mgmtLabel ? mini(S.mgmtLabel, fmtN(r.mgmt)) : ''}
+          ${e ? mini('Enquiries', fmtN(r.enq)) + mini('Conversion', r.convRate == null ? '—' : Math.round(r.convRate * 100) + '%') + mini('Follow-ups due', fmtN(r.due)) : ''}
+          ${p ? mini('Collected', money(r.collected)) + mini('Not paid', fmtN(r.unpaid)) : ''}
+          ${mini(`Waiting for ${A}`, fmtN(r.waiting))}
+        </div>
+        ${e ? list('Follow-ups due', due, x => `<span><b style="font-weight:560">${esc(x.name)}</b> <span class="muted">${esc(x.mobile)}</span></span><span>${x.overdue ? `<span class="chip warn">Overdue · ${esc(fmtDay(x.f))}</span>` : '<span class="chip warn">Today</span>'}</span>`, x => `data-open-enq="${esc(x.key)}"`, 'No follow-ups due.') : ''}
+        ${p ? list('Admitted, no payment yet', r.unpaidList, s => `<span><b style="font-weight:560">${esc(s.name)}</b> <span class="muted">${esc(s.appNo)}</span></span><span>${quotaPill(s.quota)}</span>`, s => `data-open-student="${esc(s.key)}"`, 'Every admitted student has paid.') : ''}
+        ${list(`Waiting for ${A} update`, r.waitingList, s => `<span><b style="font-weight:560">${esc(s.name)}</b></span><span class="muted">${esc(pendingText(s))}</span>`, s => `data-open-student="${esc(s.key)}"`, `The ${A} matches every move.`)}
+      </div>`;
+    d.dataset.dept = r.key;
+    d.hidden = false; $('#scrim').hidden = false;
+    d.querySelector('[data-close]').focus();
   }
 
   function renderSeatTile(noDate) {
@@ -1339,9 +1630,9 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
     { key: 'd', field: 'timestamp', label: 'Date', html: s => s.d ? esc(fmtDay(s.d, true)) : esc(s.date), sort: s => s.t || 0 },
     { key: 'appNo', field: 'appNo', label: 'Application no', html: s => esc(s.appNo) },
     { key: 'name', field: 'name', label: 'Student name', html: s => `<b style="font-weight:560">${esc(s.name)}</b>` },
-    { key: 'course', field: 'course', label: 'Course', html: s => esc(s.course) },
-    { key: 'branch', field: 'branch', label: 'Branch', html: s => esc(s.branch) },
-    { key: 'quota', field: 'quota', label: 'Quota', html: s => quotaPill(s.quota) },
+    { key: 'course', field: 'course', label: 'Course', html: s => esc(s.course) + amsMark(s, 'course') },
+    { key: 'branch', field: 'branch', label: 'Branch', html: s => esc(s.branch) + amsMark(s, 'branch') },
+    { key: 'quota', field: 'quota', label: 'Quota', html: s => quotaPill(s.quota) + amsMark(s, 'quota') },
     { key: 'community', field: 'community', label: 'Community', html: s => esc(s.community) },
     { key: 'mobile', field: 'mobile', label: 'Mobile', html: s => esc(s.mobile) },
     { key: 'status', field: 'status', label: 'Status', html: s => s.active ? esc(s.status) : `<span class="over">${esc(s.status)}</span>` }
@@ -1428,9 +1719,11 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
   }
 
   function studentsCSV(list) {
-    if (S.tabs.length === 1) return [S.tabs[0].headers].concat(list.map(s => s.v));
-    const head = ['Sheet tab', 'Date', 'Application No', 'Student Name', 'Course', 'Branch', 'Quota', 'Mobile', 'Email', 'Community', 'Status'];
-    return [head].concat(list.map(s => [s.tab, s.date, s.appNo, s.name, s.course, s.branch, s.quota, s.mobile, s.email, s.community, s.status]));
+    const extra = ['Course (dashboard)', 'Branch (dashboard)', 'Quota (dashboard)', `Waiting for ${amsName()} update`];
+    const extraVals = s => [s.course, s.branch, s.quota, pendingText(s)];
+    if (S.tabs.length === 1) return [S.tabs[0].headers.concat(extra)].concat(list.map(s => s.v.concat(extraVals(s))));
+    const head = ['Sheet tab', 'Date', 'Application No', 'Student Name', 'Mobile', 'Email', 'Community', 'Status'].concat(extra);
+    return [head].concat(list.map(s => [s.tab, s.date, s.appNo, s.name, s.mobile, s.email, s.community, s.status].concat(extraVals(s))));
   }
 
   // ───────────────────────── drawer (student) ─────────────────────────
@@ -1456,6 +1749,9 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
         ${rowUrl ? `<a class="btn ghost" href="${esc(rowUrl)}" target="_blank" rel="noopener">Open row in sheet ↗</a>` : ''}
       </div>
       <div class="dr-body">
+        ${s.pending.length ? `<div class="notice"><b>Changed in the dashboard — waiting for the ${esc(amsName())} update:</b> ${esc(pendingText(s))}.
+          ${s.assigned && s.assigned.reason ? `<span class="muted">Reason: ${esc(s.assigned.reason)}.</span>` : ''} <span class="muted">${esc(s.assigned ? s.assigned.when + ' · ' + s.assigned.by : '')}</span>
+          ${canMove() ? `<div class="links" style="margin-top:8px"><button class="btn ghost sm" type="button" data-clear-key="${esc(s.skey)}">Undo — use the ${esc(amsName())} value</button></div>` : ''}</div>` : ''}
         ${payOK() && S.pay.hasAmount ? `<div class="history"><h3>Payments ${pays.length ? '· ' + money(pays.reduce((t, x) => t + x.amount, 0)) : ''}</h3>${pays.length
           ? `<ul>${pays.map(x => `<li><b class="money">${money(x.amount)}</b> ${esc(x.description || '')} <span class="muted">${esc(x.d ? fmtDay(x.d, true) : x.date)}${x.receipt ? ' · receipt ' + esc(x.receipt) : ''}${x.mode ? ' · ' + esc(x.mode) : ''} · matched by ${esc(x.how)}</span></li>`).join('')}</ul>`
           : '<div class="muted">No payment found in the Payments sheet.</div>'}</div>` : ''}
@@ -1492,6 +1788,9 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
 
   function openMove(rows) {
     rows = rows.filter(Boolean);
+    const noKey = rows.filter(s => !s.skey).length;
+    rows = rows.filter((s, i, arr) => s.skey && arr.findIndex(x => x.skey === s.skey) === i);
+    if (noKey) toast(`${fmtN(noKey)} selected row${noKey === 1 ? ' has' : 's have'} no Application No, mobile or name, so ${noKey === 1 ? 'it' : 'they'} can't be moved.`);
     if (!rows.length || !canMove()) return;
     closeDrawer();
     const uniq = f => Array.from(new Set(rows.map(s => s[f])));
@@ -1505,7 +1804,7 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
     card.setAttribute('aria-label', 'Move students');
     card.innerHTML = `
       <h2>Move ${rows.length === 1 ? esc(rows[0].name || 'student') : fmtN(rows.length) + ' students'}</h2>
-      <div class="muted">Changes are written to the master sheet and recorded in the “${esc(S.meta.logSheet || 'Movement Log')}” tab.</div>
+      <div class="muted">Saved in the dashboard and kept through every ${esc(amsName())} import. The ${esc(amsName())} itself is not changed: the move is listed under <b>Assignments → Waiting for ${esc(amsName())} update</b> until the ${esc(amsName())} shows it, then it clears by itself.</div>
       <div class="move-list">${rows.slice(0, 50).map(s => `<div><span>${esc(s.name || 'Row ' + s.r)}${s.appNo ? ` <span class="muted">· ${esc(s.appNo)}</span>` : ''}</span><span class="muted">${esc([s.course, s.branch].filter(Boolean).join(' · '))}${has('quota') ? ' · ' + esc(qInfo(s.quota).name) : ''}</span></div>`).join('')}${rows.length > 50 ? `<div class="muted">…and ${fmtN(rows.length - 50)} more</div>` : ''}</div>
       <div class="form-grid">
         ${has('quota') ? `<label>New quota<select id="mQuota">${opt('', 'Keep current')}${quotaOptions().map(q => opt(q, q, q === preQuota)).join('')}</select></label>` : ''}
@@ -1572,16 +1871,17 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
       const btn = $('#mConfirm');
       btn.disabled = true; btn.textContent = 'Saving…';
       const req = {
-        students: rows.map(s => ({ tab: s.tab, r: s.r, expect: { name: s.name, course: s.course, branch: s.branch, quota: s.quota } })),
+        students: rows.map(s => ({ key: s.skey, name: s.name, ams: s.ams })),
         to: st.to, reason: $('#mReason').value.trim()
       };
       try {
         const res = HAS_GAS ? JSON.parse(await call('moveStudents', JSON.stringify(req))) : demoMove(req);
         closeModal();
         const moved = res.moved.length, failed = res.failed || [];
-        if (failed.length) showMessage(`${fmtN(moved)} moved, ${fmtN(failed.length)} not moved`, failed.map(f => [f.name || 'Row ' + f.r, f.error]));
-        else toast(`Moved ${fmtN(moved)} student${moved === 1 ? '' : 's'}. The sheet and the movement log are updated.`);
-        rows.forEach(s => { if (res.moved.some(m => m.r === s.r && (!m.tab || m.tab === s.tab))) S.selected.delete(s.key); });
+        const waiting = res.moved.filter(m => m.pending).length;
+        if (failed.length) showMessage(`${fmtN(moved)} moved, ${fmtN(failed.length)} not moved`, failed.map(f => [f.name || 'Student', f.error]));
+        else toast(`Moved ${fmtN(moved)} student${moved === 1 ? '' : 's'}.` + (waiting ? ` ${fmtN(waiting)} now waiting for the ${amsName()} update.` : ''));
+        rows.forEach(s => { if (res.moved.some(m => m.key === s.skey)) S.selected.delete(s.key); });
         await load({ force: true });
       } catch (err) {
         btn.disabled = false; btn.textContent = 'Try again';
@@ -2139,13 +2439,229 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
     for (let i = 0; i < 3; i++) if (norm(x.from[i]) !== norm(x.to[i])) parts.push(`${names[i]}: ${x.from[i] || '—'} → ${x.to[i] || '—'}`);
     return parts.join('; ') || 'No change';
   }
+  function waitingList() {
+    const seen = new Set();
+    return S.students.filter(s => s.pending.length && !seen.has(s.skey) && seen.add(s.skey));
+  }
+
   function renderLog() {
+    const A = amsName(), v = S.logView;
+    const labels = { pending: `Waiting for ${A} update`, history: 'Movement history', imports: `${A} imports` };
+    $$('#logViews button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.lview === v)); b.textContent = labels[b.dataset.lview]; });
     const terms = norm(S.logQ).split(' ').filter(Boolean);
-    const rows = S.log.filter(x => !terms.length || terms.every(t => norm([x.when, x.by, x.name, x.appNo, changeText(x), x.reason].join(' ')).includes(t)));
-    $('#logCount').textContent = `${fmtN(rows.length)} change${rows.length === 1 ? '' : 's'}${S.log.length >= 500 ? ' (latest 500)' : ''}`;
-    $('#logTable').innerHTML = rows.length ? `<thead><tr><th>When</th><th>Student</th><th>Application no</th><th>Change</th><th>Reason</th><th>By</th></tr></thead><tbody>${rows.map(x =>
-      `<tr><td style="white-space:nowrap">${esc(x.when)}</td><td>${esc(x.name)}</td><td>${esc(x.appNo)}</td><td>${esc(changeText(x))}</td><td>${esc(x.reason)}</td><td class="muted">${esc(x.by)}</td></tr>`).join('')}</tbody>`
-      : `<tbody><tr><td><div class="empty">${S.log.length ? 'No log entries match.' : 'No students have been moved from the dashboard yet.'}</div></td></tr></tbody>`;
+    const hit = text => !terms.length || terms.every(t => norm(text).includes(t));
+    const empty = (cols, text) => `<tbody><tr><td colspan="${cols}"><div class="empty">${esc(text)}</div></td></tr></tbody>`;
+    show($('#logCsv'), v === 'pending');
+    $('#logCsv').textContent = `Download list for ${A}`;
+    if (v === 'pending') {
+      const items = waitingList().filter(s => hit([s.name, s.appNo, pendingText(s), s.assigned && s.assigned.reason].join(' ')));
+      const orphans = S.orphans.filter(a => hit([a.name, a.appNo].join(' ')));
+      $('#logCount').textContent = `${fmtN(items.length + orphans.length)} waiting`;
+      $('#logNote').textContent = `These moves are saved in the dashboard, but the ${A} still shows the old value. Update them in the ${A} (“Download list for ${A}” gives the list), then import from the ${A} again. Each one leaves this list as soon as the ${A} shows the same value.`;
+      const undo = key => canMove() ? `<button class="btn ghost sm" type="button" data-clear-key="${esc(key)}">Undo</button>` : '';
+      const rows = items.map(s => `<tr class="click" data-k="${esc(s.key)}"><td><b style="font-weight:560">${esc(s.name)}</b></td><td>${esc(s.appNo)}</td>
+          <td>${s.pending.map(f => `<div>${esc(FIELD_NAMES[f])}: <span class="muted">${esc(s.ams[f] || '—')}</span> → <b>${esc(s[f])}</b></div>`).join('')}</td>
+          <td>${esc(s.assigned ? s.assigned.reason : '')}</td><td class="muted" style="white-space:nowrap">${esc(s.assigned ? s.assigned.when : '')}<div>${esc(s.assigned ? s.assigned.by : '')}</div></td><td class="num">${undo(s.skey)}</td></tr>`)
+        .concat(orphans.map(a => `<tr><td><b style="font-weight:560">${esc(a.name)}</b></td><td>${esc(a.appNo)}</td>
+          <td><span class="over">No longer in the ${esc(A)} data</span><div class="muted">${esc(['course', 'branch', 'quota'].filter(f => a.to[f]).map(f => `${FIELD_NAMES[f]} → ${a.to[f]}`).join('; '))}</div></td>
+          <td>${esc(a.reason)}</td><td class="muted" style="white-space:nowrap">${esc(a.when)}<div>${esc(a.by)}</div></td><td class="num">${undo(a.key)}</td></tr>`));
+      $('#logTable').innerHTML = rows.length
+        ? `<thead><tr><th>Student</th><th>Application no</th><th>Change to make in ${esc(A)}</th><th>Reason</th><th>Moved</th><th></th></tr></thead><tbody>${rows.join('')}</tbody>`
+        : empty(6, S.assign.size ? 'Nothing matches the search.' : `Nothing is waiting — the ${A} matches every move made in the dashboard.`);
+      S.logCsv = [['Application No', 'Student Name', `${A} Course`, `${A} Branch`, `${A} Quota`, 'New Course', 'New Branch', 'New Quota', 'Reason', 'Moved By', 'Moved On']]
+        .concat(items.map(s => [s.appNo, s.name, s.ams.course, s.ams.branch, s.ams.quota, s.course, s.branch, s.quota, s.assigned ? s.assigned.reason : '', s.assigned ? s.assigned.by : '', s.assigned ? s.assigned.when : '']));
+    } else if (v === 'history') {
+      const rows = S.log.filter(x => hit([x.when, x.by, x.name, x.appNo, changeText(x), x.reason].join(' ')));
+      $('#logCount').textContent = `${fmtN(rows.length)} change${rows.length === 1 ? '' : 's'}${S.log.length >= 500 ? ' (latest 500)' : ''}`;
+      $('#logNote').textContent = 'Every move and undo made in the dashboard, newest first. Also kept in the sheet tab “' + (S.meta.logSheet || 'Dashboard Movement Log') + '”.';
+      $('#logTable').innerHTML = rows.length ? `<thead><tr><th>When</th><th>Student</th><th>Application no</th><th>Change</th><th>Reason</th><th>By</th></tr></thead><tbody>${rows.map(x =>
+        `<tr><td style="white-space:nowrap">${esc(x.when)}</td><td>${esc(x.name)}</td><td>${esc(x.appNo)}</td><td>${esc(changeText(x))}</td><td>${esc(x.reason)}</td><td class="muted">${esc(x.by)}</td></tr>`).join('')}</tbody>`
+        : empty(6, S.log.length ? 'No log entries match.' : 'No students have been moved from the dashboard yet.');
+    } else {
+      const rows = S.imports.filter(x => hit([x.when, x.by, x.file, x.mode].join(' ')));
+      $('#logCount').textContent = `${fmtN(rows.length)} import${rows.length === 1 ? '' : 's'}`;
+      $('#logNote').textContent = `The latest imports from the ${A} (all of them are in the sheet tab “${A} Import Log”). Before each full import, the previous data is kept in a hidden tab.`;
+      $('#logTable').innerHTML = rows.length ? `<thead><tr><th>When</th><th>File</th><th>Type</th><th class="num">New</th><th class="num">Changed</th><th class="num">No longer in ${esc(A)}</th><th class="num">Rows now</th><th>By</th></tr></thead><tbody>${rows.map(x =>
+        `<tr><td style="white-space:nowrap">${esc(x.when)}</td><td>${esc(x.file)}</td><td>${esc(x.mode)}</td><td class="num">${fmtN(x.added)}</td><td class="num">${fmtN(x.changed)}</td><td class="num">${fmtN(x.removed)}</td><td class="num">${fmtN(x.total)}</td><td class="muted">${esc(x.by)}</td></tr>`).join('')}</tbody>`
+        : empty(8, `No imports yet. Use “Import from ${A}” at the top of the page.`);
+    }
+  }
+
+  async function clearAssign(keys) {
+    if (!keys.length || !canMove()) return;
+    try {
+      const res = HAS_GAS ? JSON.parse(await call('clearAssignments', JSON.stringify({ keys }))) : demoClear({ keys });
+      closeDrawer();
+      toast(`Undone — the ${amsName()} value applies again${res.cleared > 1 ? ` for ${fmtN(res.cleared)} students` : ''}.`);
+      await load({ force: true });
+    } catch (err) { toast(err.message || String(err)); }
+  }
+
+  // ───────────────────────── import from the AMS ─────────────────────────
+  let xlsxPromise = null;
+  function loadXLSX() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    if (!xlsxPromise) xlsxPromise = new Promise((resolve, reject) => {
+      const sc = document.createElement('script');
+      sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      sc.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error('The Excel reader did not load.'));
+      sc.onerror = () => { xlsxPromise = null; reject(new Error('Could not load the Excel reader. Check the internet connection and try again.')); };
+      document.head.appendChild(sc);
+    });
+    return xlsxPromise;
+  }
+
+  // Rough column guesses for the preview only; the server does the real detection.
+  const HEAD_HINTS = {
+    appNo: [/application|app\.?\s*no|admission\s*(no|number)|reg(istration|ister)?\.?\s*(no|number)|roll\s*(no|number)|enrol+ment|student\s*id/i, /mobile|phone/i],
+    quota: [/quota|admission\s*(type|category|mode)|seat\s*(type|category)|mode\s*of\s*admission|^category$/i, /community|caste/i],
+    course: [/course|programme|program|degree/i, /previous|qualifying|studied|hsc|sslc/i],
+    branch: [/branch|department|dept|speciali[sz]ation|discipline/i, /previous|studied/i],
+    mobile: [/mobile|phone|contact|whatsapp|cell/i, /father|mother|parent|guardian|alternate/i],
+    name: [/name/i, /father|mother|parent|guardian|course|school|college|institution|bank|staff|branch/i]
+  };
+  function guessColumns(headers) {
+    const map = {}, used = new Set();
+    Object.keys(HEAD_HINTS).forEach(f => {
+      const [want, avoid] = HEAD_HINTS[f];
+      const i = headers.findIndex((h, j) => !used.has(j) && want.test(String(h).trim()) && !avoid.test(h));
+      if (i >= 0) { map[f] = i; used.add(i); }
+    });
+    return map;
+  }
+  function findHeaderRow(aoa) {
+    let best = 0, score = -1;
+    aoa.slice(0, 15).forEach((r, i) => { const n = Object.keys(guessColumns(r.map(String))).length + r.filter(c => String(c).trim()).length / 100; if (n > score) { score = n; best = i; } });
+    return best;
+  }
+  function cellText(X, cell) {
+    if (!cell || cell.v == null) return '';
+    if (cell.t === 'n' && cell.z && X.SSF.is_date(cell.z)) {
+      const p = X.SSF.parse_date_code(cell.v);
+      if (p) return `${pad(p.d)}/${pad(p.m)}/${p.y}` + (p.H || p.M ? ` ${pad(p.H)}:${pad(p.M)}` : '');
+    }
+    if (cell.t === 'n') return String(cell.v);
+    return String(cell.w != null ? cell.w : cell.v).trim();
+  }
+  function sheetRows(X, ws) {
+    if (!ws || !ws['!ref']) return [];
+    const R = X.utils.decode_range(ws['!ref']), out = [];
+    for (let r = R.s.r; r <= R.e.r; r++) {
+      const row = [];
+      for (let c = R.s.c; c <= R.e.c; c++) row.push(cellText(X, ws[X.utils.encode_cell({ r, c })]));
+      if (row.some(x => x !== '')) out.push(row);
+    }
+    return out;
+  }
+
+  function openImport() {
+    if (!S.meta.canEdit && !S.demo) return;
+    const A = esc(amsName());
+    const card = $('#modalCard');
+    card.setAttribute('aria-label', 'Import from ' + amsName());
+    card.innerHTML = `<h2>Import from ${A}</h2>
+      <div class="muted">In the ${A}, export the admitted-student list as Excel or CSV, then choose the file here. Moves made in the dashboard are kept and applied on top.</div>
+      <div class="form-grid cols-2" style="margin-top:14px">
+        <label class="full">${A} export file<input type="file" id="iFile" accept=".xlsx,.xls,.csv,.ods"></label>
+        <label id="iSheetWrap" hidden>Sheet in the file<select id="iSheet"></select></label>
+        <label ${S.tabs.length > 1 ? '' : 'hidden'}>Save into tab<select id="iTab">${S.tabs.map(t => opt(t.name, t.name)).join('')}</select></label>
+      </div>
+      <fieldset style="margin-top:14px"><legend class="lbl">This file contains</legend>
+        <label class="check"><input type="radio" name="iMode" value="replace" checked><span><b>All students</b> — replace the current ${A} data (the old data is kept in a hidden backup tab)</span></label>
+        <label class="check"><input type="radio" name="iMode" value="upsert"><span><b>Only new or changed students</b> — add and update these, keep everyone else</span></label>
+      </fieldset>
+      <div id="iPreview"></div>
+      <div class="modal-actions"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn" type="button" id="iGo" disabled>Import</button></div>`;
+    const st = { wb: null, csv: false, file: null, headers: [], rows: [] };
+    const mode = () => (card.querySelector('input[name=iMode]:checked') || {}).value || 'replace';
+    const tabName = () => $('#iTab').value || (S.tabs[0] || {}).name;
+    const preview = () => {
+      const box = $('#iPreview');
+      if (!st.headers.length) { box.innerHTML = ''; return; }
+      const g = guessColumns(st.headers);
+      const keyOf = r => studentKey(g.appNo != null ? r[g.appNo] : '', g.mobile != null ? r[g.mobile] : '', g.name != null ? r[g.name] : '');
+      const cur = new Map();
+      S.students.filter(s => s.tab === tabName()).forEach(s => { if (s.skey && !cur.has(s.skey)) cur.set(s.skey, s); });
+      const fileKeys = new Set(), fresh = [], changed = [];
+      let same = 0;
+      st.rows.forEach(r => {
+        const k = keyOf(r);
+        if (!k) return;
+        fileKeys.add(k);
+        const s = cur.get(k);
+        if (!s) { fresh.push(r); return; }
+        // in an "only new or changed" file a blank cell is left alone, so it is not a change
+        const diff = ['course', 'branch', 'quota'].filter(f => g[f] != null && (mode() === 'replace' || r[g[f]] !== '') && norm(r[g[f]]) !== norm(s.ams[f]));
+        if (diff.length) changed.push({ r, s, diff }); else same++;
+      });
+      const gone = mode() === 'replace' ? Array.from(cur.values()).filter(s => !fileKeys.has(s.skey)) : [];
+      const confirms = waitingList().filter(s => { const r = st.rows.find(x => keyOf(x) === s.skey); return r && s.pending.every(f => g[f] != null && norm(r[g[f]]) === norm(s[f])); }).length;
+      const found = ['appNo', 'name', 'mobile', 'course', 'branch', 'quota'].map(f => `${({ appNo: 'Application No', name: 'Name', mobile: 'Mobile', course: 'Course', branch: 'Branch', quota: 'Quota' })[f]}: ${g[f] != null ? '“' + esc(st.headers[g[f]]) + '”' : '<span class="over">not found</span>'}`).join(' · ');
+      const warn = [];
+      if (g.name == null && g.appNo == null) warn.push('No student name or application number column was found, so this file can\'t be imported. Check that the export\'s first rows hold the column headings.');
+      else if (g.appNo == null) warn.push(`There is no Application No column, so students are matched by mobile and name. A move made in the dashboard stays attached only if those don't change in the ${A}.`);
+      if (gone.length && cur.size >= 20 && gone.length > cur.size * 0.2) warn.push(`${fmtN(gone.length)} of the ${fmtN(cur.size)} students now on the dashboard are not in this file. If the file has only today's or new students, choose “Only new or changed students”.`);
+      const ex = (list, fn) => list.slice(0, 4).map(fn).join('') + (list.length > 4 ? `<div class="muted">…and ${fmtN(list.length - 4)} more</div>` : '');
+      box.innerHTML = `<div class="preview-box">
+        <div class="figs"><span>Rows in file<b>${fmtN(st.rows.length)}</b></span><span>New<b>${fmtN(fresh.length)}</b></span><span>Changed<b>${fmtN(changed.length)}</b></span><span>Unchanged<b>${fmtN(same)}</b></span>${mode() === 'replace' ? `<span>Not in file<b>${fmtN(gone.length)}</b></span>` : ''}</div>
+        <div class="muted">Columns found — ${found}</div>
+        ${changed.length ? `<div><b>Changed in the ${A}:</b>${ex(changed, c => `<div>${esc(c.s.name)} — ${esc(c.diff.map(f => `${FIELD_NAMES[f]} ${c.s.ams[f] || '—'} → ${c.r[g[f]] || '—'}`).join('; '))}</div>`)}</div>` : ''}
+        ${fresh.length ? `<div><b>New:</b>${ex(fresh, r => `<div>${esc(g.name != null ? r[g.name] : '')} <span class="muted">${esc([g.appNo != null ? r[g.appNo] : '', g.course != null ? r[g.course] : '', g.branch != null ? r[g.branch] : ''].filter(Boolean).join(' · '))}</span></div>`)}</div>` : ''}
+        ${S.assign.size ? `<div class="muted">${fmtN(S.assign.size)} move${S.assign.size === 1 ? '' : 's'} made in the dashboard will be kept${confirms ? `; ${fmtN(confirms)} of them now match the ${A} and will leave the waiting list` : ''}.</div>` : ''}
+      </div>${warn.map(w => `<div class="notice">${esc(w)}</div>`).join('')}`;
+      const go = $('#iGo');
+      go.disabled = !st.rows.length || (g.name == null && g.appNo == null);
+      go.textContent = `Import ${fmtN(st.rows.length)} rows`;
+    };
+    const readSheet = () => {
+      const X = window.XLSX;
+      const aoa = sheetRows(X, st.wb.Sheets[$('#iSheet').value]);
+      const hi = findHeaderRow(aoa);
+      st.headers = (aoa[hi] || []).map(h => String(h).trim());
+      while (st.headers.length && !st.headers[st.headers.length - 1]) st.headers.pop();
+      st.rows = aoa.slice(hi + 1).map(r => st.headers.map((_, j) => String(r[j] == null ? '' : r[j]).trim())).filter(r => r.some(c => c));
+      preview();
+    };
+    $('#iFile').addEventListener('change', async e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      st.file = file;
+      $('#iGo').disabled = true;
+      $('#iPreview').innerHTML = '<div class="preview-box muted">Reading the file…</div>';
+      try {
+        const X = await loadXLSX();
+        st.csv = /\.csv$/i.test(file.name);
+        st.wb = st.csv ? X.read(await file.text(), { type: 'string', raw: true }) : X.read(await file.arrayBuffer(), { type: 'array', cellNF: true });
+        const names = st.wb.SheetNames;
+        const sizes = names.map(n => sheetRows(X, st.wb.Sheets[n]).length);
+        const pick = sizes.indexOf(Math.max(...sizes));
+        $('#iSheet').innerHTML = names.map((n, i) => opt(n, `${n} (${fmtN(sizes[i])} rows)`, i === pick)).join('');
+        $('#iSheetWrap').hidden = names.length < 2;
+        readSheet();
+      } catch (err) {
+        st.headers = []; st.rows = [];
+        $('#iPreview').innerHTML = `<div class="notice">${esc(err.message || err)}</div>`;
+      }
+    });
+    $('#iSheet').addEventListener('change', readSheet);
+    $('#iTab').addEventListener('change', preview);
+    card.querySelectorAll('input[name=iMode]').forEach(r => r.addEventListener('change', preview));
+    $('#iGo').addEventListener('click', async () => {
+      const go = $('#iGo');
+      go.disabled = true; go.textContent = 'Importing…';
+      const req = { fileName: st.file ? st.file.name : '', mode: mode(), tab: tabName(), headers: st.headers, rows: st.rows };
+      try {
+        const res = HAS_GAS ? JSON.parse(await call('importAmsData', JSON.stringify(req))) : demoImport(req);
+        closeModal();
+        toast(`Imported ${fmtN(res.total)} rows from the ${amsName()}: ${fmtN(res.added)} new, ${fmtN(res.changed)} changed` +
+          (res.removed ? `, ${fmtN(res.removed)} no longer in the ${amsName()}` : '') + (res.confirmed ? `. ${fmtN(res.confirmed)} dashboard move${res.confirmed === 1 ? ' is' : 's are'} now confirmed in the ${amsName()}` : '') + '.');
+        await load({ force: true });
+      } catch (err) {
+        go.disabled = false; go.textContent = 'Try again';
+        $('#iPreview').insertAdjacentHTML('beforeend', `<div class="err" style="margin-top:8px">${esc(err.message || err)}</div>`);
+      }
+    });
+    openModal();
   }
 
   // ───────────────────────── tooltip & toast ─────────────────────────
@@ -2285,6 +2801,18 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
       if (mv) openMove([S.byKey.get(mv.dataset.move)]);
       const os = e.target.closest('[data-open-student]');
       if (os) openDrawer(S.byKey.get(os.dataset.openStudent));
+      const ck = e.target.closest('[data-clear-key]');
+      if (ck) clearAssign([ck.dataset.clearKey]);
+      const oe = e.target.closest('[data-open-enq]');
+      if (oe) openEnquiryDrawer(findEnq(oe.dataset.openEnq));
+      const dg = e.target.closest('[data-dgo]');
+      const dept = S.deptRows && S.deptRows.get($('#drawer').dataset.dept);
+      if (dg && dept) {
+        closeDrawer();
+        if (dg.dataset.dgo === 'students') { S.f.course = has('course') ? (dept.course || NONE) : ''; S.f.branch = dept.branch || NONE; S.page = 0; renderFilterOptions(); setTab('students'); }
+        else if (dg.dataset.dgo === 'enquiries') { Object.assign(S.ef, { dept: dept.branch || NONE, status: '', q: '', page: 0 }); $('#eSearch').value = ''; setTab('enquiries'); }
+        else { Object.assign(R, { range: S.f.range, from: S.f.from, to: S.f.to, course: dept.course || '', branch: dept.branch || NONE, quota: '', secCourse: false, secBranch: false, secDay: true, secEnq: true, secPay: true, secList: true, preset: '' }); setTab('reports'); }
+      }
     });
     $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
     $('#scrim').addEventListener('click', () => { closeModal(); closeDrawer(); });
@@ -2315,8 +2843,40 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
       } finally { btn.disabled = false; btn.textContent = 'Save to Google Sheets'; }
     });
 
-    // log
+    // assignments, movement history, AMS imports
     $('#logSearch').addEventListener('input', debounce(e => { S.logQ = e.target.value; renderLog(); }, 150));
+    $('#logViews').addEventListener('click', e => { const b = e.target.closest('[data-lview]'); if (b) { S.logView = b.dataset.lview; renderLog(); } });
+    $('#logCsv').addEventListener('click', () => downloadCSV(`Waiting for ${amsName()} update ${S.today}`, S.logCsv || []));
+    $('#logTable').addEventListener('click', e => {
+      const ck = e.target.closest('[data-clear-key]');
+      if (ck) { clearAssign([ck.dataset.clearKey]); return; }
+      const tr = e.target.closest('tr[data-k]');
+      if (tr) openDrawer(S.byKey.get(tr.dataset.k));
+    });
+    $('#importBtn').addEventListener('click', openImport);
+
+    // overview tiles that lead to the other sources
+    $$('[data-go]').forEach(el => {
+      const go = () => setTab(el.dataset.go);
+      el.addEventListener('click', go);
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+
+    // departments
+    $('#dSorts').addEventListener('click', e => {
+      const b = e.target.closest('[data-dsort]'); if (!b) return;
+      const p = D_SORTS.find(x => x[0] === b.dataset.dsort);
+      S.dv.preset = p[0]; S.dv.sort = { key: p[2], dir: p[3] };
+      renderDepartments();
+    });
+    $('#dTable').addEventListener('click', e => {
+      const h = e.target.closest('[data-dcol]');
+      if (h) { const k = h.dataset.dcol; S.dv.preset = ''; S.dv.sort = S.dv.sort.key === k ? { key: k, dir: -S.dv.sort.dir } : { key: k, dir: (k === 'branch' || k === 'course') ? 1 : -1 }; renderDepartments(); return; }
+      const tr = e.target.closest('tr[data-dept]');
+      if (tr) openDeptDrawer(S.deptRows.get(tr.dataset.dept));
+    });
+    $('#dSearch').addEventListener('input', debounce(e => { S.dv.q = e.target.value; renderDepartments(); }, 200));
+    $('#dCsv').addEventListener('click', () => downloadCSV(`Department-wise summary ${S.today}`, S.deptCsv || []));
 
     window.addEventListener('resize', debounce(() => { if (S.tab === 'overview') renderOverview(); else if (S.tab === 'enquiries') renderEnquiries(); }, 200));
     window.addEventListener('scroll', tipHide, { passive: true });
@@ -2423,39 +2983,107 @@ footer.src td { padding: 3px 14px 3px 0; vertical-align: top; }
     payRows.forEach((r, i) => { r.r = i + 2; });
     const payHeaders = ['Date', 'Receipt No', 'Application No', 'Student Name', 'Course', 'Description', 'Mode', 'Amount'];
 
+    // a few moves already made in the dashboard and not yet updated in the AMS, and one past import
+    const assignments = rows.filter(r => r.v[10] === 'Management' && r.v[11] === 'Admitted').slice(-3).map((r, i) => ({
+      key: studentKey(r.v[1], r.v[6], r.v[2]), appNo: r.v[1], name: r.v[2], to: { course: '', branch: '', quota: 'Merit' },
+      was: { course: r.v[8], branch: r.v[9], quota: 'Management' }, reason: 'Allotted under merit in counselling round 2',
+      by: 'dean@college.edu', when: `${fmtDay(addDays(today, -i), true)}, 11:${pad(10 + i * 7)} am`, t: 0 }));
+    const imports = [{ when: `${fmtDay(today, true)}, 09:30 am`, by: 'office@college.edu', file: 'AMS_admitted_students.xlsx', mode: 'Full replace', tab: 'Admissions',
+      rows: rows.length, added: 14, changed: 3, removed: 0, total: rows.length }];
+
     return {
       digest: 'demo',
       meta: { title: 'Admissions Dashboard', institution: '', spreadsheetName: 'Sample admission register', spreadsheetUrl: '', timezone: 'Asia/Kolkata',
         quotaOptions: ['Merit', 'Management'], inactiveStatuses: ['cancel', 'withdraw', 'discontinu', 'reject', 'refund', 'not joined'],
         autoRefreshSeconds: 60, seatSheet: 'Seat Matrix', logSheet: 'Dashboard Movement Log', canEdit: true, user: 'you (preview)',
+        amsName: 'AMS', assignSheet: 'Dashboard Assignments',
         enquiryStatuses: statuses, closedEnquiryStatuses: ['admitted', 'not interested', 'joined elsewhere', 'closed'], enquirySources: ['Phone call', 'Walk-in', 'WhatsApp', 'Website', 'Referral', 'Social media', 'Education fair', 'Other'],
         fieldLabels: { timestamp: 'Date', appNo: 'Application No', quota: 'Quota', course: 'Course', branch: 'Branch', name: 'Student Name', mobile: 'Mobile', email: 'Email', gender: 'Gender', community: 'Community', status: 'Status' },
         enquiryLabels: Object.fromEntries(Object.keys(enqMap).map(k => [k, enqHeaders[enqMap[k]]])),
         paymentLabels: { date: 'Date', receipt: 'Receipt No', appNo: 'Application No', name: 'Student Name', course: 'Course', description: 'Description', mode: 'Mode', amount: 'Amount Paid' } },
       core: {
         tabs: [{ name: 'Admissions', gid: 0, headerRow: 1, headers, map: { timestamp: 0, appNo: 1, name: 2, gender: 3, community: 5, mobile: 6, email: 7, course: 8, branch: 9, quota: 10, status: 11 } }],
-        rows, seats, log: [], today,
+        rows, seats, log: [], today, assignments, imports,
         enquiries: { configured: true, url: '', name: 'Admission Enquiries', sheetName: 'Enquiries', gid: 0, headers: enqHeaders, map: enqMap, rows: enqRows },
         payments: { configured: true, url: '', name: 'Fee Collection 2026', sheetName: 'Receipts', gid: 0, headers: payHeaders, map: { date: 0, receipt: 1, appNo: 2, name: 3, course: 4, description: 5, mode: 6, amount: 7 }, rows: payRows }
       }
     };
   }
 
+  // The preview mimics Code.gs: moves become assignments on top of the (unchanged) AMS rows.
+  const demoKey = (v, m) => studentKey(m.appNo != null ? v[m.appNo] : '', m.mobile != null ? v[m.mobile] : '', m.name != null ? v[m.name] : '');
+  const demoWhen = () => new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const F3 = ['course', 'branch', 'quota'];
+
   function demoMove(req) {
-    const demo = S._demo, map = demo.core.tabs[0].map, moved = [], failed = [];
-    const when = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const core = S._demo.core, m = core.tabs[0].map, moved = [], failed = [], when = demoWhen();
     req.students.forEach(st => {
-      const row = demo.core.rows.find(x => x.r === st.r);
-      if (!row) { failed.push({ r: st.r, name: st.expect.name, error: 'Row not found' }); return; }
-      const from = [row.v[map.course], row.v[map.branch], row.v[map.quota]];
-      ['course', 'branch', 'quota'].forEach(f => { if (req.to[f]) row.v[map[f]] = req.to[f]; });
-      const to = [row.v[map.course], row.v[map.branch], row.v[map.quota]];
-      if (from.join('|') === to.join('|')) { failed.push({ r: st.r, name: st.expect.name, error: 'Already in the chosen quota / course / branch.' }); return; }
-      demo.core.log.unshift({ t: Date.now(), when, by: 'you (preview)', r: row.r, name: row.v[map.name], appNo: row.v[map.appNo], from, to, reason: req.reason, tab: 'Admissions' });
-      moved.push({ r: st.r, tab: 'Admissions', name: row.v[map.name] });
+      const row = core.rows.find(x => demoKey(x.v, m) === st.key);
+      if (!row) { failed.push({ key: st.key, name: st.name, error: 'No longer in the AMS data.' }); return; }
+      const ams = { course: row.v[m.course], branch: row.v[m.branch], quota: row.v[m.quota] };
+      const pi = core.assignments.findIndex(a => a.key === st.key);
+      const prev = pi >= 0 ? core.assignments[pi] : null;
+      const before = {}, after = {};
+      F3.forEach(f => { before[f] = (prev && prev.to[f]) || ams[f]; after[f] = req.to[f] || before[f]; });
+      if (F3.every(f => norm(after[f]) === norm(before[f]))) { failed.push({ key: st.key, name: st.name, error: 'Already in the chosen quota / course / branch.' }); return; }
+      const to = {};
+      F3.forEach(f => { to[f] = norm(after[f]) !== norm(ams[f]) ? after[f] : ''; });
+      if (prev) core.assignments.splice(pi, 1);
+      const pending = !!(to.course || to.branch || to.quota);
+      if (pending) core.assignments.push({ key: st.key, appNo: row.v[m.appNo], name: row.v[m.name], to, was: ams, reason: req.reason, by: 'you (preview)', when, t: Date.now() });
+      core.log.unshift({ t: Date.now(), when, by: 'you (preview)', r: row.r, name: row.v[m.name], appNo: row.v[m.appNo], from: F3.map(f => before[f]), to: F3.map(f => after[f]), reason: req.reason, tab: 'Admissions' });
+      moved.push({ key: st.key, name: row.v[m.name], pending });
     });
     S._demoVersion++;
     return { moved, failed };
+  }
+
+  function demoClear(req) {
+    const core = S._demo.core, m = core.tabs[0].map, when = demoWhen();
+    const gone = core.assignments.filter(a => req.keys.includes(a.key));
+    gone.forEach(a => {
+      const row = core.rows.find(x => demoKey(x.v, m) === a.key);
+      const ams = row ? F3.map(f => row.v[m[f]]) : F3.map(f => a.was[f]);
+      core.log.unshift({ t: Date.now(), when, by: 'you (preview)', r: row ? row.r : 0, name: a.name, appNo: a.appNo, from: F3.map((f, i) => a.to[f] || ams[i]), to: ams, reason: 'Back to AMS value', tab: 'Admissions' });
+    });
+    core.assignments = core.assignments.filter(a => !req.keys.includes(a.key));
+    S._demoVersion++;
+    return { cleared: gone.length };
+  }
+
+  function demoImport(req) {
+    const core = S._demo.core, tab = core.tabs[0];
+    const g = guessColumns(req.headers);
+    const di = req.headers.findIndex(h => /date|timestamp/i.test(h) && !/birth|dob/i.test(h));
+    const si = req.headers.findIndex(h => /status/i.test(h));
+    const fmap = Object.assign({}, g, di >= 0 ? { timestamp: di } : {}, si >= 0 ? { status: si } : {});
+    const dayKey = s => { const x = String(s || '').match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/); return x ? `${x[3]}-${pad(x[2])}-${pad(x[1])}` : ''; };
+    const oldByKey = new Map(core.rows.map(r => [demoKey(r.v, tab.map), r]));
+    let added = 0, changed = 0, removed = 0;
+    if (req.mode === 'upsert') {
+      const heads = tab.headers.slice();
+      const colFor = req.headers.map(h => { let i = heads.findIndex(x => norm(x) === norm(h)); if (i < 0) { heads.push(h); i = heads.length - 1; } return i; });
+      req.rows.forEach(v => {
+        const old = oldByKey.get(demoKey(v, fmap));
+        if (old) { let diff = false; colFor.forEach((ci, j) => { if (v[j] !== '' && String(old.v[ci] == null ? '' : old.v[ci]) !== v[j]) { old.v[ci] = v[j]; diff = true; } }); if (diff) changed++; }
+        else { const nv = heads.map(() => ''); colFor.forEach((ci, j) => { nv[ci] = v[j]; }); core.rows.push({ s: 0, r: core.rows.length + 2, t: 0, d: dayKey(nv[tab.map.timestamp]), v: nv }); added++; }
+      });
+      tab.headers = heads;
+    } else {
+      const fileKeys = new Set();
+      req.rows.forEach(v => { const k = demoKey(v, fmap); fileKeys.add(k); const o = oldByKey.get(k); if (!o) added++; else if (F3.some(f => fmap[f] != null && norm(v[fmap[f]]) !== norm(o.v[tab.map[f]]))) changed++; });
+      oldByKey.forEach((r, k) => { if (!fileKeys.has(k)) removed++; });
+      tab.headers = req.headers.slice(); tab.map = fmap;
+      core.rows = req.rows.map((v, i) => ({ s: 0, r: i + 2, t: 0, d: di >= 0 ? dayKey(v[di]) : '', v: v.slice() }));
+    }
+    const before = core.assignments.length;
+    core.assignments = core.assignments.filter(a => {
+      const row = core.rows.find(x => demoKey(x.v, tab.map) === a.key);
+      return !row || !F3.every(f => !a.to[f] || norm(a.to[f]) === norm(row.v[tab.map[f]]));
+    });
+    core.imports.unshift({ when: demoWhen(), by: 'you (preview)', file: req.fileName, mode: req.mode === 'upsert' ? 'Add & update' : 'Full replace', tab: tab.name, rows: req.rows.length, added, changed, removed, total: core.rows.length });
+    S._demoVersion++;
+    return { added, changed, removed, total: core.rows.length, confirmed: before - core.assignments.length };
   }
 
   function demoAddEnquiry(e) {

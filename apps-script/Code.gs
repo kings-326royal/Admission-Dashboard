@@ -2,9 +2,13 @@
  * ADMISSIONS DASHBOARD — server side (Google Apps Script)
  * ---------------------------------------------------------------------------
  * One dashboard for three Google Sheets:
- *   1. ADMISSIONS — the master sheet this script is attached to. Read live
- *      (every new Google Form entry shows up); students can be moved between
- *      quotas / courses / branches, and every move is logged.
+ *   1. ADMISSIONS — the master sheet this script is attached to. Its data comes
+ *      from the college AMS (ERP): imported from an AMS export with the
+ *      dashboard's "Import from AMS" button, or pasted in. The dashboard never
+ *      edits the AMS data itself. Moves / assignments (quota, course, branch)
+ *      are kept in a separate "Dashboard Assignments" tab and applied on top,
+ *      so a new AMS import never wipes them; each one is listed as "waiting for
+ *      AMS" until the AMS shows the same value, then it clears by itself.
  *   2. ENQUIRIES  — a separate sheet for phone / walk-in enquiries. The menu
  *      creates and formats it; the dashboard adds enquiries and follow-ups.
  *   3. PAYMENTS   — the accounts office's sheet with advance / fee payments.
@@ -22,6 +26,7 @@
 const CONFIG = {
   APP_TITLE: 'Admissions Dashboard',
   INSTITUTION_NAME: '',               // printed on reports, e.g. 'ABC College of Engineering'
+  WEB_APP_URL: '',                    // optional: the web page link, if the menu can't find it by itself
 
   // ── Admissions (the sheet this script is attached to) ──
   SPREADSHEET_ID: '',                 // only needed if the script is NOT attached to the master sheet
@@ -40,6 +45,12 @@ const CONFIG = {
   EDITORS: [],                        // who may move students; empty = anyone who can open the dashboard
   SEAT_MATRIX_SHEET: 'Seat Matrix',   // optional tab: Course | Branch | Quota | Intake
   LOG_SHEET: 'Dashboard Movement Log',
+
+  // ── AMS (the college ERP that admission data comes from) ──
+  AMS_NAME: 'AMS',                    // what the ERP is called on the dashboard
+  ASSIGN_SHEET: 'Dashboard Assignments',   // moves made in the dashboard, kept apart from the AMS data
+  IMPORT_LOG_SHEET: 'AMS Import Log',
+  BACKUP_SHEET: 'AMS Previous Import',     // hidden copy of the data before the last full import
 
   // ── Enquiries sheet ──
   ENQUIRY_SHEET_ID: '',               // set by the menu "Set up Enquiries sheet…"
@@ -128,6 +139,11 @@ const PAY_ORDER = ['date', 'receipt', 'appNo', 'advance', 'balance', 'totalFee',
 
 const LOG_HEADERS = ['Timestamp', 'Changed By', 'Sheet Row', 'Student', 'Application No',
   'From Course', 'From Branch', 'From Quota', 'To Course', 'To Branch', 'To Quota', 'Reason', 'Sheet Tab'];
+const ASSIGN_HEADERS = ['Student Key', 'Application No', 'Student Name', 'Assigned Course', 'Assigned Branch', 'Assigned Quota',
+  'AMS Course (when assigned)', 'AMS Branch (when assigned)', 'AMS Quota (when assigned)', 'Reason', 'Assigned By', 'Assigned On'];
+const IMPORT_HEADERS = ['Imported On', 'Imported By', 'File', 'Mode', 'Tab', 'Rows in File', 'New', 'Changed', 'No Longer in AMS', 'Rows Now'];
+// Tabs the dashboard creates for itself — never read as admissions.
+function ownTabs_() { return [CONFIG.LOG_SHEET, CONFIG.SEAT_MATRIX_SHEET, CONFIG.ASSIGN_SHEET, CONFIG.IMPORT_LOG_SHEET, CONFIG.BACKUP_SHEET]; }
 
 // ─────────────────────────── 3. ENTRY POINTS ───────────────────────────────
 
@@ -142,7 +158,8 @@ function doGet() {
 /** Adds the "Admissions Dashboard" menu to the sheet. */
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Admissions Dashboard')
-    .addItem('Open dashboard', 'openDashboard')
+    .addItem('Open dashboard (web page)', 'openWebPage')
+    .addItem('Open dashboard inside this sheet', 'openDashboard')
     .addItem('Check column mapping', 'showColumnMapping')
     .addSeparator()
     .addItem('Set up Enquiries sheet…', 'setupEnquirySheet')
@@ -159,8 +176,35 @@ function onOpen() {
 
 /** Opens the dashboard as a large dialog inside the sheet (no deployment needed). */
 function openDashboard() {
-  const html = HtmlService.createHtmlOutputFromFile('Index').setWidth(1360).setHeight(860);
+  const html = HtmlService.createHtmlOutputFromFile('Index')
+    .append('<script>window.DASH_MODE = "sheet";</script>')          // lets the page offer the full web page
+    .setWidth(1360).setHeight(860);
   SpreadsheetApp.getUi().showModalDialog(html, CONFIG.APP_TITLE);
+}
+
+/** The dashboard's own web page link (empty until it is deployed as a web app). */
+function webAppUrl_() {
+  if (CONFIG.WEB_APP_URL) return CONFIG.WEB_APP_URL;
+  try { return ScriptApp.getService().getUrl() || ''; } catch (e) { return ''; }
+}
+
+/** Menu: shows the web page link, or how to publish it the first time. */
+function openWebPage() {
+  const url = webAppUrl_();
+  const box = 'font:14px Arial,sans-serif;line-height:1.5;color:#191919';
+  const html = url
+    ? '<div style="' + box + '"><p>The dashboard is a web page of its own — full screen, on a laptop or a phone. Only your Google account can open it.</p>' +
+      '<p><a href="' + escHtml_(url) + '" target="_blank" rel="noopener" style="display:inline-block;background:#191919;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Open the dashboard ↗</a></p>' +
+      '<p style="color:#555">Bookmark it. The link:</p><input value="' + escHtml_(url) + '" readonly onclick="this.select()" style="width:100%;padding:7px;border:1px solid #ccc;border-radius:6px"></div>'
+    : '<div style="' + box + '"><p><b>The web page isn\'t published yet.</b> Do this once (about 2 minutes):</p><ol style="padding-left:20px">' +
+      '<li>Menu <b>Extensions → Apps Script</b></li>' +
+      '<li>Top right: <b>Deploy → New deployment</b></li>' +
+      '<li>Click the ⚙ next to “Select type” and choose <b>Web app</b></li>' +
+      '<li>Execute as: <b>Me</b> &nbsp;·&nbsp; Who has access: <b>Only myself</b></li>' +
+      '<li><b>Deploy</b>, allow access, and copy the <b>Web app URL</b></li></ol>' +
+      '<p>Then choose <b>Admissions Dashboard → Open dashboard (web page)</b> again and the link appears here. ' +
+      'If it still doesn\'t, paste the URL into <b>WEB_APP_URL</b> at the top of Code.gs.</p></div>';
+  SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(html).setWidth(480).setHeight(url ? 270 : 380), 'Dashboard web page');
 }
 
 // ─────────────────────────── 4. DATA FOR THE PAGE ──────────────────────────
@@ -173,6 +217,16 @@ function getDashboardData(clientDigest) {
   const ctxs = getContexts_();
   const ss = ctxs[0].ss;
   const tz = tz_(ss);
+  // Assignments the AMS has caught up with are no longer needed.
+  let assigns = readAssignments_(ss, tz);
+  if (assigns.length) {
+    const lock = LockService.getScriptLock();
+    if (lock.tryLock(0)) {
+      try { if (retireSynced_(ss, ctxs, assigns)) assigns = readAssignments_(ss, tz); }
+      catch (e) { /* view-only users cannot tidy up; harmless */ }
+      finally { lock.releaseLock(); }
+    }
+  }
   const rows = [];
   ctxs.forEach(function (c, s) { collect_(c, tz).forEach(function (row) { row.s = s; rows.push(row); }); });
   const core = {
@@ -180,6 +234,8 @@ function getDashboardData(clientDigest) {
     rows: rows,
     seats: readSeatMatrix_(ss),
     log: readLog_(ss, tz, 500),
+    assignments: assigns.map(function (a) { return { key: a.key, appNo: a.appNo, name: a.name, to: a.to, was: a.was, reason: a.reason, by: a.by, when: a.when, t: a.t }; }),
+    imports: readImportLog_(ss, tz, 10),
     enquiries: readEnquiries_(tz),
     payments: readPayments_(tz),
     today: Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd')
@@ -201,6 +257,9 @@ function getDashboardData(clientDigest) {
     autoRefreshSeconds: CONFIG.AUTO_REFRESH_SECONDS,
     seatSheet: CONFIG.SEAT_MATRIX_SHEET,
     logSheet: CONFIG.LOG_SHEET,
+    amsName: CONFIG.AMS_NAME,
+    assignSheet: CONFIG.ASSIGN_SHEET,
+    webAppUrl: webAppUrl_(),
     canEdit: isEditor_(),
     fieldLabels: labels(FIELDS),
     enquiryLabels: labels(ENQ_FIELDS),
@@ -213,14 +272,14 @@ function getDashboardData(clientDigest) {
   return '{"digest":' + JSON.stringify(digest) + ',"meta":' + JSON.stringify(meta) + ',"core":' + body + '}';
 }
 
-// ─────────────────────────── 5. MOVING STUDENTS ────────────────────────────
+// ─────────────────────── 5. MOVES / ASSIGNMENTS & AMS IMPORT ────────────────
 
 /**
- * Moves one or more students to a new quota / course / branch.
- * request = { students: [{ tab, r, expect: {name, course, branch, quota} }],
- *             to: { quota?, course?, branch? }, reason }
- * Each row is re-checked against what the dashboard showed, so a row that was
- * changed or shifted in the sheet meanwhile is skipped instead of overwritten.
+ * Moves / assigns students to a new quota / course / branch.
+ * The AMS data is never edited: the decision is stored in the Dashboard
+ * Assignments tab (one row per student, matched by Application No) and shown
+ * on top of the AMS data until the AMS shows the same value.
+ * request = { students: [{ key, name, ams: {course, branch, quota} }], to: { quota?, course?, branch? }, reason }
  */
 function moveStudents(requestJson) {
   const req = JSON.parse(requestJson || '{}');
@@ -241,58 +300,192 @@ function moveStudents(requestJson) {
   if (!lock.tryLock(30000)) throw new Error('Another change is being saved right now. Please try again in a moment.');
   try {
     const ctxs = getContexts_();
-    const byName = {};
-    ctxs.forEach(function (c) { byName[c.sheet.getName()] = c; });
+    const ss = ctxs[0].ss;
+    const tz = tz_(ss);
+    const index = amsIndex_(ctxs);
+    const byKey = {};
+    readAssignments_(ss, tz).forEach(function (a) { byKey[a.key] = a; });
+    const sh = getAssignSheet_(ss);
     const reason = clean_(req.reason).slice(0, 500);
     const who = currentUser_();
     const now = new Date();
-    const moved = [], failed = [], logRows = [];
-    const cells = {};                       // tab → field → [A1 cells]
+    const moved = [], failed = [], logRows = [], updates = [], appends = [], removeRows = [];
+    const seen = {};
 
     list.forEach(function (s) {
-      const ctx = (s.tab && byName[s.tab]) || (s.tab ? null : ctxs[0]);
-      const r = Number(s.r);
-      const exp = s.expect || {};
-      if (!ctx) { failed.push({ r: r, name: exp.name || '', error: 'The tab "' + s.tab + '" was not found.' }); return; }
-      const missingCol = Object.keys(target).filter(function (f) { return ctx.map[f] === undefined; })[0];
-      if (missingCol) { failed.push({ r: r, name: exp.name || '', error: 'No "' + FIELDS[missingCol].label + '" column in tab "' + ctx.sheet.getName() + '".' }); return; }
-      if (!(r > ctx.headerIdx + 1 && r <= ctx.display.length)) {
-        failed.push({ r: r, name: exp.name || '', error: 'This row no longer exists in the sheet.' });
-        return;
-      }
-      const v = ctx.display[r - 1];
-      const cur = {};
-      ['name', 'appNo', 'course', 'branch', 'quota'].forEach(function (f) { cur[f] = pick_(ctx, v, f); });
-      const changed = ['name', 'course', 'branch', 'quota'].some(function (f) {
-        return ctx.map[f] !== undefined && exp[f] !== undefined && !same_(exp[f], cur[f]);
+      const key = String(s.key || '');
+      const name = clean_(s.name);
+      if (!key || seen[key]) { if (!key) failed.push({ key: key, name: name, error: 'This student has no Application No, mobile or name to match on.' }); return; }
+      seen[key] = true;
+      const hit = index[key] && index[key][0];
+      if (!hit) { failed.push({ key: key, name: name, error: 'This student is no longer in the ' + CONFIG.AMS_NAME + ' data. Refresh and try again.' }); return; }
+      const ams = hit.cur, exp = s.ams || {};
+      const stale = ['course', 'branch', 'quota'].some(function (f) {
+        return hit.ctx.map[f] !== undefined && exp[f] !== undefined && !same_(exp[f], ams[f]);
       });
-      if (changed) {
-        failed.push({ r: r, name: exp.name || cur.name, error: 'This row was changed in the sheet after the dashboard loaded. Refresh and try again.' });
+      if (stale) { failed.push({ key: key, name: name || ams.name, error: 'The ' + CONFIG.AMS_NAME + ' data for this student changed after the dashboard loaded. Refresh and try again.' }); return; }
+      const missing = Object.keys(target).filter(function (f) { return hit.ctx.map[f] === undefined; })[0];
+      if (missing) { failed.push({ key: key, name: ams.name, error: 'No "' + FIELDS[missing].label + '" column in the ' + CONFIG.AMS_NAME + ' data.' }); return; }
+      const prev = byKey[key];
+      const before = {}, after = {};
+      ['course', 'branch', 'quota'].forEach(function (f) {
+        before[f] = (prev && prev.to[f]) || ams[f];
+        after[f] = target[f] || before[f];
+      });
+      if (['course', 'branch', 'quota'].every(function (f) { return same_(after[f], before[f]); })) {
+        failed.push({ key: key, name: ams.name, error: 'Already in the chosen quota / course / branch.' });
         return;
       }
-      const changes = {};
-      Object.keys(target).forEach(function (f) { if (!same_(target[f], cur[f])) changes[f] = target[f]; });
-      if (!Object.keys(changes).length) {
-        failed.push({ r: r, name: cur.name, error: 'Already in the chosen quota / course / branch.' });
-        return;
+      // Only what differs from the AMS needs to be remembered.
+      const assign = {};
+      ['course', 'branch', 'quota'].forEach(function (f) { if (!same_(after[f], ams[f])) assign[f] = after[f]; });
+      if (!Object.keys(assign).length) {
+        if (prev) removeRows.push(prev.row);                    // back to what the AMS says
+      } else {
+        const row = [key, ams.appNo, ams.name, assign.course || '', assign.branch || '', assign.quota || '',
+          ams.course, ams.branch, ams.quota, reason, who, now];
+        if (prev) updates.push({ row: prev.row, values: row }); else appends.push(row);
       }
-      const tabName = ctx.sheet.getName();
-      cells[tabName] = cells[tabName] || { course: [], branch: [], quota: [] };
-      Object.keys(changes).forEach(function (f) { cells[tabName][f].push(colLetter_(ctx.map[f] + 1) + r); });
-      const after = Object.assign({}, cur, changes);
-      logRows.push([now, who, r, cur.name, cur.appNo, cur.course, cur.branch, cur.quota, after.course, after.branch, after.quota, reason, tabName]);
-      moved.push({ r: r, tab: tabName, name: cur.name });
+      logRows.push([now, who, hit.r, ams.name, ams.appNo, before.course, before.branch, before.quota, after.course, after.branch, after.quota, reason, hit.ctx.sheet.getName()]);
+      moved.push({ key: key, name: ams.name, pending: Object.keys(assign).length > 0 });
     });
 
-    // One write per tab and field: every moved student gets the same new value.
-    Object.keys(cells).forEach(function (tabName) {
-      Object.keys(cells[tabName]).forEach(function (f) {
-        if (cells[tabName][f].length) byName[tabName].sheet.getRangeList(cells[tabName][f]).setValue(target[f]);
-      });
-    });
-    if (logRows.length) appendLog_(ctxs[0].ss, logRows);
+    updates.forEach(function (u) { sh.getRange(u.row, 1, 1, ASSIGN_HEADERS.length).setValues([u.values]); });
+    if (appends.length) sh.getRange(sh.getLastRow() + 1, 1, appends.length, ASSIGN_HEADERS.length).setValues(appends);
+    removeRows.sort(function (a, b) { return b - a; }).forEach(function (r) { sh.deleteRow(r); });
+    if (logRows.length) appendLog_(ss, logRows);
     SpreadsheetApp.flush();
     return JSON.stringify({ moved: moved, failed: failed });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Drops dashboard assignments so the AMS values apply again. request = { keys: [...], reason } */
+function clearAssignments(requestJson) {
+  const req = JSON.parse(requestJson || '{}');
+  if (!isEditor_()) throw new Error('You do not have permission to change assignments.');
+  const keys = (req.keys || []).map(String);
+  if (!keys.length) throw new Error('Nothing selected.');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) throw new Error('Another change is being saved right now. Please try again in a moment.');
+  try {
+    const ctxs = getContexts_();
+    const ss = ctxs[0].ss;
+    const tz = tz_(ss);
+    const index = amsIndex_(ctxs);
+    const sh = getAssignSheet_(ss);
+    const who = currentUser_(), now = new Date(), reason = clean_(req.reason) || 'Back to ' + CONFIG.AMS_NAME + ' value';
+    const rows = [], logRows = [];
+    readAssignments_(ss, tz).forEach(function (a) {
+      if (keys.indexOf(a.key) < 0) return;
+      rows.push(a.row);
+      const hit = index[a.key] && index[a.key][0];
+      const ams = hit ? hit.cur : { course: a.was.course, branch: a.was.branch, quota: a.was.quota };
+      logRows.push([now, who, hit ? hit.r : '', a.name, a.appNo,
+        a.to.course || ams.course, a.to.branch || ams.branch, a.to.quota || ams.quota, ams.course, ams.branch, ams.quota, reason, hit ? hit.ctx.sheet.getName() : '']);
+    });
+    rows.sort(function (a, b) { return b - a; }).forEach(function (r) { sh.deleteRow(r); });
+    if (logRows.length) appendLog_(ss, logRows);
+    SpreadsheetApp.flush();
+    return JSON.stringify({ cleared: rows.length });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Imports an export from the AMS (read in the browser from Excel / CSV).
+ * request = { fileName, mode: 'replace' | 'upsert', tab, headers: [...], rows: [[...]] }
+ *  replace — the file is the full student list: the tab is backed up, then replaced.
+ *  upsert  — the file has only new / changed students: rows are matched by
+ *            Application No (or mobile + name), updated or added; others stay.
+ * Dashboard assignments are kept either way.
+ */
+function importAmsData(requestJson) {
+  const req = JSON.parse(requestJson || '{}');
+  if (!isEditor_()) throw new Error('You do not have permission to import ' + CONFIG.AMS_NAME + ' data.');
+  const headers = (req.headers || []).map(function (h) { return clean_(h); });
+  if (!headers.some(Boolean)) throw new Error('The file has no heading row.');
+  const width = headers.length;
+  const rows = (Array.isArray(req.rows) ? req.rows : []).map(function (r) {
+    const x = [];
+    for (let i = 0; i < width; i++) x.push(r && r[i] != null ? String(r[i]).trim() : '');
+    return x;
+  }).filter(function (r) { return r.some(function (c) { return c !== ''; }); });
+  if (!rows.length) throw new Error('The file has no student rows.');
+  const fmap = detectColumns_(headers, rows);
+  if (fmap.name === undefined && fmap.appNo === undefined) throw new Error('No Student Name or Application No column was found in the file. Check that the first rows of the export hold the column headings.');
+  const fileKey = function (r) { return studentKey_(pickAt_(r, fmap.appNo), pickAt_(r, fmap.mobile), pickAt_(r, fmap.name)); };
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(60000)) throw new Error('Another change is being saved right now. Please try again in a moment.');
+  try {
+    const ctxs = getContexts_();
+    const ss = ctxs[0].ss;
+    const ctx = (req.tab && ctxs.filter(function (c) { return c.sheet.getName() === req.tab; })[0]) || ctxs[0];
+    const sheet = ctx.sheet;
+    const oldRows = ctx.display.slice(ctx.headerIdx + 1).filter(function (r) { return r.some(function (c) { return String(c).trim() !== ''; }); });
+    const oldKey = function (r) { return studentKey_(pick_(ctx, r, 'appNo'), pick_(ctx, r, 'mobile'), pick_(ctx, r, 'name')); };
+    let added = 0, changed = 0, removed = 0, total = 0;
+    const mode = req.mode === 'upsert' ? 'upsert' : 'replace';
+
+    if (mode === 'upsert') {
+      let tabHeaders = ctx.headers.some(Boolean) ? ctx.headers.slice() : headers.slice();
+      const colFor = headers.map(function (h) {
+        let i = tabHeaders.map(normHeader_).indexOf(normHeader_(h));
+        if (i < 0 && h) { tabHeaders.push(h); i = tabHeaders.length - 1; }
+        return i;
+      });
+      const data = oldRows.map(function (r) { const x = r.slice(); while (x.length < tabHeaders.length) x.push(''); return x; });
+      const tmap = detectColumns_(tabHeaders, data);
+      const idx = {};
+      data.forEach(function (r, i) {
+        const k = studentKey_(pickAt_(r, tmap.appNo), pickAt_(r, tmap.mobile), pickAt_(r, tmap.name));
+        if (k && idx[k] === undefined) idx[k] = i;
+      });
+      rows.forEach(function (fr) {
+        const k = fileKey(fr);
+        if (k && idx[k] !== undefined) {
+          const t = data[idx[k]];
+          let diff = false;
+          // A blank cell in a partial export means "not given", so it never erases what is there.
+          colFor.forEach(function (ci, j) { if (ci >= 0 && fr[j] !== '' && String(t[ci]) !== fr[j]) { t[ci] = fr[j]; diff = true; } });
+          if (diff) changed++;
+        } else {
+          const t = tabHeaders.map(function () { return ''; });
+          colFor.forEach(function (ci, j) { if (ci >= 0) t[ci] = fr[j]; });
+          data.push(t);
+          if (k) idx[k] = data.length - 1;
+          added++;
+        }
+      });
+      writeTable_(sheet, ctx.headerIdx, tabHeaders, data);
+      total = data.length;
+    } else {
+      const fileByKey = {};
+      rows.forEach(function (r) { const k = fileKey(r); if (k) fileByKey[k] = r; });
+      const oldByKey = {};
+      oldRows.forEach(function (r) { const k = oldKey(r); if (k) oldByKey[k] = r; });
+      Object.keys(fileByKey).forEach(function (k) {
+        const o = oldByKey[k];
+        if (!o) { added++; return; }
+        const n = fileByKey[k];
+        if (['name', 'course', 'branch', 'quota'].some(function (f) { return !same_(pick_(ctx, o, f), pickAt_(n, fmap[f])); })) changed++;
+      });
+      removed = Object.keys(oldByKey).filter(function (k) { return !fileByKey[k]; }).length;
+      if (oldRows.length) backupTab_(ss, sheet);
+      sheet.clearContents();
+      writeTable_(sheet, 0, headers, rows);
+      total = rows.length;
+    }
+
+    appendImportLog_(ss, [new Date(), currentUser_(), clean_(req.fileName).slice(0, 200) || '(file)', mode === 'upsert' ? 'Add & update' : 'Full replace',
+      sheet.getName(), rows.length, added, changed, removed, total]);
+    SpreadsheetApp.flush();
+    let retired = 0;
+    try { retired = retireSynced_(ss, getContexts_(), readAssignments_(ss, tz_(ss))); } catch (e) { retired = 0; }
+    return JSON.stringify({ added: added, changed: changed, removed: removed, total: total, tab: sheet.getName(), mode: mode, confirmed: retired });
   } finally {
     lock.releaseLock();
   }
@@ -526,7 +719,7 @@ function chooseAdmissionTabs() {
   const ui = SpreadsheetApp.getUi();
   const ss = getSpreadsheet_();
   const all = ss.getSheets().map(function (s) { return s.getName(); })
-    .filter(function (n) { return [CONFIG.LOG_SHEET, CONFIG.SEAT_MATRIX_SHEET].indexOf(n) < 0; });
+    .filter(function (n) { return ownTabs_().indexOf(n) < 0; });
   const current = getContexts_().map(function (c) { return c.sheet.getName(); });
   const res = ui.prompt('Which tabs hold admissions?',
     'Tabs in this sheet: ' + all.join(', ') + '\nNow using: ' + current.join(', ') +
@@ -634,7 +827,7 @@ function getSourceSheets_(ss) {
     const byGid = ss.getSheets().filter(function (s) { return String(s.getSheetId()) === String(CONFIG.SHEET_GID); })[0];
     if (byGid) return [byGid];
   }
-  return [bestTab_(ss, detectByHeaders_, [CONFIG.LOG_SHEET, CONFIG.SEAT_MATRIX_SHEET])];
+  return [bestTab_(ss, detectByHeaders_, ownTabs_())];
 }
 
 /** The tab whose headings match a set of fields best. */
@@ -886,6 +1079,129 @@ function readLog_(ss, tz, limit) {
   });
 }
 
+// ── AMS data & assignments internals ──
+
+/**
+ * How a student is recognised across AMS imports (row numbers change, this
+ * does not): Application No; else mobile + name; else name. The dashboard
+ * page computes the same key.
+ */
+function studentKey_(appNo, mobile, name) {
+  const a = String(appNo == null ? '' : appNo).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (a.length >= 3) return 'A:' + a;
+  const m = String(mobile == null ? '' : mobile).replace(/\D/g, '');
+  if (m.length >= 10) return 'M:' + m.slice(-10) + ':' + normVal_(name);
+  return normVal_(name) ? 'N:' + normVal_(name) : '';
+}
+function pickAt_(row, i) { return i !== undefined && i !== null && i >= 0 ? String(row[i] == null ? '' : row[i]).trim() : ''; }
+
+/** key → [{ ctx, r, cur: {name, appNo, mobile, course, branch, quota} }] for every AMS row. */
+function amsIndex_(ctxs) {
+  const index = {};
+  ctxs.forEach(function (ctx) {
+    for (let i = ctx.headerIdx + 1; i < ctx.display.length; i++) {
+      const v = ctx.display[i];
+      if (!v.some(function (c) { return String(c).trim() !== ''; })) continue;
+      const cur = {};
+      ['name', 'appNo', 'mobile', 'course', 'branch', 'quota'].forEach(function (f) { cur[f] = pick_(ctx, v, f); });
+      const k = studentKey_(cur.appNo, cur.mobile, cur.name);
+      if (!k) continue;
+      (index[k] = index[k] || []).push({ ctx: ctx, r: i + 1, cur: cur });
+    }
+  });
+  return index;
+}
+
+function getAssignSheet_(ss) {
+  let sh = ss.getSheetByName(CONFIG.ASSIGN_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(CONFIG.ASSIGN_SHEET, ss.getSheets().length);
+    sh.getRange(1, 1, 1, ASSIGN_HEADERS.length).setValues([ASSIGN_HEADERS]).setFontWeight('bold');
+    sh.getRange(2, 1, 999, 11).setNumberFormat('@');          // keep application numbers exactly as typed
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function readAssignments_(ss, tz) {
+  const sh = ss.getSheetByName(CONFIG.ASSIGN_SHEET);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const vals = sh.getRange(2, 1, sh.getLastRow() - 1, ASSIGN_HEADERS.length).getValues();
+  const out = [];
+  vals.forEach(function (x, i) {
+    const key = String(x[0] || '').trim();
+    if (!key) return;
+    const when = x[11] instanceof Date ? x[11] : null;
+    out.push({
+      row: i + 2, key: key, appNo: String(x[1]), name: String(x[2]),
+      to: { course: String(x[3]).trim(), branch: String(x[4]).trim(), quota: String(x[5]).trim() },
+      was: { course: String(x[6]), branch: String(x[7]), quota: String(x[8]) },
+      reason: String(x[9]), by: String(x[10]),
+      t: when ? when.getTime() : 0, when: when ? Utilities.formatDate(when, tz, 'dd MMM yyyy, hh:mm a') : String(x[11])
+    });
+  });
+  return out;
+}
+
+/** Removes assignments the AMS now agrees with. Returns how many were removed. */
+function retireSynced_(ss, ctxs, assigns) {
+  if (!assigns.length) return 0;
+  const index = amsIndex_(ctxs);
+  const done = assigns.filter(function (a) {
+    const hit = index[a.key] && index[a.key][0];
+    if (!hit) return false;
+    return ['course', 'branch', 'quota'].every(function (f) { return !a.to[f] || same_(a.to[f], hit.cur[f]); });
+  });
+  if (!done.length) return 0;
+  const sh = getAssignSheet_(ss);
+  done.map(function (a) { return a.row; }).sort(function (x, y) { return y - x; }).forEach(function (r) { sh.deleteRow(r); });
+  return done.length;
+}
+
+/** Keeps a hidden copy of the tab as it was before a full import. */
+function backupTab_(ss, sheet) {
+  const old = ss.getSheetByName(CONFIG.BACKUP_SHEET);
+  if (old) ss.deleteSheet(old);
+  const copy = sheet.copyTo(ss);
+  copy.setName(CONFIG.BACKUP_SHEET);
+  copy.hideSheet();
+}
+
+/** Writes a heading row and data rows; text stays text (application numbers keep leading zeros). */
+function writeTable_(sheet, headerIdx, headers, data) {
+  const width = headers.length;
+  const rows = data.map(function (r) { const x = r.slice(0, width); while (x.length < width) x.push(''); return x; });
+  sheet.getRange(headerIdx + 1, 1, 1, width).setValues([headers]).setFontWeight('bold');
+  if (!rows.length) return;
+  const range = sheet.getRange(headerIdx + 2, 1, rows.length, width);
+  range.setNumberFormat('@');
+  const dateCol = detectByHeaders_(headers).timestamp;
+  if (dateCol !== undefined) sheet.getRange(headerIdx + 2, dateCol + 1, rows.length, 1).setNumberFormat('dd/mm/yyyy hh:mm');
+  range.setValues(rows);
+}
+
+function appendImportLog_(ss, row) {
+  let sh = ss.getSheetByName(CONFIG.IMPORT_LOG_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(CONFIG.IMPORT_LOG_SHEET, ss.getSheets().length);
+    sh.getRange(1, 1, 1, IMPORT_HEADERS.length).setValues([IMPORT_HEADERS]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  sh.getRange(sh.getLastRow() + 1, 1, 1, IMPORT_HEADERS.length).setValues([row]);
+}
+
+function readImportLog_(ss, tz, limit) {
+  const sh = ss.getSheetByName(CONFIG.IMPORT_LOG_SHEET);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const n = Math.min(limit, sh.getLastRow() - 1);
+  return sh.getRange(sh.getLastRow() - n + 1, 1, n, IMPORT_HEADERS.length).getValues().reverse().map(function (x) {
+    const when = x[0] instanceof Date ? x[0] : null;
+    return { t: when ? when.getTime() : 0, when: when ? Utilities.formatDate(when, tz, 'dd MMM yyyy, hh:mm a') : String(x[0]),
+      by: String(x[1]), file: String(x[2]), mode: String(x[3]), tab: String(x[4]),
+      rows: Number(x[5]) || 0, added: Number(x[6]) || 0, changed: Number(x[7]) || 0, removed: Number(x[8]) || 0, total: Number(x[9]) || 0 };
+  });
+}
+
 // ── Enquiries internals ──
 
 function enquiryTab_(ss) {
@@ -1100,14 +1416,17 @@ function summarize_(period) {
     return canon[k];
   };
   const quotas = {}, byCourse = {}, byBranch = {};
+  const assigned = {};
+  readAssignments_(ss, tz).forEach(function (a) { assigned[a.key] = a.to; });
   let total = 0;
   ctxs.forEach(function (ctx) {
     collect_(ctx, tz).forEach(function (x) {
       if (!inRange(x.d)) return;
       if (!isActive_(pick_(ctx, x.v, 'status'))) return;
-      const q = label('q', pick_(ctx, x.v, 'quota') || 'Not specified');
-      const c = label('c', pick_(ctx, x.v, 'course') || 'Not specified');
-      const b = label('b', pick_(ctx, x.v, 'branch') || '—');
+      const to = assigned[studentKey_(pick_(ctx, x.v, 'appNo'), pick_(ctx, x.v, 'mobile'), pick_(ctx, x.v, 'name'))] || {};
+      const q = label('q', to.quota || pick_(ctx, x.v, 'quota') || 'Not specified');
+      const c = label('c', to.course || pick_(ctx, x.v, 'course') || 'Not specified');
+      const b = label('b', to.branch || pick_(ctx, x.v, 'branch') || '—');
       total++;
       quotas[q] = (quotas[q] || 0) + 1;
       const bump = function (store, key, extra) {

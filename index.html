@@ -1,0 +1,1689 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Admission 2027</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: the admission office's own register, used every day by the Dean
+   IDEA the seat allotment board on the admission office wall: every sanctioned seat is a square, filled in as students join
+   PICTURE the seat board: every department's seats by quota, filled / yet to come / vacant / excess, drawn at true count
+   COLOUR white ground, near-black ink, concrete planes; quota colours blue / orange / aqua / amber (colour-blind checked)
+   TYPE Hanken Grotesk 650 for titles and figures, Hanken Grotesk 400-500 for text
+   LAYOUT laptop: title, search and Add across the top, figures under it, seat board full width, department table below;
+          phone: figures two-up, each board row wraps its seats, tables scroll inside their cards */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#131312);--plane:light-dark(#f1f0eb,#1b1b19);--card:light-dark(#ffffff,#181817);
+  --ink:light-dark(#161615,#efeee9);--ink2:light-dark(#5d5c57,#a7a69f);--ink3:light-dark(#8a8983,#7a7972);
+  --line:light-dark(#e3e2dc,#2d2c29);--line2:light-dark(#cfcec7,#43423e);--hover:light-dark(#f6f5f1,#222220);
+  --mgt:light-dark(#257de0,#338ced);--nri:light-dark(#f47230,#e76624);--merit:light-dark(#00b894,#00a888);--tfw:light-dark(#f2a600,#d28e05);
+  --bad:light-dark(#b42318,#f97066);--badbg:light-dark(#fdecea,#3b1e1b);--good:light-dark(#0b7a28,#53c556);
+  --btn:light-dark(#161615,#efeee9);--btnink:light-dark(#ffffff,#161615);
+  --gl:max(5vw,16px,env(safe-area-inset-left,0px));--gr:max(5vw,16px,env(safe-area-inset-right,0px))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--mgt);outline-offset:2px}
+.band{padding-left:var(--gl);padding-right:var(--gr)}
+.wrap{max-width:1240px;margin:0 auto}
+.muted{color:var(--ink2)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nowrap{white-space:nowrap}
+
+/* header */
+.top{background:var(--plane);padding-top:max(22px,env(safe-area-inset-top,0px));padding-bottom:0}
+.toprow{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(30px,4.2vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:650;margin:0}
+.inst{font-size:14px;color:var(--ink2);margin-top:6px}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search{position:relative}
+.search input{width:min(320px,70vw)}
+.results{position:absolute;right:0;top:calc(100% + 6px);width:min(420px,90vw);background:var(--card);border:1px solid var(--line2);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.18);z-index:30;max-height:60vh;overflow:auto}
+.results button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.results button:hover,.results button:focus-visible{background:var(--hover)}
+.save{font-size:13px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.save i{width:8px;height:8px;border-radius:50%;background:var(--ink3);display:inline-block}
+.save[data-s=ok] i{background:var(--good)}.save[data-s=busy] i{background:var(--tfw)}.save[data-s=err] i{background:var(--bad)}
+nav.tabs{display:flex;gap:4px;margin-top:20px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{background:none;border:0;padding:10px 14px 12px;font-weight:600;color:var(--ink2);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+nav.tabs button .ct{font-weight:500;color:var(--ink3);margin-left:4px}
+
+/* controls */
+input[type=text],input[type=search],input[type=tel],input[type=number],input[type=date],select,textarea{height:40px;border:1px solid var(--line2);background:var(--card);border-radius:8px;padding:0 12px;font-size:16px}
+textarea{height:auto;min-height:120px;padding:10px 12px;width:100%;resize:vertical;line-height:1.45}
+input[type=number]{width:84px;text-align:right;font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:8px;border:1px solid transparent;background:var(--btn);color:var(--btnink);font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line2)}
+.btn.ghost:hover:not(:disabled){background:var(--hover)}
+.btn.sm{min-height:32px;padding:0 11px;font-size:13.5px}
+.btn.danger{background:var(--bad);color:#fff}
+.link{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-weight:500}
+.x{background:none;border:0;width:36px;height:36px;border-radius:8px;cursor:pointer;color:var(--ink2);font-size:20px;line-height:1}
+.x:hover{background:var(--hover)}
+
+/* layout */
+main{padding-top:24px;padding-bottom:64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:18px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 18px;flex-wrap:wrap;margin-bottom:14px}
+h2{font-size:22px;letter-spacing:-.01em;font-weight:650;margin:0}
+h3{font-size:16px;font-weight:650;margin:0}
+.note{font-size:13px;color:var(--ink2)}
+.banner{display:flex;gap:10px;align-items:flex-start;background:var(--plane);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:18px}
+.banner b{font-weight:650}
+
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.fig{border-top:3px solid var(--ink);padding-top:10px}
+.fig .l{font-size:13.5px;color:var(--ink2)}
+.fig .v{font-size:30px;font-weight:650;line-height:1.15;letter-spacing:-.01em}
+.fig .v small{font-size:16px;font-weight:500;color:var(--ink2)}
+.fig .s{font-size:13px;color:var(--ink2)}
+.fig.hero{grid-column:span 2}
+.fig.hero .v{font-size:clamp(44px,6vw,64px);line-height:1}
+@media(max-width:600px){.fig.hero{grid-column:1/-1}}
+
+/* seat board */
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sq{width:12px;height:12px;border-radius:2px;display:inline-block;flex:none}
+.board{display:flex;flex-direction:column;gap:4px}
+.bgroup{font-size:12.5px;font-weight:650;color:var(--ink2);margin:10px 0 2px}
+.brow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start;padding:6px 6px;border-radius:8px}
+.brow:hover{background:var(--hover)}
+.blabel{background:none;border:0;text-align:left;padding:0;cursor:pointer;display:flex;flex-direction:column;line-height:1.25}
+.blabel b{font-weight:650}
+.blabel span{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.seats{display:grid;grid-template-columns:repeat(auto-fill,11px);gap:2px;padding-top:3px}
+.seats i{width:11px;height:11px;border-radius:2px;display:block;cursor:pointer}
+.seats i.gap{background:none!important;box-shadow:none!important;cursor:default}
+.seats i.f{background:var(--c)}
+.seats i.b{background:repeating-linear-gradient(135deg,var(--c) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--c)}
+.seats i.v{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent)}
+.seats i.ex{background:var(--c);box-shadow:0 0 0 2px var(--bad)}
+.seats i:hover{transform:scale(1.35)}
+.q-mgt{--c:var(--mgt)}.q-nri{--c:var(--nri)}.q-merit{--c:var(--merit)}.q-tfw{--c:var(--tfw)}
+@media(max-width:600px){.brow{grid-template-columns:1fr;gap:4px}.blabel{flex-direction:row;gap:8px;align-items:baseline}}
+.tip{position:fixed;z-index:60;pointer-events:none;background:var(--card);border:1px solid var(--line2);border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.16);padding:8px 11px;font-size:13px;max-width:280px}
+.tip b{display:block;font-weight:650}
+
+/* tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12.5px;font-weight:600;color:var(--ink2);text-align:left;padding:8px 8px;border-bottom:1px solid var(--line2);white-space:nowrap;vertical-align:bottom}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th.num,td.num{text-align:right}
+td small{color:var(--ink3);font-size:12px}
+tr.grp td{background:var(--plane);font-weight:650;font-size:13px}
+tr.sub td{font-weight:650;border-top:1px solid var(--line2)}
+tr.total td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+tbody tr.go{cursor:pointer}
+tbody tr.go:hover td{background:var(--hover)}
+th button{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;font-weight:600}
+.bar{display:inline-block;width:56px;height:6px;border-radius:3px;background:var(--plane);vertical-align:middle;margin-right:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+.over{color:var(--bad);font-weight:650}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--plane);color:var(--ink2);white-space:nowrap}
+.tag.b{background:color-mix(in srgb,var(--tfw) 22%,transparent);color:var(--ink)}
+.tag.bad{background:var(--badbg);color:var(--bad)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--c)}
+
+/* department page */
+.dlayout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.dlayout{grid-template-columns:1fr}}
+.dlist{display:flex;flex-direction:column;gap:2px;position:sticky;top:12px}
+@media(max-width:860px){.dlist{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}}
+.dlist button{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;background:none;border:0;border-radius:8px;padding:8px 10px;cursor:pointer}
+@media(max-width:860px){.dlist button{min-width:118px}}
+.dlist button:hover{background:var(--hover)}
+.dlist button[aria-current=true]{background:var(--plane)}
+.dlist b{font-weight:650}
+.dlist span{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.dlist .bar{grid-column:1/-1;width:100%;height:4px;margin:2px 0 0}
+.dlist .grp{font-size:12px;font-weight:650;color:var(--ink3);padding:10px 10px 2px}
+.dhead{display:flex;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;align-items:flex-start;margin-bottom:16px}
+.dhead h2{font-size:32px;line-height:1.05}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:var(--plane);border-radius:8px;padding:6px 12px;font-size:13.5px}
+.chip b{font-size:17px;font-weight:650;margin-left:4px}
+.chip.bad{background:var(--badbg);color:var(--bad)}
+.qcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.qcol{border-top:4px solid var(--c);padding-top:10px}
+.qcol h3{display:flex;justify-content:space-between;align-items:baseline}
+.qcol h3 span{font-size:13px;font-weight:500;color:var(--ink2);font-variant-numeric:tabular-nums}
+.slots{list-style:none;margin:10px 0 0;padding:0}
+.slots li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer;border-radius:4px}
+.slots li:hover{background:var(--hover)}
+.slots li .n{color:var(--ink3);font-size:12.5px;font-variant-numeric:tabular-nums}
+.slots li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slots li.run,.slots li.vac{color:var(--ink2);font-size:13px}
+.slots li.vac .nm{color:var(--ink3)}
+.slots li.ex .n{color:var(--bad);font-weight:650}
+.quick{width:100%}
+.quick td,.quick th{padding:7px 8px}
+.sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.side h3{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.side ul{list-style:none;margin:0;padding:0}
+.side li{display:flex;justify-content:space-between;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer;border-radius:4px}
+.side li:hover{background:var(--hover)}
+.side .empty{font-size:13px;color:var(--ink3);padding:6px 0}
+
+/* filters row */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.filters input[type=search]{flex:1 1 220px;max-width:340px}
+
+/* reports */
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:18px}
+.rcard{border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;background:var(--card)}
+.rcard p{margin:0;font-size:14px;color:var(--ink2)}
+.rcard .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(10,10,9,.45);z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:max(4vh,env(safe-area-inset-top,0px)) 14px 24px;overflow:auto}
+.modal{background:var(--card);border-radius:14px;width:min(720px,100%);padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal.sm{width:min(460px,100%)}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink2);font-weight:500}
+.form label.w2{grid-column:span 2}.form label.w3{grid-column:1/-1}
+.form input,.form select,.form textarea{width:100%;color:var(--ink)}
+@media(max-width:620px){.form{grid-template-columns:1fr 1fr}.form label.w2,.form label.w3{grid-column:1/-1}}
+.mfoot{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.mfoot .r{display:flex;gap:8px;margin-left:auto}
+.hint{font-size:13px;color:var(--ink2);margin-top:10px;min-height:1.2em}
+.hint.bad{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--btn);color:var(--btnink);padding:10px 16px;border-radius:10px;font-size:14px;z-index:70;max-width:min(560px,92vw);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+
+/* AMS name search inside the student form */
+.combo{position:relative}
+.opts{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--card);border:1px solid var(--line2);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.2);z-index:45;max-height:320px;overflow:auto}
+.opts button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 12px;cursor:pointer;color:var(--ink)}
+.opts button:hover,.opts button.on{background:var(--hover)}
+.opts b{font-weight:650}
+.opts small{font-size:12px;color:var(--ink2)}
+.opts .in{font-size:12px;color:var(--bad);font-weight:600;white-space:nowrap}
+.opts .hd{font-size:12px;font-weight:650;color:var(--ink3);padding:8px 12px 4px}
+.amsline{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--plane);font-size:13.5px}
+.amsline .warn{color:var(--bad);font-weight:600}
+
+/* setup */
+.setup input[type=text]{width:100%}
+.setup td{padding:6px 6px}
+.setup input[type=number]{width:70px}
+
+@media print{
+  .top,nav.tabs,.tools,.noprint,.scrim,.toast,.tip{display:none!important}
+  body{background:#fff;color:#000}
+  .card{border:0;padding:0}
+}
+</style>
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <div class="toprow">
+      <div>
+        <h1 id="title">Admission 2027</h1>
+        <div class="inst" id="inst">Seat allotment and admission register</div>
+      </div>
+      <div class="tools">
+        <div class="search">
+          <input type="search" id="q" placeholder="Find a student by name, phone or application no" aria-label="Find a student" autocomplete="off">
+          <div class="results" id="results" hidden></div>
+        </div>
+        <button class="btn" type="button" id="addBtn">+ Add student</button>
+        <span class="save" id="save" data-s="busy"><i></i><span id="saveText">Opening…</span></span>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Sections">
+      <button type="button" data-v="overview" aria-selected="true">Overview</button>
+      <button type="button" data-v="dept" aria-selected="false">Departments</button>
+      <button type="button" data-v="students" aria-selected="false">Students<span class="ct" id="ctStudents"></span></button>
+      <button type="button" data-v="ams" aria-selected="false">AMS applicants<span class="ct" id="ctAms"></span></button>
+      <button type="button" data-v="enq" aria-selected="false">Enquiries<span class="ct" id="ctEnq"></span></button>
+      <button type="button" data-v="reports" aria-selected="false">Reports</button>
+      <button type="button" data-v="setup" aria-selected="false">Seats &amp; settings</button>
+    </nav>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <div id="banner"></div>
+
+    <!-- OVERVIEW -->
+    <section id="v-overview">
+      <div class="figs" id="figs"></div>
+      <div class="card">
+        <div class="head">
+          <h2>Seat board</h2>
+          <div class="legend">
+            <span><i class="sq" style="background:var(--mgt)"></i>Management</span>
+            <span><i class="sq" style="background:var(--nri)"></i>NRI</span>
+            <span><i class="sq" style="background:var(--merit)"></i>Merit</span>
+            <span><i class="sq" style="background:var(--tfw)"></i>TFW</span>
+            <span class="muted">·</span>
+            <span><i class="sq" style="background:var(--ink2)"></i>Admitted</span>
+            <span><i class="sq" style="background:repeating-linear-gradient(135deg,var(--ink2) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--ink2)"></i>Yet to come</span>
+            <span><i class="sq" style="box-shadow:inset 0 0 0 1px var(--ink3)"></i>Vacant</span>
+            <span><i class="sq" style="background:var(--ink2);box-shadow:0 0 0 2px var(--bad)"></i>Excess</span>
+          </div>
+        </div>
+        <div class="board" id="board"></div>
+        <div class="note" style="margin-top:10px">Every square is one seat. Click a department to open it; click a seat to add or open the student.</div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Department-wise position</h2><span class="note" id="ovNote"></span></div>
+        <div class="scroll"><table id="ovTable"></table></div>
+      </div>
+    </section>
+
+    <!-- DEPARTMENT -->
+    <section id="v-dept" hidden>
+      <div class="dlayout">
+        <div class="dlist" id="dlist" role="list"></div>
+        <div id="dmain"></div>
+      </div>
+    </section>
+
+    <!-- STUDENTS -->
+    <section id="v-students" hidden>
+      <div class="card">
+        <div class="filters">
+          <input type="search" id="sQ" placeholder="Search name, phone, application no" aria-label="Search students">
+          <select id="sDept" aria-label="Department"></select>
+          <select id="sQuota" aria-label="Quota"></select>
+          <select id="sStatus" aria-label="Status"></select>
+          <span style="flex:1"></span>
+          <button class="btn ghost" type="button" id="sXlsx">Download Excel</button>
+        </div>
+        <div class="note" id="sCount" style="margin-bottom:6px"></div>
+        <div class="scroll"><table id="sTable"></table></div>
+      </div>
+    </section>
+
+    <!-- AMS APPLICANTS -->
+    <section id="v-ams" hidden>
+      <div class="card" id="amsHelp" hidden></div>
+      <div class="card" id="amsCard" hidden>
+        <div class="filters">
+          <input type="search" id="aQ" placeholder="Search name, application no, phone, email" aria-label="Search AMS applicants">
+          <select id="aProg" aria-label="Programme (allotted or first choice)"></select>
+          <select id="aStatus" aria-label="AMS status"></select>
+          <select id="aQuota" aria-label="AMS quota"></select>
+          <select id="aReg" aria-label="In the register"></select>
+          <span style="flex:1"></span>
+          <button class="btn" type="button" id="aBulk">Bring in AMS admissions…</button>
+          <button class="btn ghost" type="button" id="aRefresh">Refresh from AMS</button>
+        </div>
+        <div class="note" id="aCount" style="margin-bottom:6px"></div>
+        <div class="scroll"><table id="aTable"></table></div>
+        <div id="aMore" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <!-- ENQUIRIES -->
+    <section id="v-enq" hidden>
+      <div class="card">
+        <div class="filters">
+          <input type="search" id="eQ" placeholder="Search name, phone, notes" aria-label="Search enquiries">
+          <select id="eDept" aria-label="Department"></select>
+          <select id="eStatus" aria-label="Status">
+            <option value="">All enquiries</option><option value="open">Open</option><option value="due">Follow-up due</option><option value="joined">Joined</option><option value="nocall">No need to call</option>
+          </select>
+          <span style="flex:1"></span>
+          <button class="btn" type="button" id="eAdd">+ Add enquiry</button>
+          <button class="btn ghost" type="button" id="eXlsx">Download Excel</button>
+        </div>
+        <div class="note" id="eCount" style="margin-bottom:6px"></div>
+        <div class="scroll"><table id="eTable"></table></div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="v-reports" hidden>
+      <div class="rgrid">
+        <div class="rcard">
+          <h3>Admission Master (Excel)</h3>
+          <p>One workbook in the same layout as your Admission Master: an Overall sheet, one sheet per department with Management / NRI / Merit / TFW seats and the waiting, enquiry, disqualified and cancelled lists, every saved allotment round, all students and all enquiries.</p>
+          <div class="btns"><button class="btn" type="button" id="rMaster">Download Excel</button></div>
+        </div>
+        <div class="rcard">
+          <h3>Printable report</h3>
+          <p>The department-wise position, the Management-side summary for every department and the totals, ready to print or save as PDF.</p>
+          <div class="btns"><button class="btn ghost" type="button" id="rPrint">Print</button><button class="btn ghost" type="button" id="rHtml">Download printable file</button></div>
+        </div>
+        <div class="rcard">
+          <h3>Save allotment round</h3>
+          <p>Keep today's department-wise numbers under a round's name, as in your Overall sheet (Second, Third, Final allotment).</p>
+          <div class="btns"><select id="rRound" aria-label="Round name"></select><button class="btn ghost" type="button" id="rSaveRound">Save numbers</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Allotment rounds</h2><span class="note">Numbers saved for each round, side by side with today</span></div>
+        <div class="scroll" id="rRounds"></div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Day report</h2><div class="filters" style="margin:0"><input type="date" id="rDay" aria-label="Day"><button class="btn ghost sm" type="button" id="rDayXlsx">Download Excel</button></div></div>
+        <div id="rDayOut"></div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>KEAM rank by department</h2><span class="note">Merit and TFW students with a KEAM rank entered</span></div>
+        <div class="scroll" id="rRanks"></div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Fees received</h2><span class="note">Application fee and fee paid, as entered with each student</span></div>
+        <div class="scroll" id="rFees"></div>
+      </div>
+    </section>
+
+    <!-- SETUP -->
+    <section id="v-setup" hidden>
+      <div class="card setup">
+        <div class="head"><h2>Seats per department</h2><span class="note">From Admission Master 2027. Change any number, then Save.</span></div>
+        <div class="scroll"><table id="seatTable"></table></div>
+        <div class="filters" style="margin:14px 0 0">
+          <button class="btn ghost" type="button" id="addDept">+ Add department</button>
+          <span style="flex:1"></span>
+          <span class="hint" id="seatHint" style="margin:0"></span>
+          <button class="btn" type="button" id="saveSeats">Save seats</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Settings</h2></div>
+        <div class="form">
+          <label>Page title<input type="text" id="setTitle" maxlength="60"></label>
+          <label class="w2">College name<input type="text" id="setInst" maxlength="120" placeholder="Shown under the title and on reports"></label>
+          <label>Sanctioned intake for %<input type="number" id="setIntake" min="1" style="width:100%"></label>
+          <label class="w2"><span>&nbsp;</span><span class="note">Your Overall sheet works out the percentage on 750 seats (B.Tech and Integrated).</span></label>
+        </div>
+        <div class="mfoot"><span class="hint" id="setHint"></span><div class="r"><button class="btn" type="button" id="saveSet">Save settings</button></div></div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Your data</h2></div>
+        <p id="storeInfo" style="margin:0 0 14px"></p>
+        <div class="filters">
+          <button class="btn ghost" type="button" id="backup">Download backup</button>
+          <label class="btn ghost" style="cursor:pointer">Restore from backup<input type="file" id="restore" accept=".json,application/json" hidden></label>
+          <span style="flex:1"></span>
+          <button class="btn ghost" type="button" id="erase" style="color:var(--bad)">Erase all data…</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="tip" id="tip" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div id="modalRoot"></div>
+
+<script>
+{
+'use strict';
+/* ───────────── basics ───────────── */
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => Number(n || 0).toLocaleString('en-IN');
+const money = n => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+const pad = n => String(n).padStart(2, '0');
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const fmtDate = k => { if (!k || !/^\d{4}-\d{2}-\d{2}$/.test(k)) return ''; const [y, m, d] = k.split('-'); return `${+d} ${MONTHS[+m - 1]} ${y}`; };
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const norm = s => String(s == null ? '' : s).trim().replace(/\s+/g, ' ').toLowerCase();
+const clean = o => JSON.parse(JSON.stringify(o));
+const int = (v, d = 0) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n >= 0 ? n : d; };
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+const QUOTAS = [['mgt', 'Management'], ['nri', 'NRI'], ['merit', 'Merit'], ['tfw', 'TFW']];
+const MAIN = ['mgt', 'nri', 'merit'];                     // TFW seats are supernumerary
+const QN = Object.fromEntries(QUOTAS);
+const SEATED = ['admitted', 'booked'];
+const STATUS = { admitted: 'Admission completed', booked: 'Yet to come', waiting: 'Waiting list', cancelled: 'Cancelled', disqualified: 'Disqualified' };
+const ROUNDS = ['Trial allotment', 'First allotment', 'Second allotment', 'Third allotment', 'Final allotment', 'Spot admission'];
+const MODES = ['Cash', 'UPI', 'Card', 'NEFT / RTGS', 'DD', 'Cheque'];
+const PROGS = ['B.Tech', 'Integrated', 'M.Tech'];
+const isPG = d => d.prog === 'M.Tech';
+
+// Seats as they are in Admission Master 2027 (TFW from the first-allotment fee-waiver count).
+const DEFAULT_SETTINGS = {
+  title: 'Admission 2027', institution: '', intake: 750,
+  // last column: the programme code the AMS uses for this department
+  depts: [
+    ['BTE', 'Biotechnology', 'B.Tech', 21, 9, 30, 3, 'BT'],
+    ['BME', 'Biomedical Engineering', 'B.Tech', 21, 9, 30, 3, 'BM'],
+    ['ECE', 'Electronics & Communication Engineering', 'B.Tech', 21, 9, 30, 3, 'EC'],
+    ['CSE', 'Computer Science & Engineering', 'B.Tech', 84, 36, 120, 12, 'CS'],
+    ['EEE', 'Electrical & Electronics Engineering', 'B.Tech', 21, 9, 30, 3, 'EE'],
+    ['CE', 'Civil Engineering', 'B.Tech', 21, 9, 30, 2, 'CE'],
+    ['AIML', 'CSE (AI & Machine Learning)', 'B.Tech', 21, 9, 30, 0, 'CL'],
+    ['ECM', 'Electrical & Computer Engineering', 'B.Tech', 21, 9, 30, 0, 'EL'],
+    ['CPS', 'Cyber Physical Systems', 'B.Tech', 11, 4, 15, 0, 'CB'],
+    ['IBT', 'Integrated Biotechnology', 'Integrated', 21, 9, 30, 0, 'BZ'],
+    ['IVLSI', 'Integrated VLSI', 'Integrated', 21, 9, 30, 0, 'VI'],
+    ['MES', 'M.Tech Embedded Systems', 'M.Tech', 3, 0, 3, 0, 'ES'],
+    ['MBT', 'M.Tech Industrial Biotechnology', 'M.Tech', 3, 0, 3, 0, 'IB'],
+    ['MBM', 'M.Tech Biomedical', 'M.Tech', 3, 0, 3, 0, 'BL'],
+    ['MCE', 'M.Tech Structural', 'M.Tech', 3, 0, 3, 0, 'SC'],
+    ['MCSE', 'M.Tech CSE', 'M.Tech', 3, 0, 3, 0, 'CM'],
+    ['MVLSI', 'M.Tech VLSI', 'M.Tech', 6, 0, 6, 0, 'VL']
+  ].map(([code, name, prog, mgt, nri, merit, tfw, ams]) => ({ id: code, code, name, prog, mgt, nri, merit, tfw, ams }))
+};
+const DEFAULT_AMS = Object.fromEntries(DEFAULT_SETTINGS.depts.map(d => [d.id, d.ams]));
+
+/* ───────────── state ───────────── */
+const S = {
+  settings: clean(DEFAULT_SETTINGS), hasSettings: false, counts: {},
+  students: new Map(), enquiries: new Map(), rounds: new Map(),
+  view: 'overview', dept: 'CSE', ready: false, readOnly: false,
+  sf: { q: '', dept: '', quota: '', status: '', sort: 'created', dir: -1 },
+  ef: { q: '', dept: '', status: 'open' },
+  editDepts: null
+};
+const inViewer = !!(window.claude && typeof window.claude.use === 'function');
+const capUse = name => inViewer ? window.claude.use(name).catch(() => null) : Promise.resolve(null);
+
+function normalizeSettings(s) {
+  const out = Object.assign(clean(DEFAULT_SETTINGS), s || {});
+  out.intake = int(out.intake, 750) || 750;
+  out.depts = (Array.isArray(out.depts) && out.depts.length ? out.depts : DEFAULT_SETTINGS.depts).map(d => ({
+    id: String(d.id || d.code), code: String(d.code || d.id), name: String(d.name || d.code || ''), prog: PROGS.includes(d.prog) ? d.prog : 'B.Tech',
+    mgt: int(d.mgt), nri: int(d.nri), merit: int(d.merit), tfw: int(d.tfw),
+    ams: String(d.ams != null ? d.ams : (DEFAULT_AMS[d.id] || '')).trim()
+  }));
+  return out;
+}
+const deptById = id => S.settings.depts.find(d => d.id === id);
+const cnt = (dept, q) => { const c = (S.counts[dept] || {})[q] || {}; return { admitted: int(c.admitted), booked: int(c.booked) }; };
+
+/* ───────────── storage: online (page database) or this browser ───────────── */
+const LS_KEY = 'admission-register-2027';
+const Store = {
+  mode: 'starting', db: null, queue: Promise.resolve(), pending: 0, loaded: new Set(),
+  async start() {
+    const db = await capUse('db');
+    if (db) {
+      this.mode = 'cloud'; this.db = db;
+      const user = await capUse('user');
+      if (user && typeof user.canEdit === 'function') { try { S.readOnly = !(await user.canEdit()); } catch (e) { /* keep editable */ } }
+      this.subscribe();
+    } else {
+      this.mode = 'local';
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (raw) applyBackup(JSON.parse(raw), true);
+      } catch (e) { S.localError = true; }
+      S.ready = true;
+      setSave('ok', 'Saved in this browser');
+      changed();
+    }
+  },
+  subscribe() {
+    setSave('busy', 'Loading saved data…');
+    const timer = setTimeout(() => { if (!S.ready) setSave('err', 'Saved data not reachable yet'); }, 10000);
+    const done = key => { this.loaded.add(key); if (this.loaded.size >= 5 && !S.ready) { S.ready = true; clearTimeout(timer); setSave('ok', 'Saved online'); } changed(); };
+    const fail = e => { clearTimeout(timer); setSave('err', 'Saved data unavailable (' + (e && e.code || 'error') + ')'); S.ready = true; changed(); };
+    this.db.doc('adm/main').onSnapshot(snap => { if (snap.exists) { S.settings = normalizeSettings(snap.data()); S.hasSettings = true; } done('settings'); }, fail);
+    this.db.doc('adm/counts').onSnapshot(snap => { S.counts = snap.exists ? clean(snap.data().counts || {}) : {}; done('counts'); }, fail);
+    ['students', 'enquiries', 'rounds'].forEach(c => {
+      this.db.collection('adm/main/' + c).onSnapshot(qs => {
+        const m = new Map();
+        qs.docs.forEach(d => m.set(d.id, Object.assign({}, d.data(), { id: d.id })));
+        S[c] = m;
+        done(c);
+      }, fail);
+    });
+  },
+  write(label, fn) {
+    if (S.readOnly) { toast('You can view this page but not change it.'); return Promise.resolve(); }
+    this.pending++; setSave('busy', 'Saving…');
+    this.queue = this.queue.then(fn).then(() => {
+      this.pending--; if (!this.pending) setSave('ok', this.mode === 'cloud' ? 'Saved online' : 'Saved in this browser');
+    }, e => {
+      this.pending--;
+      const code = e && e.code;
+      setSave('err', 'Not saved');
+      toast(code === 'quota_exceeded' ? 'The page is full: no more records can be added. Download a backup and remove old records.' :
+        code === 'invalid_argument' ? 'This change could not be saved (no permission, or the entry is too large).' : 'Could not save: ' + label + '. Please try again.');
+    });
+    return this.queue;
+  },
+  persistLocal: debounce(() => {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(makeBackup())); setSave('ok', 'Saved in this browser'); }
+    catch (e) { setSave('err', 'Not saved'); toast('This browser would not save the data. Download a backup now.'); }
+  }, 150),
+  ensureSettings() { if (!S.hasSettings) this.putSettings(S.settings); },
+  putSettings(s) {
+    S.settings = normalizeSettings(s); S.hasSettings = true; changed();
+    if (this.mode === 'cloud') return this.write('settings', () => this.db.doc('adm/main').set(clean(S.settings)));
+    this.persistLocal();
+  },
+  putCounts() {
+    changed();
+    if (this.mode === 'cloud') { const body = { counts: clean(S.counts) }; return this.write('numbers', () => this.db.doc('adm/counts').set(body)); }
+    this.persistLocal();
+  },
+  put(coll, obj) {
+    obj.updated = Date.now(); if (!obj.created) obj.created = obj.updated;
+    S[coll].set(obj.id, obj); changed();
+    if (this.mode === 'cloud') { const body = clean(obj); delete body.id; return this.write('record', () => this.db.collection('adm/main/' + coll).doc(obj.id).set(body)); }
+    this.persistLocal();
+  },
+  del(coll, id) {
+    S[coll].delete(id); changed();
+    if (this.mode === 'cloud') return this.write('delete', () => this.db.collection('adm/main/' + coll).doc(id).delete());
+    this.persistLocal();
+  }
+};
+
+function makeBackup() {
+  return { app: 'admission-register', version: 1, saved: new Date().toISOString(), settings: S.settings, counts: S.counts,
+    students: Array.from(S.students.values()), enquiries: Array.from(S.enquiries.values()), rounds: Array.from(S.rounds.values()) };
+}
+function applyBackup(b, quiet) {
+  if (!b || b.app !== 'admission-register') throw new Error('This is not a backup from this page.');
+  S.settings = normalizeSettings(b.settings); S.hasSettings = !!b.settings;
+  S.counts = clean(b.counts || {});
+  ['students', 'enquiries', 'rounds'].forEach(c => { S[c] = new Map((b[c] || []).filter(x => x && x.id).map(x => [String(x.id), Object.assign({}, x, { id: String(x.id) })])); });
+  if (!quiet) changed();
+}
+
+/* ───────────── numbers ───────────── */
+let IDX = null;           // per-render index of students by department
+function index() {
+  const by = new Map(), byAms = new Map(), byApp = new Map();
+  S.students.forEach(s => {
+    if (!by.has(s.dept)) by.set(s.dept, []); by.get(s.dept).push(s);
+    if (s.amsId) byAms.set(s.amsId, s);
+    if (s.appNo) byApp.set(norm(s.appNo), s);
+  });
+  by.forEach(list => list.sort((a, b) => (a.created || 0) - (b.created || 0)));
+  const openEnq = new Map();
+  S.enquiries.forEach(e => { if (e.status !== 'joined' && e.status !== 'nocall') openEnq.set(e.dept, (openEnq.get(e.dept) || 0) + 1); });
+  IDX = { by, openEnq, byAms, byApp };
+}
+
+/* ───────────── AMS applicants, read through the local helper (ams_helper.py) ───────────── */
+const viaHelper = location.protocol === 'http:' && /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+const AMS_QUOTA = { management: 'mgt', nri: 'nri', government_merit: 'merit', tfw_merit: 'tfw' };
+const AMS_QUOTA_NAME = { management: 'Management', nri: 'NRI', government_merit: 'Merit', tfw_merit: 'TFW', lapsed: 'Lapsed' };
+const AMS_STATUS = { 'Admitted': 'admitted', 'Offer Accepted': 'booked', 'Cancelled': 'cancelled' };
+const AMS = { state: viaHelper ? 'loading' : 'nohelper', list: [], byId: new Map(), programs: [], at: 0, error: '' };
+async function amsLoad() {
+  if (!viaHelper) return;
+  if (!AMS.list.length) AMS.state = 'loading';
+  changed();
+  try {
+    const r = await fetch('/ams/applicants', { cache: 'no-store' });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'The helper answered ' + r.status);
+    AMS.list = (j.applicants || []).filter(a => a && a.id && a.name).map(a => Object.assign({ pref: [] }, a, { pref: Array.isArray(a.pref) ? a.pref : [] }));
+    AMS.byId = new Map(AMS.list.map(a => [a.id, a]));
+    AMS.programs = j.programs || [];
+    AMS.at = Date.now(); AMS.state = 'ready'; AMS.error = '';
+  } catch (e) {
+    AMS.error = e.message || String(e);
+    AMS.state = AMS.list.length ? 'ready' : 'error';
+  }
+  changed();
+}
+const amsDeptOf = code => code ? S.settings.depts.find(d => d.ams && norm(d.ams) === norm(code)) || null : null;
+const amsProg = code => { if (!code) return ''; const d = amsDeptOf(code); return d ? d.code : code; };
+const amsInReg = a => (a && (IDX.byAms.get(a.id) || (a.appNo ? IDX.byApp.get(norm(a.appNo)) : null))) || null;
+const amsQuotaOf = s => { const a = s && s.amsId ? AMS.byId.get(s.amsId) : null; return a && AMS_QUOTA[a.quota] && s.quota && AMS_QUOTA[a.quota] !== s.quota ? AMS_QUOTA_NAME[a.quota] : ''; };
+const amsSummary = a => [a.appNo, a.allotted ? 'AMS allotted ' + amsProg(a.allotted) : '', a.pref[0] ? '1st choice ' + amsProg(a.pref[0]) : '', AMS_QUOTA_NAME[a.quota] || a.quota, a.status, a.rank ? 'KEAM ' + a.rank : ''].filter(Boolean).join(' · ');
+const amsRank = a => parseInt(String(a.rank || '').replace(/\D/g, ''), 10) || '';
+const studentsOf = id => (IDX.by.get(id) || []);
+
+function seatEntries(dept, q) {
+  const named = studentsOf(dept).filter(s => s.quota === q && SEATED.includes(s.status));
+  const out = named.map(s => ({ s, booked: s.status === 'booked' }));
+  const c = cnt(dept, q);
+  for (let i = 0; i < c.admitted; i++) out.push({ count: 'admitted', booked: false });
+  for (let i = 0; i < c.booked; i++) out.push({ count: 'booked', booked: true });
+  return out;
+}
+
+function stats(d) {
+  const r = { d, q: {}, seats: 0, filled: 0, admitted: 0, booked: 0, vacancy: 0, excess: 0 };
+  const list = studentsOf(d.id);
+  QUOTAS.forEach(([q]) => {
+    const named = list.filter(s => s.quota === q);
+    const c = cnt(d.id, q);
+    const admitted = named.filter(s => s.status === 'admitted').length + c.admitted;
+    const booked = named.filter(s => s.status === 'booked').length + c.booked;
+    const seats = d[q] || 0, filled = admitted + booked;
+    r.q[q] = { seats, admitted, booked, filled, vacant: Math.max(0, seats - filled), excess: Math.max(0, filled - seats), namedA: named.filter(s => s.status === 'admitted').length, namedB: named.filter(s => s.status === 'booked').length };
+  });
+  MAIN.forEach(q => { const x = r.q[q]; r.seats += x.seats; r.filled += x.filled; r.admitted += x.admitted; r.booked += x.booked; r.vacancy += x.vacant; r.excess += x.excess; });
+  const ms = r.q.mgt.seats + r.q.nri.seats, mf = r.q.mgt.filled + r.q.nri.filled;
+  r.side = { seats: ms, completed: r.q.mgt.admitted + r.q.nri.admitted, yet: r.q.mgt.booked + r.q.nri.booked, total: mf, excess: Math.max(0, mf - ms) };
+  r.tfw = r.q.tfw;
+  r.waiting = list.filter(s => s.status === 'waiting').length;
+  r.cancelled = list.filter(s => s.status === 'cancelled').length;
+  r.disq = list.filter(s => s.status === 'disqualified').length;
+  r.enq = IDX.openEnq.get(d.id) || 0;
+  return r;
+}
+function sumStats(rows) {
+  const t = { seats: 0, filled: 0, admitted: 0, booked: 0, vacancy: 0, excess: 0, waiting: 0, cancelled: 0, disq: 0, enq: 0, q: {}, side: { seats: 0, completed: 0, yet: 0, total: 0, excess: 0 } };
+  QUOTAS.forEach(([q]) => { t.q[q] = { seats: 0, admitted: 0, booked: 0, filled: 0, vacant: 0, excess: 0 }; });
+  rows.forEach(r => {
+    ['seats', 'filled', 'admitted', 'booked', 'vacancy', 'excess', 'waiting', 'cancelled', 'disq', 'enq'].forEach(k => { t[k] += r[k]; });
+    QUOTAS.forEach(([q]) => ['seats', 'admitted', 'booked', 'filled', 'vacant', 'excess'].forEach(k => { t.q[q][k] += r.q[q][k]; }));
+    ['seats', 'completed', 'yet', 'total', 'excess'].forEach(k => { t.side[k] += r.side[k]; });
+  });
+  t.tfw = t.q.tfw;
+  return t;
+}
+function groups() {
+  const all = S.settings.depts.map(stats);
+  const ug = all.filter(r => !isPG(r.d)), pg = all.filter(r => isPG(r.d));
+  return { all, ug, pg, ugT: sumStats(ug), pgT: sumStats(pg), allT: sumStats(all) };
+}
+
+/* ───────────── rendering ───────────── */
+let renderQueued = false;
+// A timer rather than an animation frame: frames pause in background tabs, and edits must show at once.
+function changed() { if (renderQueued) return; renderQueued = true; setTimeout(() => { renderQueued = false; render(); }, 0); }
+
+function setSave(state, text) { $('#save').dataset.s = state; $('#saveText').textContent = text; }
+
+function render() {
+  index();
+  const s = S.settings;
+  $('#title').textContent = s.title || 'Admission 2027';
+  document.title = s.title || 'Admission 2027';
+  $('#inst').textContent = s.institution || 'Seat allotment and admission register';
+  const named = Array.from(S.students.values());
+  $('#ctStudents').textContent = named.length ? fmt(named.length) : '';
+  const open = Array.from(S.enquiries.values()).filter(e => e.status === 'open' || !e.status).length;
+  $('#ctEnq').textContent = open ? fmt(open) : '';
+  $('#addBtn').hidden = S.readOnly;
+  renderBanner();
+  $$('#tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === S.view)));
+  $('#ctAms').textContent = AMS.list.length ? fmt(AMS.list.length) : '';
+  ['overview', 'dept', 'students', 'ams', 'enq', 'reports', 'setup'].forEach(v => { $('#v-' + v).hidden = v !== S.view; });
+  if (S.view === 'overview') renderOverview();
+  else if (S.view === 'dept') renderDept();
+  else if (S.view === 'students') renderStudents();
+  else if (S.view === 'ams') renderAms();
+  else if (S.view === 'enq') renderEnquiries();
+  else if (S.view === 'reports') renderReports();
+  else renderSetup();
+}
+
+function renderBanner() {
+  const msgs = [];
+  if (Store.mode === 'local') msgs.push(`<b>Saved in this browser only.</b> Your entries stay on this computer in this browser. Download a backup now and then from <b>Seats &amp; settings</b>.`);
+  if (S.localError) msgs.push('<b>This browser blocks saving.</b> Entries will be lost when the page closes. Download a backup before closing.');
+  if (S.readOnly) msgs.push('<b>View only.</b> You can see the numbers but not change them.');
+  $('#banner').innerHTML = msgs.map(m => `<div class="banner noprint">${m}</div>`).join('');
+}
+
+/* overview */
+function renderOverview() {
+  const G = groups(), u = G.ugT, p = G.pgT;
+  const todayAdm = Array.from(S.students.values()).filter(s => s.date === today() && SEATED.includes(s.status)).length;
+  const intake = S.settings.intake;
+  $('#figs').innerHTML = `
+    <div class="fig hero"><div class="l">B.Tech &amp; Integrated: seats filled</div><div class="v">${fmt(u.filled)}<small> / ${fmt(u.seats)}</small></div>
+      <div class="s">${pct(u.filled, intake)}% of ${fmt(intake)} sanctioned · ${fmt(u.admitted)} completed · ${fmt(u.booked)} yet to come</div></div>
+    <div class="fig"><div class="l">Vacant seats</div><div class="v">${fmt(u.vacancy)}</div><div class="s">excluding TFW${u.excess ? ` · <span class="over">${fmt(u.excess)} excess</span>` : ''}</div></div>
+    <div class="fig"><div class="l">TFW</div><div class="v">${fmt(u.tfw.filled)}<small> / ${fmt(u.tfw.seats)}</small></div><div class="s">tuition fee waiver</div></div>
+    <div class="fig"><div class="l">M.Tech</div><div class="v">${fmt(p.filled)}<small> / ${fmt(p.seats)}</small></div><div class="s">${fmt(p.vacancy)} vacant</div></div>
+    <div class="fig"><div class="l">Waiting list</div><div class="v">${fmt(G.allT.waiting)}</div><div class="s">${fmt(G.allT.enq)} open enquiries</div></div>
+    <div class="fig"><div class="l">Joined today</div><div class="v">${fmt(todayAdm)}</div><div class="s">${fmtDate(today())}</div></div>`;
+  renderBoard(G);
+  $('#ovTable').innerHTML = positionTable(G, true);
+  $('#ovNote').textContent = 'Click a department to open it';
+}
+
+function renderBoard(G) {
+  const row = r => {
+    const d = r.d;
+    let cells = '';
+    QUOTAS.forEach(([q], qi) => {
+      const seats = d[q] || 0, entries = seatEntries(d.id, q);
+      const n = Math.max(seats, entries.length);
+      if (!n) return;
+      if (cells) cells += '<i class="gap"></i>';
+      for (let i = 0; i < n; i++) {
+        const e = entries[i];
+        const cls = !e ? 'v' : i >= seats ? 'ex' : e.booked ? 'b' : 'f';
+        cells += `<i class="q-${q} ${cls}" data-d="${esc(d.id)}" data-q="${q}" data-i="${i}"></i>`;
+      }
+    });
+    const tf = r.tfw.seats ? ` · TFW ${fmt(r.tfw.filled)}/${fmt(r.tfw.seats)}` : '';
+    return `<div class="brow"><button class="blabel" type="button" data-open="${esc(d.id)}"><b>${esc(d.code)}</b><span>${fmt(r.filled)} / ${fmt(r.seats)}${tf}</span></button><div class="seats" role="img" aria-label="${esc(d.name)}: ${r.filled} of ${r.seats} seats filled">${cells}</div></div>`;
+  };
+  $('#board').innerHTML = (G.ug.length ? `<div class="bgroup">B.Tech &amp; Integrated</div>${G.ug.map(row).join('')}` : '') + (G.pg.length ? `<div class="bgroup">M.Tech</div>${G.pg.map(row).join('')}` : '');
+}
+
+function cellQ(x) { return `${fmt(x.filled)}<small>/${fmt(x.seats)}</small>`; }
+function positionTable(G, clickable) {
+  const head = `<thead><tr><th>Department</th><th class="num">Mgt</th><th class="num">NRI</th><th class="num">Merit</th><th class="num">Total</th><th class="num">TFW</th><th class="num">Seats</th><th class="num">Vacancy</th><th>Filled</th><th class="num">Completed</th><th class="num">Yet to come</th><th class="num">Excess</th><th class="num">Waiting</th></tr></thead>`;
+  const line = (r, cls, label) => {
+    const f = r.seats ? r.filled / r.seats : 0;
+    return `<tr class="${cls || ''}" ${clickable && r.d ? `data-open="${esc(r.d.id)}"` : ''}>
+      <td>${label || `<b>${esc(r.d.code)}</b> <small>${esc(r.d.name)}</small>`}</td>
+      <td class="num">${cellQ(r.q.mgt)}</td><td class="num">${r.q.nri.seats || r.q.nri.filled ? cellQ(r.q.nri) : '<small>—</small>'}</td><td class="num">${cellQ(r.q.merit)}</td>
+      <td class="num"><b>${fmt(r.filled)}</b></td><td class="num">${r.tfw.seats || r.tfw.filled ? cellQ(r.tfw) : '<small>—</small>'}</td><td class="num">${fmt(r.seats)}</td>
+      <td class="num">${fmt(r.vacancy)}</td><td class="nowrap"><span class="bar"><i style="width:${Math.min(100, f * 100)}%"></i></span>${Math.round(f * 100)}%</td>
+      <td class="num">${fmt(r.admitted)}</td><td class="num">${fmt(r.booked)}</td><td class="num">${r.excess ? `<span class="over">${fmt(r.excess)}</span>` : '0'}</td><td class="num">${fmt(r.waiting)}</td></tr>`;
+  };
+  let body = '';
+  if (G.ug.length) body += `<tr class="grp"><td colspan="13">B.Tech &amp; Integrated</td></tr>` + G.ug.map(r => line(r, clickable ? 'go' : '')).join('') + line(G.ugT, 'sub', 'B.Tech &amp; Integrated total');
+  if (G.pg.length) body += `<tr class="grp"><td colspan="13">M.Tech</td></tr>` + G.pg.map(r => line(r, clickable ? 'go' : '')).join('') + line(G.pgT, 'sub', 'M.Tech total');
+  body += line(G.allT, 'total', 'Grand total');
+  const foot = `<tr><td colspan="13" class="note" style="border:0;padding-top:10px">B.Tech &amp; Integrated: ${fmt(G.ugT.filled)} of ${fmt(S.settings.intake)} sanctioned = <b>${pct(G.ugT.filled, S.settings.intake)}%</b> without TFW, ${pct(G.ugT.filled + G.ugT.tfw.filled, S.settings.intake)}% including TFW. Vacancy excludes TFW.</td></tr>`;
+  return head + `<tbody>${body}${foot}</tbody>`;
+}
+
+/* department page */
+function renderDept() {
+  const G = groups();
+  if (!deptById(S.dept)) S.dept = (S.settings.depts[0] || {}).id;
+  const item = r => { const f = r.seats ? r.filled / r.seats : 0; return `<button type="button" role="listitem" data-pick="${esc(r.d.id)}" aria-current="${r.d.id === S.dept}"><b>${esc(r.d.code)}</b><span>${fmt(r.filled)}/${fmt(r.seats)}</span><span class="bar"><i style="width:${Math.min(100, f * 100)}%"></i></span></button>`; };
+  $('#dlist').innerHTML = (G.ug.length ? `<div class="grp">B.Tech &amp; Integrated</div>${G.ug.map(item).join('')}` : '') + (G.pg.length ? `<div class="grp">M.Tech</div>${G.pg.map(item).join('')}` : '');
+  const r = G.all.find(x => x.d.id === S.dept);
+  if (!r) { $('#dmain').innerHTML = '<div class="card">Add a department in Seats &amp; settings.</div>'; return; }
+  const d = r.d, ro = S.readOnly;
+  const qs = QUOTAS.filter(([q]) => d[q] || r.q[q].filled);
+  const seatLine = qs.map(([q, n]) => `${n} ${fmt(d[q])}`).join(' · ');
+  const quick = `<table class="quick"><thead><tr><th>Quota</th><th class="num">Seats</th><th class="num">Admission completed</th><th class="num">Yet to come</th><th class="num">Vacant</th><th class="num">Excess</th></tr></thead><tbody>
+    ${qs.map(([q, n]) => { const x = r.q[q]; return `<tr><td><span class="dot q-${q}"></span>${n}</td><td class="num">${fmt(x.seats)}</td>
+      <td class="num">${ro ? fmt(x.admitted) : `<input type="number" min="${x.namedA}" value="${x.admitted}" data-count="${q}|admitted" aria-label="${n} admission completed">`}${x.namedA ? `<div><small>${fmt(x.namedA)} with names</small></div>` : ''}</td>
+      <td class="num">${ro ? fmt(x.booked) : `<input type="number" min="${x.namedB}" value="${x.booked}" data-count="${q}|booked" aria-label="${n} yet to come">`}${x.namedB ? `<div><small>${fmt(x.namedB)} with names</small></div>` : ''}</td>
+      <td class="num">${fmt(x.vacant)}</td><td class="num">${x.excess ? `<span class="over">${fmt(x.excess)}</span>` : '0'}</td></tr>`; }).join('')}</tbody></table>
+    <div class="note" style="margin-top:8px">Type the numbers to keep counts only, or add students by name below. Numbers include the named students.</div>`;
+  const col = ([q, n]) => {
+    const seats = d[q] || 0, entries = seatEntries(d.id, q), x = r.q[q];
+    let li = '', i = 0;
+    while (i < Math.max(seats, entries.length)) {
+      const e = entries[i];
+      if (e && e.s) {
+        li += `<li class="${i >= seats ? 'ex' : ''}" data-edit="${esc(e.s.id)}"><span class="n">${i >= seats ? '+' + (i - seats + 1) : i + 1}</span><span class="nm">${esc(e.s.name || 'No name')}</span>${e.booked ? '<span class="tag b">Yet to come</span>' : '<span></span>'}</li>`;
+        i++;
+      } else if (e && e.count) {
+        let j = i; while (j < entries.length && entries[j].count === e.count) j++;
+        const a = i + 1, b = j, ex = i >= seats;
+        li += `<li class="run ${ex ? 'ex' : ''}" data-name="${q}|${e.count}"><span class="n">${a === b ? a : a + '–' + b}</span><span class="nm">${fmt(b - a + 1)} ${e.count === 'booked' ? 'yet to come' : 'admitted'}, no names yet</span><span class="link">Add names</span></li>`;
+        i = j;
+      } else {
+        const a = i + 1, b = seats;
+        li += `<li class="vac" data-add="${q}"><span class="n">${a === b ? a : a + '–' + b}</span><span class="nm">${fmt(b - a + 1)} vacant</span>${ro ? '<span></span>' : '<span class="link">+ Add</span>'}</li>`;
+        i = seats;
+      }
+    }
+    return `<div class="qcol q-${q}"><h3>${n}<span>${fmt(x.filled)} / ${fmt(seats)}</span></h3><ul class="slots">${li || '<li class="vac"><span></span><span class="nm">No seats</span><span></span></li>'}</ul></div>`;
+  };
+  const side = (title, key, items, fn) => `<div class="side"><h3>${title} <span class="note">${fmt(items.length)}</span>${ro ? '' : `<button class="btn ghost sm" type="button" data-addlist="${key}">+ Add</button>`}</h3>
+    <ul>${items.length ? items.map(fn).join('') : '<li class="empty" style="cursor:default">None</li>'}</ul></div>`;
+  const list = studentsOf(d.id);
+  const sItem = s => `<li data-edit="${esc(s.id)}"><span>${esc(s.name || 'No name')}${s.quota ? ` <small class="muted">${esc(QN[s.quota] || '')}</small>` : ''}</span><span class="muted">${esc(s.phone || '')}</span></li>`;
+  const enq = Array.from(S.enquiries.values()).filter(e => e.dept === d.id).sort((a, b) => (b.created || 0) - (a.created || 0));
+  $('#dmain').innerHTML = `
+    <div class="card">
+      <div class="dhead">
+        <div><h2>${esc(d.code)}</h2><div class="muted">${esc(d.name)} · ${esc(d.prog)} · ${seatLine}</div>
+          <div class="chips">
+            ${d.mgt + d.nri ? `<span class="chip">Management side: Completed <b>${fmt(r.side.completed)}</b></span><span class="chip">Yet to come <b>${fmt(r.side.yet)}</b></span><span class="chip">Total <b>${fmt(r.side.total)}</b> / ${fmt(r.side.seats)}</span>${r.side.excess ? `<span class="chip bad">Excess <b>${fmt(r.side.excess)}</b></span>` : ''}` : ''}
+            <span class="chip">Merit <b>${fmt(r.q.merit.filled)}</b> / ${fmt(r.q.merit.seats)}</span>
+            <span class="chip">Vacancy <b>${fmt(r.vacancy)}</b></span>
+            ${QUOTAS.filter(([q]) => r.q[q].excess).map(([q, n]) => `<span class="chip bad">${n} over by <b>${fmt(r.q[q].excess)}</b></span>`).join('')}
+          </div></div>
+        <div class="filters" style="margin:0">${ro ? '' : `<button class="btn" type="button" data-addlist="seat">+ Add student</button><button class="btn ghost" type="button" id="pasteBtn">Paste names</button>`}<button class="btn ghost" type="button" id="deptXlsx">Department Excel</button></div>
+      </div>
+      ${quick}
+    </div>
+    <div class="card"><div class="qcols">${qs.map(col).join('')}</div></div>
+    <div class="card"><div class="sides">
+      ${side('Waiting list', 'waiting', list.filter(s => s.status === 'waiting'), sItem)}
+      ${side('Enquiries', 'enq', enq, e => `<li data-enq="${esc(e.id)}"><span>${esc(e.name || 'No name')}${e.status === 'nocall' ? ' <small class="muted">no need to call</small>' : e.status === 'joined' ? ' <small class="muted">joined</small>' : ''}</span><span class="muted">${esc(e.phone || '')}</span></li>`)}
+      ${side('Disqualified', 'disqualified', list.filter(s => s.status === 'disqualified'), sItem)}
+      ${side('Cancelled', 'cancelled', list.filter(s => s.status === 'cancelled'), sItem)}
+    </div></div>`;
+}
+
+/* students */
+function renderStudents() {
+  const f = S.sf;
+  fillSelect($('#sDept'), [['', 'All departments']].concat(S.settings.depts.map(d => [d.id, d.code])), f.dept);
+  fillSelect($('#sQuota'), [['', 'All quotas']].concat(QUOTAS), f.quota);
+  fillSelect($('#sStatus'), [['', 'All statuses']].concat(Object.entries(STATUS)), f.status);
+  const terms = norm(f.q).split(' ').filter(Boolean);
+  let rows = Array.from(S.students.values()).filter(s => (!f.dept || s.dept === f.dept) && (!f.quota || s.quota === f.quota) && (!f.status || s.status === f.status)
+    && (!terms.length || terms.every(t => norm([s.name, s.phone, s.appNo, s.remarks].join(' ')).includes(t))));
+  const key = { name: s => norm(s.name), dept: s => (deptById(s.dept) || {}).code || '', quota: s => s.quota || '', status: s => s.status, rank: s => Number(s.rank) || 1e9, date: s => s.date || '', fee: s => (Number(s.appFee) || 0) + (Number(s.feePaid) || 0), created: s => s.created || 0 }[f.sort] || (s => s.created || 0);
+  rows.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * f.dir; });
+  S.sRows = rows;
+  const th = (k, l, num) => `<th class="${num ? 'num' : ''}"><button type="button" data-sort="${k}">${l}${f.sort === k ? (f.dir > 0 ? ' ↑' : ' ↓') : ''}</button></th>`;
+  const totalCounted = Object.values(S.counts).reduce((n, qs) => n + Object.values(qs || {}).reduce((m, c) => m + int(c && c.admitted) + int(c && c.booked), 0), 0);
+  $('#sCount').textContent = `${fmt(rows.length)} student${rows.length === 1 ? '' : 's'} with names` + (totalCounted ? ` · ${fmt(totalCounted)} more counted without names` : '');
+  $('#sTable').innerHTML = `<thead><tr>${th('name', 'Name')}${th('dept', 'Department')}${th('quota', 'Quota')}${th('status', 'Status')}<th>Phone</th><th>Application no</th>${th('rank', 'KEAM rank', 1)}<th>Round</th>${th('date', 'Date')}${th('fee', 'Fees', 1)}</tr></thead>
+    <tbody>${rows.map(s => `<tr class="go" data-edit="${esc(s.id)}"><td><b style="font-weight:600">${esc(s.name || 'No name')}</b></td><td>${esc((deptById(s.dept) || {}).code || s.dept)}</td>
+      <td>${s.quota ? `<span class="dot q-${esc(s.quota)}"></span>${esc(QN[s.quota] || s.quota)}` : ''}${amsQuotaOf(s) ? ` <span class="tag b" title="The AMS shows a different quota">AMS: ${esc(amsQuotaOf(s))}</span>` : ''}</td><td>${statusTag(s.status)}</td><td class="nowrap">${esc(s.phone || '')}</td><td>${esc(s.appNo || '')}</td>
+      <td class="num">${s.rank ? fmt(s.rank) : ''}</td><td>${esc(s.round || '')}</td><td class="nowrap">${fmtDate(s.date)}</td><td class="num">${(Number(s.appFee) || 0) + (Number(s.feePaid) || 0) ? money((Number(s.appFee) || 0) + (Number(s.feePaid) || 0)) : ''}</td></tr>`).join('')
+      || `<tr><td colspan="10" class="muted" style="padding:24px 8px">No students${f.q || f.dept || f.quota || f.status ? ' match' : ' added yet. Use + Add student, or open a department and click a vacant seat'}.</td></tr>`}</tbody>`;
+}
+const statusTag = st => `<span class="tag ${st === 'booked' ? 'b' : st === 'cancelled' || st === 'disqualified' ? 'bad' : ''}">${esc(STATUS[st] || st || '')}</span>`;
+function fillSelect(sel, entries, cur) {
+  sel.innerHTML = entries.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  sel.value = entries.some(e => e[0] === cur) ? cur : entries[0][0];
+}
+
+/* enquiries */
+function renderEnquiries() {
+  const f = S.ef;
+  fillSelect($('#eDept'), [['', 'All departments']].concat(S.settings.depts.map(d => [d.id, d.code])), f.dept);
+  $('#eStatus').value = f.status;
+  $('#eAdd').hidden = S.readOnly;
+  const terms = norm(f.q).split(' ').filter(Boolean);
+  const t = today();
+  const rows = Array.from(S.enquiries.values()).filter(e => {
+    const st = e.status || 'open';
+    if (f.dept && e.dept !== f.dept) return false;
+    if (f.status === 'due') { if (st !== 'open' || !e.followUp || e.followUp > t) return false; }
+    else if (f.status && st !== f.status) return false;
+    return !terms.length || terms.every(x => norm([e.name, e.phone, e.notes].join(' ')).includes(x));
+  }).sort((a, b) => (b.created || 0) - (a.created || 0));
+  S.eRows = rows;
+  $('#eCount').textContent = `${fmt(rows.length)} enquir${rows.length === 1 ? 'y' : 'ies'}`;
+  const stl = { open: 'Open', joined: 'Joined', nocall: 'No need to call' };
+  $('#eTable').innerHTML = `<thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Department</th><th>Notes</th><th>Follow-up</th><th>Status</th></tr></thead>
+    <tbody>${rows.map(e => `<tr class="go" data-enq="${esc(e.id)}"><td class="nowrap">${fmtDate(e.date)}</td><td><b style="font-weight:600">${esc(e.name || 'No name')}</b></td><td class="nowrap">${esc(e.phone || '')}</td>
+      <td>${esc((deptById(e.dept) || {}).code || '')}</td><td>${esc(e.notes || '')}</td>
+      <td class="nowrap">${e.followUp ? (e.followUp <= t && (e.status || 'open') === 'open' ? `<span class="tag bad">${fmtDate(e.followUp)}</span>` : fmtDate(e.followUp)) : ''}</td><td>${esc(stl[e.status || 'open'])}</td></tr>`).join('')
+      || `<tr><td colspan="7" class="muted" style="padding:24px 8px">No enquiries${f.q || f.dept || f.status ? ' match' : ' yet'}.</td></tr>`}</tbody>`;
+}
+
+/* AMS applicants */
+S.af = { q: '', prog: '', status: '', quota: '', reg: 'all', sort: 'name', dir: 1, limit: 100 };
+function renderAms() {
+  const help = $('#amsHelp'), card = $('#amsCard');
+  const have = AMS.list.length > 0;
+  card.hidden = !have;
+  help.hidden = have;
+  if (!have) {
+    help.innerHTML = AMS.state === 'loading' ? '<p class="muted" style="margin:0">Reading the applicants from the AMS…</p>'
+      : AMS.state === 'error' ? `<h2>AMS applicants</h2><div class="banner" style="margin-top:12px"><b>The AMS could not be read.</b>&nbsp;${esc(AMS.error)}</div><button class="btn ghost" type="button" data-amsretry>Try again</button>`
+      : `<h2>AMS applicants</h2><p>To pick students from the AMS by name, open the dashboard with its helper: in the <b>Admission-Dashboard</b> folder, double-click <b>Start Admission Dashboard</b>. It opens this page at <b>http://127.0.0.1:8765</b> with the AMS applicants.</p>
+         <p class="note">The AMS does not let web pages read it directly, and its access key must stay out of web pages, so a small helper on this computer reads it. Entries are kept per address: use the helper's address every time, and move earlier entries with Download backup / Restore from backup.</p>`;
+    return;
+  }
+  const f = S.af;
+  index();
+  const progs = AMS.programs.length ? AMS.programs : Array.from(new Set(AMS.list.map(a => a.allotted).filter(Boolean))).map(code => ({ code, name: '', degree: '' }));
+  fillSelect($('#aProg'), [['', 'All programmes']].concat(progs.map(p => [p.code, `${amsProg(p.code)}${p.name ? ' · ' + p.name : ''}${p.degree ? ' (' + p.degree + ')' : ''}`])), f.prog);
+  const count = key => { const m = new Map(); AMS.list.forEach(a => m.set(a[key] || '', (m.get(a[key] || '') || 0) + 1)); return Array.from(m.entries()).sort((a, b) => b[1] - a[1]); };
+  fillSelect($('#aStatus'), [['', 'All AMS statuses']].concat(count('status').map(([v, n]) => [v, `${v || 'No status'} (${fmt(n)})`])), f.status);
+  fillSelect($('#aQuota'), [['', 'All AMS quotas']].concat(count('quota').map(([v, n]) => [v, `${AMS_QUOTA_NAME[v] || v || 'No quota'} (${fmt(n)})`])), f.quota);
+  fillSelect($('#aReg'), [['all', 'Register: everyone'], ['out', 'Not in the register'], ['in', 'In the register'], ['diff', 'Quota differs from AMS']], f.reg);
+  $('#aBulk').hidden = S.readOnly;
+  const terms = norm(f.q).split(' ').filter(Boolean);
+  let rows = AMS.list.filter(a => {
+    if (f.prog && norm(a.allotted) !== norm(f.prog) && norm(a.pref[0]) !== norm(f.prog)) return false;
+    if (f.status && (a.status || '') !== f.status) return false;
+    if (f.quota && (a.quota || '') !== f.quota) return false;
+    const reg = amsInReg(a);
+    if (f.reg === 'out' && reg) return false;
+    if (f.reg === 'in' && !reg) return false;
+    if (f.reg === 'diff' && !(reg && AMS_QUOTA[a.quota] && AMS_QUOTA[a.quota] !== reg.quota)) return false;
+    return !terms.length || terms.every(t => norm([a.name, a.appNo, a.phone, a.email].join(' ')).includes(t));
+  });
+  const key = { name: a => norm(a.name), appNo: a => a.appNo, allotted: a => amsProg(a.allotted) || '~', pref: a => amsProg(a.pref[0]) || '~', quota: a => a.quota || '~', status: a => a.status || '~', rank: a => amsRank(a) || 1e9, reg: a => { const r = amsInReg(a); return r ? (deptById(r.dept) || {}).code || '' : '~'; } }[f.sort] || (a => norm(a.name));
+  rows.sort((x, y) => { const a = key(x), b = key(y); return (a < b ? -1 : a > b ? 1 : 0) * f.dir; });
+  const th = (k, l, num) => `<th class="${num ? 'num' : ''}"><button type="button" data-asort="${k}">${l}${f.sort === k ? (f.dir > 0 ? ' ↑' : ' ↓') : ''}</button></th>`;
+  const when = AMS.at ? new Date(AMS.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : '';
+  $('#aCount').innerHTML = `${fmt(rows.length)} of ${fmt(AMS.list.length)} applicants · read from the AMS at ${esc(when)}` + (AMS.error ? ` · <span class="over">last refresh failed: ${esc(AMS.error)}</span>` : '');
+  $('#aTable').innerHTML = `<thead><tr>${th('appNo', 'Application no')}${th('name', 'Name')}<th>Phone</th>${th('allotted', 'AMS allotted')}${th('pref', '1st choice')}${th('quota', 'AMS quota')}${th('status', 'AMS status')}${th('rank', 'KEAM rank', 1)}${th('reg', 'In the register')}<th></th></tr></thead><tbody>
+    ${rows.slice(0, f.limit).map(a => {
+      const reg = amsInReg(a), differs = reg && AMS_QUOTA[a.quota] && AMS_QUOTA[a.quota] !== reg.quota;
+      return `<tr><td class="nowrap">${esc(a.appNo)}</td><td><b style="font-weight:600">${esc(a.name)}</b></td><td class="nowrap">${esc(a.phone)}</td>
+        <td>${esc(amsProg(a.allotted))}</td><td>${esc(amsProg(a.pref[0]))}</td><td>${esc(AMS_QUOTA_NAME[a.quota] || a.quota || '')}</td><td>${esc(a.status)}</td><td class="num">${a.rank ? fmt(amsRank(a)) : ''}</td>
+        <td>${reg ? `${esc((deptById(reg.dept) || {}).code || '')} <span class="dot q-${esc(reg.quota)}"></span>${esc(QN[reg.quota] || '')}${differs ? ' <span class="tag b">changed</span>' : ''}` : '<span class="muted">—</span>'}</td>
+        <td class="num">${reg ? `<button class="btn ghost sm" type="button" data-edit="${esc(reg.id)}">Open</button>` : S.readOnly ? '' : `<button class="btn sm" type="button" data-allot="${esc(a.id)}">Allot</button>`}</td></tr>`;
+    }).join('') || '<tr><td colspan="10" class="muted" style="padding:24px 8px">No applicants match.</td></tr>'}</tbody>`;
+  $('#aMore').innerHTML = rows.length > f.limit ? `<button class="btn ghost" type="button" data-amore>Show all ${fmt(rows.length)}</button>` : '';
+}
+
+/** Adds every AMS student with status Admitted / Offer Accepted who is not yet in the register. */
+function amsBulk() {
+  index();
+  const ok = [], skip = { dept: 0, quota: 0 };
+  AMS.list.forEach(a => {
+    const st = AMS_STATUS[a.status];
+    if ((st !== 'admitted' && st !== 'booked') || amsInReg(a)) return;
+    const d = amsDeptOf(a.allotted), q = AMS_QUOTA[a.quota];
+    if (!d) skip.dept++; else if (!q) skip.quota++; else ok.push({ a, d, q, st });
+  });
+  const by = new Map();
+  ok.forEach(x => { if (!by.has(x.d.id)) by.set(x.d.id, { mgt: 0, nri: 0, merit: 0, tfw: 0, booked: 0, total: 0 }); const t = by.get(x.d.id); t[x.q]++; t.total++; if (x.st === 'booked') t.booked++; });
+  const m = modal(`<div class="mhead"><h2>Bring in AMS admissions</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <p style="margin:0 0 12px">Students the AMS marks <b>Admitted</b> (as admission completed) or <b>Offer Accepted</b> (as yet to come), with their AMS department and quota, who are not in the register yet. You can change any of them afterwards.</p>
+    ${ok.length ? `<div class="scroll"><table><thead><tr><th>Department</th>${QUOTAS.map(([, n]) => `<th class="num">${n}</th>`).join('')}<th class="num">Yet to come</th><th class="num">Total</th></tr></thead><tbody>
+      ${S.settings.depts.filter(d => by.has(d.id)).map(d => { const t = by.get(d.id); return `<tr><td><b>${esc(d.code)}</b></td>${QUOTAS.map(([q]) => `<td class="num">${fmt(t[q])}</td>`).join('')}<td class="num">${fmt(t.booked)}</td><td class="num"><b>${fmt(t.total)}</b></td></tr>`; }).join('')}
+      <tr class="total"><td>Total</td>${QUOTAS.map(([q]) => `<td class="num">${fmt(ok.filter(x => x.q === q).length)}</td>`).join('')}<td class="num">${fmt(ok.filter(x => x.st === 'booked').length)}</td><td class="num">${fmt(ok.length)}</td></tr></tbody></table></div>
+      <label class="note" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="bC" checked> Put them on seats already counted without names first</label>` : '<p class="muted">Everyone the AMS has admitted is already in the register.</p>'}
+    ${skip.dept || skip.quota ? `<p class="note">Left out: ${skip.dept ? `${fmt(skip.dept)} with an AMS programme that matches no department (set the AMS code in Seats &amp; settings)` : ''}${skip.dept && skip.quota ? '; ' : ''}${skip.quota ? `${fmt(skip.quota)} with an AMS quota of lapsed or none` : ''}.</p>` : ''}
+    <div class="mfoot"><div class="r"><button class="btn ghost" type="button" data-close>Cancel</button>${ok.length ? `<button class="btn" type="button" data-go>Add ${fmt(ok.length)} students</button>` : ''}</div></div>`);
+  m.addEventListener('click', e => {
+    if (e.target.closest('[data-close]') || e.target.id === 'scrim') { closeModal(); return; }
+    if (!e.target.closest('[data-go]')) return;
+    const useCounts = $('#bC') && $('#bC').checked;
+    Store.ensureSettings();
+    const base = Date.now();
+    let changedCounts = false;
+    ok.forEach((x, i) => {
+      Store.put('students', { id: uid('s'), dept: x.d.id, quota: x.q, status: x.st, name: x.a.name, phone: x.a.phone || '', appNo: x.a.appNo || '', rank: amsRank(x.a), amsId: x.a.id,
+        date: x.a.admittedAt ? x.a.admittedAt.slice(0, 10) : '', round: '', remarks: '', created: base + i });
+      if (useCounts) {
+        const c = ((S.counts[x.d.id] = S.counts[x.d.id] || {})[x.q] = (S.counts[x.d.id] || {})[x.q] || {});
+        if (int(c[x.st]) > 0) { c[x.st] = int(c[x.st]) - 1; changedCounts = true; }
+      }
+    });
+    if (changedCounts) Store.putCounts();
+    closeModal();
+    toast(`Added ${fmt(ok.length)} students from the AMS.`);
+  });
+}
+
+/* reports */
+function renderReports() {
+  fillSelect($('#rRound'), ROUNDS.map(r => [r, r]), $('#rRound').value || 'Second allotment');
+  if (!$('#rDay').value) $('#rDay').value = today();
+  $('#rSaveRound').hidden = S.readOnly;
+  // rounds side by side
+  const rounds = Array.from(S.rounds.values()).sort((a, b) => (a.created || 0) - (b.created || 0));
+  const G = groups();
+  if (!rounds.length) $('#rRounds').innerHTML = '<p class="muted" style="margin:0">No rounds saved yet. After each allotment, choose its name above and press Save numbers.</p>';
+  else {
+    const head = `<tr><th>Department</th>${rounds.map(r => `<th class="num">${esc(r.name)}<div><small>${fmtDate(r.date)}</small></div>${S.readOnly ? '' : `<button class="link" type="button" data-delround="${esc(r.id)}" style="font-size:12px">remove</button>`}</th>`).join('')}<th class="num">Today</th></tr>`;
+    const val = (r, id) => { const x = (r.rows || []).find(y => y.id === id); return x ? x.total : null; };
+    const body = S.settings.depts.map(d => `<tr><td><b>${esc(d.code)}</b></td>${rounds.map(r => { const v = val(r, d.id); return `<td class="num">${v == null ? '<small>—</small>' : fmt(v)}</td>`; }).join('')}<td class="num"><b>${fmt((G.all.find(x => x.d.id === d.id) || {}).filled)}</b></td></tr>`).join('');
+    const tot = `<tr class="total"><td>Total</td>${rounds.map(r => `<td class="num">${fmt((r.rows || []).reduce((n, x) => n + (x.total || 0), 0))}</td>`).join('')}<td class="num">${fmt(G.allT.filled)}</td></tr>`;
+    $('#rRounds').innerHTML = `<table><thead>${head}</thead><tbody>${body}${tot}</tbody></table><div class="note" style="margin-top:8px">Totals are Management + NRI + Merit. Each round's full breakdown is in the Excel download.</div>`;
+  }
+  renderDay();
+  // ranks
+  const rk = S.settings.depts.map(d => {
+    const r = studentsOf(d.id).filter(s => (s.quota === 'merit' || s.quota === 'tfw') && SEATED.includes(s.status) && Number(s.rank) > 0).map(s => Number(s.rank));
+    return { d, n: r.length, best: r.length ? Math.min(...r) : null, worst: r.length ? Math.max(...r) : null, avg: r.length ? Math.round(r.reduce((a, b) => a + b, 0) / r.length) : null };
+  }).filter(x => x.n);
+  $('#rRanks').innerHTML = rk.length ? `<table><thead><tr><th>Department</th><th class="num">Students</th><th class="num">Best rank</th><th class="num">Last rank</th><th class="num">Average rank</th></tr></thead><tbody>${rk.sort((a, b) => a.avg - b.avg).map(x => `<tr><td><b>${esc(x.d.code)}</b> <small>${esc(x.d.name)}</small></td><td class="num">${fmt(x.n)}</td><td class="num">${fmt(x.best)}</td><td class="num">${fmt(x.worst)}</td><td class="num">${fmt(x.avg)}</td></tr>`).join('')}</tbody></table>`
+    : '<p class="muted" style="margin:0">Enter the KEAM rank when adding Merit or TFW students to see the best, last and average rank here.</p>';
+  // fees
+  const fees = new Map(), modes = new Map();
+  let total = 0;
+  S.students.forEach(s => {
+    const v = (Number(s.appFee) || 0) + (Number(s.feePaid) || 0);
+    if (!v) return;
+    total += v;
+    fees.set(s.dept, (fees.get(s.dept) || 0) + v);
+    const m = s.mode || 'Not given';
+    modes.set(m, (modes.get(m) || 0) + v);
+  });
+  $('#rFees').innerHTML = total ? `<table><thead><tr><th>Department</th><th class="num">Received</th></tr></thead><tbody>${S.settings.depts.filter(d => fees.get(d.id)).map(d => `<tr><td><b>${esc(d.code)}</b></td><td class="num">${money(fees.get(d.id))}</td></tr>`).join('')}<tr class="total"><td>Total</td><td class="num">${money(total)}</td></tr></tbody></table>
+    <p class="note">By mode: ${Array.from(modes.entries()).map(([m, v]) => `${esc(m)} ${money(v)}`).join(' · ')}</p>` : '<p class="muted" style="margin:0">No fees entered yet.</p>';
+}
+
+function dayRows(day) { return Array.from(S.students.values()).filter(s => s.date === day && SEATED.includes(s.status)).sort((a, b) => (a.created || 0) - (b.created || 0)); }
+function renderDay() {
+  const day = $('#rDay').value || today();
+  const rows = dayRows(day);
+  const fee = Array.from(S.students.values()).filter(s => s.date === day).reduce((n, s) => n + (Number(s.appFee) || 0) + (Number(s.feePaid) || 0), 0);
+  if (!rows.length) { $('#rDayOut').innerHTML = `<p class="muted" style="margin:0">No students with the date ${fmtDate(day)}.${fee ? ` Fees received: ${money(fee)}.` : ''}</p>`; return; }
+  const by = new Map();
+  rows.forEach(s => { const k = s.dept; if (!by.has(k)) by.set(k, { mgt: 0, nri: 0, merit: 0, tfw: 0, total: 0 }); const x = by.get(k); x[s.quota] = (x[s.quota] || 0) + 1; x.total++; });
+  $('#rDayOut').innerHTML = `<p style="margin:0 0 10px"><b>${fmt(rows.length)}</b> joined on ${fmtDate(day)}${fee ? ` · fees received <b>${money(fee)}</b>` : ''}</p>
+    <div class="scroll"><table><thead><tr><th>Department</th>${QUOTAS.map(([, n]) => `<th class="num">${n}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>
+    ${Array.from(by.entries()).map(([id, x]) => `<tr><td><b>${esc((deptById(id) || {}).code || id)}</b></td>${QUOTAS.map(([q]) => `<td class="num">${fmt(x[q])}</td>`).join('')}<td class="num"><b>${fmt(x.total)}</b></td></tr>`).join('')}</tbody></table></div>
+    <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Name</th><th>Department</th><th>Quota</th><th>Status</th><th>Phone</th><th class="num">Fees</th></tr></thead><tbody>
+    ${rows.map(s => `<tr class="go" data-edit="${esc(s.id)}"><td>${esc(s.name || 'No name')}</td><td>${esc((deptById(s.dept) || {}).code || '')}</td><td>${esc(QN[s.quota] || '')}</td><td>${statusTag(s.status)}</td><td>${esc(s.phone || '')}</td><td class="num">${(Number(s.appFee) || 0) + (Number(s.feePaid) || 0) ? money((Number(s.appFee) || 0) + (Number(s.feePaid) || 0)) : ''}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* setup */
+function renderSetup() {
+  if (!S.editDepts) S.editDepts = clean(S.settings.depts);
+  const ro = S.readOnly;
+  const tot = { mgt: 0, nri: 0, merit: 0, tfw: 0 };
+  S.editDepts.forEach(d => QUOTAS.forEach(([q]) => { tot[q] += int(d[q]); }));
+  $('#seatTable').innerHTML = `<thead><tr><th>Code</th><th>Department name</th><th>Programme</th>${QUOTAS.map(([, n]) => `<th class="num">${n}</th>`).join('')}<th class="num">Seats</th><th title="The programme code the AMS uses, to match applicants">AMS code</th><th></th></tr></thead><tbody>
+    ${S.editDepts.map((d, i) => `<tr><td style="width:96px"><input type="text" value="${esc(d.code)}" data-i="${i}" data-k="code" maxlength="12" aria-label="Code" ${ro ? 'disabled' : ''}></td>
+      <td><input type="text" value="${esc(d.name)}" data-i="${i}" data-k="name" maxlength="80" aria-label="Name" ${ro ? 'disabled' : ''}></td>
+      <td><select data-i="${i}" data-k="prog" aria-label="Programme" ${ro ? 'disabled' : ''}>${PROGS.map(p => `<option ${p === d.prog ? 'selected' : ''}>${p}</option>`).join('')}</select></td>
+      ${QUOTAS.map(([q, n]) => `<td class="num"><input type="number" min="0" value="${int(d[q])}" data-i="${i}" data-k="${q}" aria-label="${n} seats" ${ro ? 'disabled' : ''}></td>`).join('')}
+      <td class="num"><b>${fmt(int(d.mgt) + int(d.nri) + int(d.merit))}</b></td>
+      <td style="width:84px"><input type="text" value="${esc(d.ams || '')}" data-i="${i}" data-k="ams" maxlength="12" list="amsCodes" aria-label="AMS programme code" ${ro ? 'disabled' : ''}></td>
+      <td>${ro ? '' : `<button class="x" type="button" data-rmdept="${i}" title="Remove department" aria-label="Remove ${esc(d.code)}">×</button>`}</td></tr>`).join('')}
+    <tr class="total"><td colspan="3">Total</td>${QUOTAS.map(([q]) => `<td class="num">${fmt(tot[q])}</td>`).join('')}<td class="num">${fmt(tot.mgt + tot.nri + tot.merit)}</td><td></td><td></td></tr></tbody>
+    <datalist id="amsCodes">${AMS.programs.map(p => `<option value="${esc(p.code)}">${esc(p.name + (p.degree ? ' (' + p.degree + ')' : ''))}</option>`).join('')}</datalist>`;
+  $('#addDept').hidden = ro; $('#saveSeats').hidden = ro; $('#saveSet').hidden = ro; $('#erase').hidden = ro;
+  if (document.activeElement && !document.activeElement.closest('#v-setup .form')) {
+    $('#setTitle').value = S.settings.title; $('#setInst').value = S.settings.institution; $('#setIntake').value = S.settings.intake;
+  }
+  const n = S.students.size, e = S.enquiries.size;
+  $('#storeInfo').innerHTML = (Store.mode === 'cloud'
+    ? '<b>Saved online with this page.</b> Only you, and anyone you make an Editor in the Share menu, can see or change the entries. People given view-only access see nothing.'
+    : '<b>Saved in this browser on this computer.</b> Nobody else can see it. Clearing the browser\'s data removes it, so download a backup regularly.')
+    + ` Now holding ${fmt(n)} student${n === 1 ? '' : 's'} with names, ${fmt(e)} enquir${e === 1 ? 'y' : 'ies'} and ${fmt(S.rounds.size)} saved round${S.rounds.size === 1 ? '' : 's'}.`;
+}
+
+/* ───────────── forms ───────────── */
+function modal(html, cls) {
+  const root = $('#modalRoot');
+  root.innerHTML = `<div class="scrim" id="scrim"><div class="modal ${cls || ''}" role="dialog" aria-modal="true">${html}</div></div>`;
+  const first = root.querySelector('input:not([type=hidden]),select,textarea,button.btn');
+  if (first) setTimeout(() => first.focus(), 30);
+  return root.firstElementChild;
+}
+function closeModal() { $('#modalRoot').innerHTML = ''; }
+function confirmBox(title, text, okLabel, danger) {
+  return new Promise(res => {
+    const m = modal(`<div class="mhead"><h2>${esc(title)}</h2></div><p style="margin:0">${text}</p><div class="mfoot"><div class="r"><button class="btn ghost" type="button" data-no>Cancel</button><button class="btn ${danger ? 'danger' : ''}" type="button" data-yes>${esc(okLabel)}</button></div></div>`, 'sm');
+    m.addEventListener('click', e => { if (e.target.closest('[data-yes]')) { closeModal(); res(true); } else if (e.target.closest('[data-no]') || e.target.id === 'scrim') { closeModal(); res(false); } });
+  });
+}
+const opts = (entries, cur) => entries.map(([v, l]) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`).join('');
+
+/** Add or edit a student. fromCount = {dept, quota, status}: names one of the counted seats.
+ *  fromAms = an AMS applicant to fill the form with. */
+function studentForm(s, preset, fromCount, fromAms) {
+  const isNew = !s;
+  s = s ? Object.assign({}, s) : Object.assign({ id: uid('s'), dept: S.dept || S.settings.depts[0].id, quota: 'mgt', status: 'admitted', date: today(), name: '', phone: '', appNo: '', rank: '', round: '', appFee: '', feePaid: '', mode: '', remarks: '' }, preset || {});
+  const ro = S.readOnly;
+  const m = modal(`<div class="mhead"><h2>${isNew ? (fromCount ? 'Name this seat' : 'Add student') : esc(s.name || 'Student')}</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <form class="form" id="sf" autocomplete="off">
+      <label class="w2 combo">Student name<input type="text" name="name" value="${esc(s.name)}" maxlength="120" required autocomplete="off" ${AMS.state === 'ready' ? 'placeholder="Type to search the AMS applicants" role="combobox" aria-autocomplete="list" aria-controls="sfOpts"' : ''} ${ro ? 'disabled' : ''}><div class="opts" id="sfOpts" role="listbox" hidden></div></label>
+      <label>Phone<input type="tel" name="phone" value="${esc(s.phone)}" maxlength="20" inputmode="tel" ${ro ? 'disabled' : ''}></label>
+      <label>Department<select name="dept" ${fromCount || ro ? 'disabled' : ''}>${opts(S.settings.depts.map(d => [d.id, d.code + ' · ' + d.name]), s.dept)}</select></label>
+      <label>Quota<select name="quota" ${fromCount || ro ? 'disabled' : ''}>${opts(QUOTAS, s.quota)}</select></label>
+      <label>Status<select name="status" ${fromCount || ro ? 'disabled' : ''}>${opts(Object.entries(STATUS), s.status)}</select></label>
+      <label>Application no<input type="text" name="appNo" value="${esc(s.appNo)}" maxlength="40" ${ro ? 'disabled' : ''}></label>
+      <label>KEAM rank<input type="number" name="rank" value="${esc(s.rank)}" min="1" style="width:100%" ${ro ? 'disabled' : ''}></label>
+      <label>Allotment round<select name="round" ${ro ? 'disabled' : ''}>${opts([['', '—']].concat(ROUNDS.map(r => [r, r]), [['Direct', 'Direct (Management / NRI)']]), s.round)}</select></label>
+      <label>Date<input type="date" name="date" value="${esc(s.date)}" ${ro ? 'disabled' : ''}></label>
+      <label>Application fee (₹)<input type="number" name="appFee" value="${esc(s.appFee)}" min="0" style="width:100%" ${ro ? 'disabled' : ''}></label>
+      <label>Fee paid (₹)<input type="number" name="feePaid" value="${esc(s.feePaid)}" min="0" style="width:100%" ${ro ? 'disabled' : ''}></label>
+      <label>Payment mode<select name="mode" ${ro ? 'disabled' : ''}>${opts([['', '—']].concat(MODES.map(x => [x, x])), s.mode)}</select></label>
+      <label class="w3">Remarks<input type="text" name="remarks" value="${esc(s.remarks)}" maxlength="300" ${ro ? 'disabled' : ''}></label>
+    </form>
+    <div id="sfAms"></div>
+    <div class="hint" id="sfHint"></div>
+    <div class="mfoot">${!isNew && !ro ? '<button class="btn ghost" type="button" data-del style="color:var(--bad)">Delete</button>' : ''}<div class="r"><button class="btn ghost" type="button" data-close>${ro ? 'Close' : 'Cancel'}</button>${ro ? '' : `<button class="btn" type="button" data-save>${isNew ? 'Save' : 'Save changes'}</button>`}</div></div>`);
+  const f = $('#sf');
+  const hint = () => {
+    const dept = deptById(f.dept.value), q = f.quota.value, st = f.status.value;
+    if (!dept) return;
+    index();
+    const r = stats(dept).q[q];
+    const counting = SEATED.includes(st) && !(s.dept === dept.id && s.quota === q && SEATED.includes(s.status) && !isNew);
+    const h = $('#sfHint');
+    if (!SEATED.includes(st)) { h.className = 'hint'; h.textContent = `${STATUS[st]}: this student does not take a seat.`; return; }
+    const after = r.filled + (counting && !fromCount ? 1 : 0);
+    h.className = 'hint' + (after > r.seats ? ' bad' : '');
+    h.textContent = `${dept.code} ${QN[q]}: ${fmt(after)} of ${fmt(r.seats)} seats filled${counting && !fromCount ? ' after saving' : ''}${after > r.seats ? ` (${fmt(after - r.seats)} over the seats)` : ''}.`;
+  };
+  ['dept', 'quota', 'status'].forEach(n => f[n].addEventListener('change', hint));
+  hint();
+
+  // ── AMS: pick the student from the applicants; the Dean may then change department or quota ──
+  let picked = fromAms || (s.amsId ? AMS.byId.get(s.amsId) : null) || null, nameTouched = false;
+  const deptFixed = !!(preset && preset.dept) || !!fromCount || !isNew;
+  const quotaFixed = !!(preset && preset.quota) || !!fromCount || !isNew;
+  const amsLine = () => {
+    const box = $('#sfAms');
+    if (!picked) { box.innerHTML = AMS.state === 'ready' && !ro && isNew ? '<div class="note" style="margin-top:10px">Type a name, application no or phone to pick the student from the AMS. Opened from a department, the list starts with that department\'s applicants.</div>' : ''; return; }
+    index();
+    const other = amsInReg(picked), dup = other && other.id !== s.id;
+    const q = AMS_QUOTA[picked.quota], ad = amsDeptOf(picked.allotted);
+    box.innerHTML = `<div class="amsline"><b>From the AMS:</b> ${esc(amsSummary(picked))}
+      ${q && f.quota.value !== q ? `<div>AMS quota is <b>${esc(AMS_QUOTA_NAME[picked.quota])}</b>; here it is <b>${esc(QN[f.quota.value])}</b>.</div>` : ''}
+      ${ad && f.dept.value !== ad.id ? `<div>The AMS allotted <b>${esc(ad.code)}</b>; here it is <b>${esc((deptById(f.dept.value) || {}).code || '')}</b>.</div>` : ''}
+      ${dup ? `<div class="warn">Already in the register as ${esc((deptById(other.dept) || {}).code || '')} ${esc(QN[other.quota] || '')} (${esc(STATUS[other.status] || '')}). <button class="link" type="button" data-openother="${esc(other.id)}">Open that entry</button></div>` : ''}</div>`;
+  };
+  const applyAms = a => {
+    picked = a; nameTouched = false;
+    f.name.value = a.name;
+    if (a.phone) f.phone.value = a.phone;
+    if (a.appNo) f.appNo.value = a.appNo;
+    if (amsRank(a) && !f.rank.value) f.rank.value = amsRank(a);
+    if (!f.date.value && a.admittedAt) f.date.value = a.admittedAt.slice(0, 10);
+    if (!deptFixed) { const d = amsDeptOf(a.allotted) || amsDeptOf(a.pref[0]); if (d) f.dept.value = d.id; }
+    if (!quotaFixed && AMS_QUOTA[a.quota]) f.quota.value = AMS_QUOTA[a.quota];
+    if (isNew && !fromCount && !(preset && preset.status) && AMS_STATUS[a.status]) f.status.value = AMS_STATUS[a.status];
+    hint(); amsLine();
+  };
+  if (AMS.state === 'ready' && !ro) {
+    const box = $('#sfOpts');
+    let items = [], on = -1;
+    const draw = () => {
+      index();
+      const terms = norm(f.name.value).split(' ').filter(Boolean);
+      const d = deptById(f.dept.value), code = d && d.ams ? norm(d.ams) : '';
+      const forDept = a => !!code && (norm(a.allotted) === code || a.pref.some(p => norm(p) === code));
+      let list;
+      if (terms.length) list = AMS.list.filter(a => terms.every(t => norm([a.name, a.appNo, a.phone, a.email].join(' ')).includes(t)));
+      else if (code) list = AMS.list.filter(forDept);
+      else { box.hidden = true; return; }
+      const order = a => (amsInReg(a) ? 10 : 0) + (code && norm(a.allotted) === code ? 0 : code && norm(a.pref[0]) === code ? 1 : forDept(a) ? 2 : 3) + (AMS_STATUS[a.status] === 'admitted' || AMS_STATUS[a.status] === 'booked' ? 0 : 0.5);
+      items = list.slice().sort((x, y) => order(x) - order(y) || x.name.localeCompare(y.name)).slice(0, 40);
+      on = -1;
+      box.innerHTML = (terms.length ? '' : `<div class="hd">AMS applicants for ${esc(d.code)}: ${fmt(list.length)}</div>`) + (items.map((a, i) => {
+        const reg = amsInReg(a);
+        return `<button type="button" role="option" data-i="${i}"><span><b>${esc(a.name)}</b> <small>${esc(a.appNo)}${a.phone ? ' · ' + esc(a.phone) : ''}</small></span>${reg ? `<span class="in">In register · ${esc((deptById(reg.dept) || {}).code || '')}</span>` : `<small>${esc(a.status)}</small>`}
+          <small>${esc([a.allotted ? 'Allotted ' + amsProg(a.allotted) : '', a.pref[0] ? '1st choice ' + amsProg(a.pref[0]) : '', AMS_QUOTA_NAME[a.quota] || ''].filter(Boolean).join(' · '))}</small><small>${a.rank ? 'KEAM ' + esc(a.rank) : ''}</small></button>`;
+      }).join('') || '<div class="hd">No AMS applicant matches. You can still type the name yourself.</div>');
+      box.hidden = false;
+    };
+    f.name.addEventListener('input', () => { picked = null; nameTouched = true; amsLine(); draw(); });
+    f.name.addEventListener('focus', draw);
+    f.name.addEventListener('blur', () => setTimeout(() => { box.hidden = true; }, 150));
+    f.name.addEventListener('keydown', e => {
+      if (box.hidden) return;
+      const btns = $$('button[data-i]', box);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        on = Math.max(0, Math.min(btns.length - 1, on + (e.key === 'ArrowDown' ? 1 : -1)));
+        btns.forEach((b, i) => b.classList.toggle('on', i === on));
+        if (btns[on]) btns[on].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && on >= 0) { e.preventDefault(); applyAms(items[on]); box.hidden = true; }
+      else if (e.key === 'Escape') { e.stopPropagation(); box.hidden = true; }
+    });
+    box.addEventListener('mousedown', e => { e.preventDefault(); const b = e.target.closest('[data-i]'); if (b) { applyAms(items[+b.dataset.i]); box.hidden = true; } });
+    f.dept.addEventListener('change', amsLine);
+    f.quota.addEventListener('change', amsLine);
+  }
+  if (fromAms) applyAms(fromAms); else amsLine();
+
+  m.addEventListener('click', async e => {
+    if (e.target.closest('[data-close]') || e.target.id === 'scrim') { closeModal(); return; }
+    const oo = e.target.closest('[data-openother]');
+    if (oo) { studentForm(S.students.get(oo.dataset.openother)); return; }
+    if (e.target.closest('[data-del]')) {
+      if (await confirmBox('Delete student?', `Remove <b>${esc(s.name || 'this student')}</b> from the register. This cannot be undone.`, 'Delete', true)) { Store.del('students', s.id); toast('Deleted.'); }
+      return;
+    }
+    if (e.target.closest('[data-save]')) {
+      const v = n => f[n].value.trim();
+      const name = v('name');
+      if (!name) { const h = $('#sfHint'); h.className = 'hint bad'; h.textContent = 'Enter the student\'s name.'; f.name.focus(); return; }
+      if (picked) {
+        index();
+        const other = amsInReg(picked);
+        if (other && other.id !== s.id) { const h = $('#sfHint'); h.className = 'hint bad'; h.textContent = 'This AMS applicant is already in the register. Open that entry to change it.'; return; }
+        s.amsId = picked.id;
+      } else if (nameTouched) delete s.amsId;
+      Object.assign(s, { name, phone: v('phone'), appNo: v('appNo'), rank: v('rank') ? int(v('rank')) : '', round: v('round'), date: v('date'), appFee: v('appFee') ? Number(v('appFee')) : '', feePaid: v('feePaid') ? Number(v('feePaid')) : '', mode: v('mode'), remarks: v('remarks') });
+      if (!fromCount) Object.assign(s, { dept: v('dept'), quota: v('quota'), status: v('status') });
+      Store.ensureSettings();
+      if (fromCount) {
+        const c = ((S.counts[fromCount.dept] = S.counts[fromCount.dept] || {})[fromCount.quota] = (S.counts[fromCount.dept] || {})[fromCount.quota] || {});
+        c[fromCount.status] = Math.max(0, int(c[fromCount.status]) - 1);
+        Store.putCounts();
+      }
+      Store.put('students', s);
+      closeModal();
+      toast(isNew ? `Saved ${name}.` : 'Saved.');
+    }
+  });
+}
+
+function enquiryForm(e, preset) {
+  const isNew = !e;
+  e = e ? Object.assign({}, e) : Object.assign({ id: uid('e'), date: today(), dept: S.dept || '', name: '', phone: '', notes: '', followUp: '', status: 'open' }, preset || {});
+  const ro = S.readOnly;
+  const m = modal(`<div class="mhead"><h2>${isNew ? 'Add enquiry' : esc(e.name || 'Enquiry')}</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <form class="form" id="ef" autocomplete="off">
+      <label class="w2">Name<input type="text" name="name" value="${esc(e.name)}" maxlength="120" ${ro ? 'disabled' : ''}></label>
+      <label>Phone<input type="tel" name="phone" value="${esc(e.phone)}" maxlength="20" inputmode="tel" ${ro ? 'disabled' : ''}></label>
+      <label>Department<select name="dept" ${ro ? 'disabled' : ''}>${opts([['', 'Not decided']].concat(S.settings.depts.map(d => [d.id, d.code + ' · ' + d.name])), e.dept)}</select></label>
+      <label>Date<input type="date" name="date" value="${esc(e.date)}" ${ro ? 'disabled' : ''}></label>
+      <label>Follow-up on<input type="date" name="followUp" value="${esc(e.followUp)}" ${ro ? 'disabled' : ''}></label>
+      <label>Status<select name="status" ${ro ? 'disabled' : ''}>${opts([['open', 'Open'], ['joined', 'Joined'], ['nocall', 'No need to call']], e.status || 'open')}</select></label>
+      <label class="w2">Notes<input type="text" name="notes" value="${esc(e.notes)}" maxlength="300" ${ro ? 'disabled' : ''}></label>
+    </form>
+    <div class="hint" id="efHint"></div>
+    <div class="mfoot">${!isNew && !ro ? '<button class="btn ghost" type="button" data-del style="color:var(--bad)">Delete</button>' : ''}<div class="r">
+      ${!ro && !isNew && (e.status || 'open') !== 'joined' ? '<button class="btn ghost" type="button" data-join>Admit as student</button>' : ''}
+      <button class="btn ghost" type="button" data-close>${ro ? 'Close' : 'Cancel'}</button>${ro ? '' : `<button class="btn" type="button" data-save>Save</button>`}</div></div>`, '');
+  const f = $('#ef');
+  const read = () => { const v = n => f[n].value.trim(); return { name: v('name'), phone: v('phone'), dept: v('dept'), date: v('date'), followUp: v('followUp'), status: v('status'), notes: v('notes') }; };
+  m.addEventListener('click', async ev => {
+    if (ev.target.closest('[data-close]') || ev.target.id === 'scrim') { closeModal(); return; }
+    if (ev.target.closest('[data-del]')) {
+      if (await confirmBox('Delete enquiry?', `Remove the enquiry from <b>${esc(e.name || 'this person')}</b>.`, 'Delete', true)) { Store.del('enquiries', e.id); toast('Deleted.'); }
+      return;
+    }
+    const x = read();
+    if ((ev.target.closest('[data-save]') || ev.target.closest('[data-join]')) && !x.name && !x.phone) { const h = $('#efHint'); h.className = 'hint bad'; h.textContent = 'Enter a name or a phone number.'; return; }
+    if (ev.target.closest('[data-save]')) { Object.assign(e, x); Store.put('enquiries', e); closeModal(); toast('Saved.'); }
+    if (ev.target.closest('[data-join]')) {
+      Object.assign(e, x, { status: 'joined' }); Store.put('enquiries', e);
+      studentForm(null, { name: x.name, phone: x.phone, dept: x.dept || S.dept, remarks: x.notes ? 'Enquiry: ' + x.notes : '' });
+    }
+  });
+}
+
+/** Paste a list of names into a department: one per line, "name, phone, application no" optional. */
+function pasteForm(deptId) {
+  const d = deptById(deptId);
+  const m = modal(`<div class="mhead"><h2>Paste names · ${esc(d.code)}</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="form" style="margin-bottom:12px">
+      <label>Quota<select id="pQ">${opts(QUOTAS.filter(([q]) => d[q]), 'mgt')}</select></label>
+      <label>Status<select id="pS">${opts(Object.entries(STATUS), 'admitted')}</select></label>
+      <label>Date<input type="date" id="pD" value="${today()}"></label>
+    </div>
+    <textarea id="pT" placeholder="One student per line, for example:&#10;ANJALI R, 9876543210&#10;RAHUL K S, 9847000000, U26SHR0001"></textarea>
+    <label class="note" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="pC" checked> Put names on seats already counted without names first</label>
+    <div class="hint" id="pH"></div>
+    <div class="mfoot"><div class="r"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn" type="button" data-save>Add names</button></div></div>`);
+  const upd = () => {
+    const lines = $('#pT').value.split('\n').map(x => x.trim()).filter(Boolean);
+    const c = cnt(d.id, $('#pQ').value)[$('#pS').value] || 0;
+    $('#pH').className = 'hint';
+    $('#pH').textContent = lines.length ? `${fmt(lines.length)} name${lines.length === 1 ? '' : 's'}` + (SEATED.includes($('#pS').value) && c ? ` · ${fmt(Math.min(c, lines.length))} will go on counted seats` : '') : '';
+  };
+  ['pT', 'pQ', 'pS'].forEach(id => $('#' + id).addEventListener('input', upd));
+  m.addEventListener('click', e => {
+    if (e.target.closest('[data-close]') || e.target.id === 'scrim') { closeModal(); return; }
+    if (!e.target.closest('[data-save]')) return;
+    const q = $('#pQ').value, st = $('#pS').value, date = $('#pD').value;
+    const lines = $('#pT').value.split('\n').map(x => x.trim()).filter(Boolean);
+    if (!lines.length) { $('#pH').className = 'hint bad'; $('#pH').textContent = 'Paste at least one name.'; return; }
+    Store.ensureSettings();
+    let useCount = $('#pC').checked && SEATED.includes(st) ? cnt(d.id, q)[st] : 0;
+    const consumed = Math.min(useCount, lines.length);
+    const base = Date.now();
+    lines.forEach((line, i) => {
+      const parts = line.split(/\t|,|;/).map(x => x.trim()).filter(Boolean);
+      const s = { id: uid('s'), dept: d.id, quota: q, status: st, date, name: parts[0] || line, phone: '', appNo: '', created: base + i };
+      parts.slice(1).forEach(p => { if (/^\+?[\d\s-]{10,}$/.test(p)) s.phone = p; else if (/\d/.test(p)) s.appNo = p; else s.remarks = p; });
+      Store.put('students', s);
+    });
+    if (consumed) {
+      const c = ((S.counts[d.id] = S.counts[d.id] || {})[q] = (S.counts[d.id] || {})[q] || {});
+      c[st] = Math.max(0, int(c[st]) - consumed);
+      Store.putCounts();
+    }
+    closeModal();
+    toast(`Added ${fmt(lines.length)} name${lines.length === 1 ? '' : 's'} to ${d.code}.`);
+  });
+}
+
+/* counts typed in the department table */
+function setCount(deptId, q, status, value, input) {
+  index();
+  const d = deptById(deptId), r = stats(d).q[q];
+  const named = status === 'admitted' ? r.namedA : r.namedB;
+  const v = int(value, -1);
+  if (v < 0) { input.value = status === 'admitted' ? r.admitted : r.booked; return; }
+  if (v < named) { toast(`${fmt(named)} ${status === 'admitted' ? 'admitted' : 'yet-to-come'} students in ${d.code} ${QN[q]} have names. Delete names to go lower.`); input.value = status === 'admitted' ? r.admitted : r.booked; return; }
+  const c = ((S.counts[deptId] = S.counts[deptId] || {})[q] = (S.counts[deptId] || {})[q] || {});
+  if (int(c[status]) === v - named) return;
+  c[status] = v - named;
+  Store.ensureSettings();
+  Store.putCounts();
+}
+
+/* ───────────── downloads ───────────── */
+let XLSXp = null;
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (!XLSXp) XLSXp = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    sc.onload = () => window.XLSX ? res(window.XLSX) : rej(new Error('no XLSX'));
+    sc.onerror = () => { XLSXp = null; rej(new Error('The Excel maker could not load. Check the internet connection.')); };
+    document.head.appendChild(sc);
+  });
+  return XLSXp;
+}
+const downloadsP = capUse('downloads');
+async function saveFile(filename, data, mime) {
+  const dl = await downloadsP;
+  if (dl) {
+    try { await dl.save({ filename, data }); toast('Saved ' + filename); }
+    catch (e) { if (e && e.code !== 'declined') toast(e && e.code === 'host_unavailable' ? 'Open this page in a browser on a computer to save files.' : 'The file could not be saved.'); }
+    return;
+  }
+  if (inViewer) { toast('Saving files is not available here.'); return; }
+  const url = URL.createObjectURL(new Blob([data], { type: mime || 'application/octet-stream' }));
+  const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+const fileDate = () => today();
+const safeSheet = n => String(n).replace(/[\\/?*[\]:]/g, ' ').slice(0, 31);
+
+function overallAoa(G) {
+  const head = ['Department', 'Programme', 'Mgt', 'NRI', 'Merit', 'Total', 'TFW', 'Seats', 'Vacancy (Excluding TFW)', 'Filled %', 'Admission completed', 'Yet to come', 'Excess', 'Waiting list', 'Enquiries (open)'];
+  const line = (r, label, prog) => [label || r.d.code, prog != null ? prog : r.d.prog, r.q.mgt.filled, r.q.nri.filled, r.q.merit.filled, r.filled, r.tfw.filled, r.seats, r.vacancy, r.seats ? Math.round(r.filled / r.seats * 1000) / 10 : 0, r.admitted, r.booked, r.excess, r.waiting, r.enq];
+  const rows = [[S.settings.title + (S.settings.institution ? ' — ' + S.settings.institution : '')], ['Department-wise position as on ' + fmtDate(today())], [], head];
+  G.ug.forEach(r => rows.push(line(r)));
+  rows.push(line(G.ugT, 'B.Tech & Integrated total', ''));
+  if (G.pg.length) { G.pg.forEach(r => rows.push(line(r))); rows.push(line(G.pgT, 'M.Tech total', '')); }
+  rows.push(line(G.allT, 'Grand total', ''));
+  rows.push([], ['Percentage of sanctioned intake (' + S.settings.intake + ')', '', '', '', '', pct(G.ugT.filled, S.settings.intake), 'Including TFW', pct(G.ugT.filled + G.ugT.tfw.filled, S.settings.intake)]);
+  return rows;
+}
+
+function deptAoa(r) {
+  const d = r.d, list = studentsOf(d.id);
+  const qs = QUOTAS.filter(([q]) => d[q] || r.q[q].filled);
+  const cols = qs.map(([q]) => {
+    const seats = d[q] || 0, entries = seatEntries(d.id, q), n = Math.max(seats, entries.length), out = [];
+    for (let i = 0; i < n; i++) {
+      const e = entries[i];
+      const name = !e ? '' : e.s ? (e.s.name || 'No name') + (e.booked ? ' (yet to come)' : '') : (e.booked ? '(counted, yet to come)' : '(counted)');
+      out.push([i < seats ? i + 1 : 'Excess ' + (i - seats + 1), name + (e && i >= seats ? ' (excess)' : '')]);
+    }
+    return out;
+  });
+  const lists = [
+    ['Waiting list', list.filter(s => s.status === 'waiting').map(s => s.name + (s.phone ? ' ' + s.phone : ''))],
+    ['Enquiries', Array.from(S.enquiries.values()).filter(e => e.dept === d.id).map(e => (e.name || '') + (e.phone ? ' ' + e.phone : '') + (e.status === 'nocall' ? ' (no need to call)' : e.status === 'joined' ? ' (joined)' : ''))],
+    ['Disqualified', list.filter(s => s.status === 'disqualified').map(s => s.name)],
+    ['Cancelled', list.filter(s => s.status === 'cancelled').map(s => s.name)]
+  ];
+  const rows = [[d.name + ' (' + d.code + ')'], [].concat(...qs.map(([, n]) => [n, ''])).concat(lists.map(l => l[0]))];
+  const height = Math.max(0, ...cols.map(c => c.length), ...lists.map(l => l[1].length));
+  for (let i = 0; i < height; i++) rows.push([].concat(...cols.map(c => c[i] || ['', ''])).concat(lists.map(l => l[1][i] || '')));
+  rows.push([]);
+  if (d.mgt + d.nri) {
+    rows.push(['', 'Admission Process Completed', r.side.completed], ['', 'Yet to Come', r.side.yet], ['', 'Total', r.side.total], ['', 'Excess', r.side.excess]);
+  }
+  rows.push(['', 'Merit filled', r.q.merit.filled, 'of', r.q.merit.seats], ['', 'Vacancy (Excluding TFW)', r.vacancy]);
+  return { rows, width: qs.length * 2 + lists.length };
+}
+
+async function downloadMaster() {
+  let X;
+  try { X = await loadXLSX(); } catch (e) { toast(e.message); return; }
+  index();
+  const G = groups(), wb = X.utils.book_new();
+  const add = (name, aoa, widths) => { const ws = X.utils.aoa_to_sheet(aoa); if (widths) ws['!cols'] = widths.map(w => ({ wch: w })); X.utils.book_append_sheet(wb, ws, safeSheet(name)); };
+  add('Overall', overallAoa(G), [26, 12, 7, 7, 7, 8, 7, 8, 12, 9, 12, 11, 8, 10, 10]);
+  Array.from(S.rounds.values()).sort((a, b) => (a.created || 0) - (b.created || 0)).forEach(rd => {
+    const aoa = [[rd.name + ' — saved ' + fmtDate(rd.date)], [], ['Department', 'Mgt', 'NRI', 'Merit', 'Total', 'TFW', 'Seats', 'Vacancy (Excluding TFW)']];
+    (rd.rows || []).forEach(x => aoa.push([x.code, x.mgt, x.nri, x.merit, x.total, x.tfw, x.seats, x.vacancy]));
+    aoa.push(['Grand total', ...['mgt', 'nri', 'merit', 'total', 'tfw', 'seats', 'vacancy'].map(k => (rd.rows || []).reduce((n, x) => n + (x[k] || 0), 0))]);
+    add('Round ' + rd.name, aoa, [22, 7, 7, 7, 8, 7, 8, 12]);
+  });
+  G.all.forEach(r => { const { rows, width } = deptAoa(r); add(r.d.code, rows, Array.from({ length: width }, (_, i) => i < width - 4 ? (i % 2 ? 28 : 8) : 26)); });
+  add('All students', studentRows(Array.from(S.students.values()).sort((a, b) => (a.created || 0) - (b.created || 0))), [5, 28, 8, 12, 20, 14, 16, 10, 16, 12, 10, 10, 10, 24]);
+  add('Enquiries', enquiryRows(Array.from(S.enquiries.values()).sort((a, b) => (a.created || 0) - (b.created || 0))), [12, 26, 14, 10, 30, 12, 14]);
+  saveFile(`Admission Master ${fileDate()}.xlsx`, X.write(wb, { type: 'array', bookType: 'xlsx' }));
+}
+function studentRows(list) {
+  return [['No.', 'Name', 'Department', 'Quota', 'Status', 'Phone', 'Application no', 'KEAM rank', 'Round', 'Date', 'Application fee', 'Fee paid', 'Mode', 'Remarks']]
+    .concat(list.map((s, i) => [i + 1, s.name, (deptById(s.dept) || {}).code || s.dept, QN[s.quota] || '', STATUS[s.status] || s.status, s.phone || '', s.appNo || '', s.rank || '', s.round || '', fmtDate(s.date), s.appFee || '', s.feePaid || '', s.mode || '', s.remarks || '']));
+}
+function enquiryRows(list) {
+  const stl = { open: 'Open', joined: 'Joined', nocall: 'No need to call' };
+  return [['Date', 'Name', 'Phone', 'Department', 'Notes', 'Follow-up', 'Status']].concat(list.map(e => [fmtDate(e.date), e.name || '', e.phone || '', (deptById(e.dept) || {}).code || '', e.notes || '', fmtDate(e.followUp), stl[e.status || 'open']]));
+}
+async function downloadSheet(name, aoa, widths) {
+  let X;
+  try { X = await loadXLSX(); } catch (e) { toast(e.message); return; }
+  const wb = X.utils.book_new(), ws = X.utils.aoa_to_sheet(aoa);
+  if (widths) ws['!cols'] = widths.map(w => ({ wch: w }));
+  X.utils.book_append_sheet(wb, ws, safeSheet(name));
+  saveFile(`${name} ${fileDate()}.xlsx`, X.write(wb, { type: 'array', bookType: 'xlsx' }));
+}
+
+function printableHTML() {
+  index();
+  const G = groups();
+  const side = G.all.filter(r => r.d.mgt + r.d.nri).map(r => `<tr><td>${esc(r.d.code)}</td><td>${r.side.completed}</td><td>${r.side.yet}</td><td>${r.side.total}</td><td>${r.side.seats}</td><td>${r.side.excess}</td><td>${r.q.merit.filled} / ${r.q.merit.seats}</td><td>${r.vacancy}</td></tr>`).join('');
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(S.settings.title)} report</title><style>
+    body{font:13px/1.45 Arial,sans-serif;color:#000;margin:24px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:22px 0 6px}
+    table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:4px 6px;text-align:right}th:first-child,td:first-child{text-align:left}
+    th{background:#eee}tr.grp td{background:#f4f4f4;font-weight:bold;text-align:left}tr.sub td,tr.total td{font-weight:bold}small{color:#666}.bar{display:none}
+    .sign{display:flex;justify-content:space-between;margin-top:48px}.sign div{border-top:1px solid #000;padding-top:4px;width:200px;text-align:center}</style></head><body>
+    <h1>${esc(S.settings.title)}</h1><div>${esc(S.settings.institution || '')}</div><div>Department-wise position as on ${fmtDate(today())}</div>
+    <h2>Department-wise position</h2><table>${positionTable(G, false)}</table>
+    <h2>Management side (Management + NRI)</h2><table><thead><tr><th>Department</th><th>Admission completed</th><th>Yet to come</th><th>Total</th><th>Seats</th><th>Excess</th><th>Merit</th><th>Vacancy</th></tr></thead><tbody>${side}</tbody></table>
+    <div class="sign"><div>Prepared by</div><div>Dean — Admissions</div></div></body></html>`;
+}
+
+/* ───────────── tooltip, toast ───────────── */
+const tip = $('#tip');
+function seatInfo(el) {
+  const d = deptById(el.dataset.d), q = el.dataset.q, i = +el.dataset.i;
+  const seats = d[q] || 0, e = seatEntries(d.id, q)[i];
+  const where = `${d.code} · ${QN[q]} ${i < seats ? 'seat ' + (i + 1) : 'excess ' + (i - seats + 1)}`;
+  if (!e) return [where, 'Vacant — click to add a student'];
+  if (e.s) return [e.s.name || 'No name', where + (e.booked ? ' · yet to come' : '') + (i >= seats ? ' · over the seats' : '')];
+  return ['Counted, no name yet', where + (e.booked ? ' · yet to come' : '') + ' — click to add the name'];
+}
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 4200); }
+
+/* ───────────── events ───────────── */
+function go(view, dept) { S.view = view; if (dept) S.dept = dept; if (view === 'setup') S.editDepts = null; window.scrollTo(0, 0); render(); }
+
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) go(b.dataset.v); });
+$('#addBtn').addEventListener('click', () => studentForm(null, S.view === 'dept' ? { dept: S.dept } : null));
+
+// global search
+const results = $('#results');
+$('#q').addEventListener('input', debounce(() => {
+  index();
+  const terms = norm($('#q').value).split(' ').filter(Boolean);
+  if (!terms.length) { results.hidden = true; return; }
+  const hits = Array.from(S.students.values()).filter(s => terms.every(t => norm([s.name, s.phone, s.appNo].join(' ')).includes(t))).slice(0, 8)
+    .map(s => `<button type="button" data-edit="${esc(s.id)}"><span><b>${esc(s.name || 'No name')}</b> <small class="muted">${esc((deptById(s.dept) || {}).code || '')} · ${esc(QN[s.quota] || '')}</small></span><span class="muted">${esc(STATUS[s.status] || '')}</span></button>`)
+    .concat(Array.from(S.enquiries.values()).filter(x => terms.every(t => norm([x.name, x.phone].join(' ')).includes(t))).slice(0, 4)
+      .map(x => `<button type="button" data-enq="${esc(x.id)}"><span><b>${esc(x.name || 'No name')}</b> <small class="muted">enquiry</small></span><span class="muted">${esc(x.phone || '')}</span></button>`));
+  results.innerHTML = hits.join('') || '<div class="note" style="padding:12px 14px">Nobody found.</div>';
+  results.hidden = false;
+}, 150));
+results.addEventListener('click', e => { const b = e.target.closest('[data-edit],[data-enq]'); if (!b) return; results.hidden = true; $('#q').value = ''; if (b.dataset.edit) studentForm(S.students.get(b.dataset.edit)); else enquiryForm(S.enquiries.get(b.dataset.enq)); });
+document.addEventListener('click', e => { if (!e.target.closest('.search')) results.hidden = true; });
+
+// overview
+$('#board').addEventListener('click', e => {
+  const lab = e.target.closest('[data-open]'); if (lab) { go('dept', lab.dataset.open); return; }
+  const sq = e.target.closest('i[data-d]'); if (!sq) return;
+  tip.hidden = true;
+  const d = deptById(sq.dataset.d), q = sq.dataset.q, i = +sq.dataset.i;
+  index();
+  const en = seatEntries(d.id, q)[i];
+  if (!en) { if (!S.readOnly) studentForm(null, { dept: d.id, quota: q }); return; }
+  if (en.s) studentForm(en.s);
+  else if (!S.readOnly) studentForm(null, { dept: d.id, quota: q, status: en.count }, { dept: d.id, quota: q, status: en.count });
+});
+$('#board').addEventListener('pointermove', e => {
+  const sq = e.target.closest('i[data-d]');
+  if (!sq) { tip.hidden = true; return; }
+  index();
+  const [a, b] = seatInfo(sq);
+  tip.innerHTML = `<b></b><span></span>`; tip.firstChild.textContent = a; tip.lastChild.textContent = b;
+  tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px';
+});
+$('#board').addEventListener('pointerleave', () => { tip.hidden = true; });
+$('#ovTable').addEventListener('click', e => { const tr = e.target.closest('tr[data-open]'); if (tr) go('dept', tr.dataset.open); });
+
+// department page
+$('#dlist').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) { S.dept = b.dataset.pick; render(); } });
+$('#dmain').addEventListener('change', e => {
+  const inp = e.target.closest('[data-count]'); if (!inp) return;
+  const [q, st] = inp.dataset.count.split('|');
+  setCount(S.dept, q, st, inp.value, inp);
+});
+$('#dmain').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('[data-count]')) e.target.blur(); });
+$('#dmain').addEventListener('click', e => {
+  const t = e.target;
+  const ed = t.closest('[data-edit]'); if (ed) { studentForm(S.students.get(ed.dataset.edit)); return; }
+  const en = t.closest('[data-enq]'); if (en) { enquiryForm(S.enquiries.get(en.dataset.enq)); return; }
+  if (S.readOnly) return;
+  const nm = t.closest('[data-name]'); if (nm) { const [q, st] = nm.dataset.name.split('|'); studentForm(null, { dept: S.dept, quota: q, status: st }, { dept: S.dept, quota: q, status: st }); return; }
+  const ad = t.closest('[data-add]'); if (ad) { studentForm(null, { dept: S.dept, quota: ad.dataset.add }); return; }
+  const al = t.closest('[data-addlist]');
+  if (al) { const k = al.dataset.addlist; if (k === 'enq') enquiryForm(null, { dept: S.dept }); else if (k === 'seat') studentForm(null, { dept: S.dept }); else studentForm(null, { dept: S.dept, status: k }); return; }
+  if (t.closest('#pasteBtn')) { pasteForm(S.dept); return; }
+});
+$('#dmain').addEventListener('click', e => {
+  if (!e.target.closest('#deptXlsx')) return;
+  index();
+  const r = groups().all.find(x => x.d.id === S.dept);
+  const { rows, width } = deptAoa(r);
+  downloadSheet(r.d.code + ' admissions', rows, Array.from({ length: width }, (_, i) => i < width - 4 ? (i % 2 ? 28 : 8) : 26));
+});
+
+// students
+$('#sQ').addEventListener('input', debounce(e => { S.sf.q = e.target.value; renderStudents(); }, 150));
+['sDept', 'sQuota', 'sStatus'].forEach(id => $('#' + id).addEventListener('change', e => { S.sf[{ sDept: 'dept', sQuota: 'quota', sStatus: 'status' }[id]] = e.target.value; renderStudents(); }));
+$('#sTable').addEventListener('click', e => {
+  const sb = e.target.closest('[data-sort]');
+  if (sb) { const k = sb.dataset.sort; S.sf.dir = S.sf.sort === k ? -S.sf.dir : (k === 'name' || k === 'dept' || k === 'rank' ? 1 : -1); S.sf.sort = k; renderStudents(); return; }
+  const tr = e.target.closest('[data-edit]'); if (tr) studentForm(S.students.get(tr.dataset.edit));
+});
+$('#sXlsx').addEventListener('click', () => downloadSheet('Students', studentRows(S.sRows || []), [5, 28, 8, 12, 20, 14, 16, 10, 16, 12, 10, 10, 10, 24]));
+
+// enquiries
+$('#eQ').addEventListener('input', debounce(e => { S.ef.q = e.target.value; renderEnquiries(); }, 150));
+$('#eDept').addEventListener('change', e => { S.ef.dept = e.target.value; renderEnquiries(); });
+$('#eStatus').addEventListener('change', e => { S.ef.status = e.target.value; renderEnquiries(); });
+$('#eAdd').addEventListener('click', () => enquiryForm(null, { dept: S.ef.dept }));
+$('#eTable').addEventListener('click', e => { const tr = e.target.closest('[data-enq]'); if (tr) enquiryForm(S.enquiries.get(tr.dataset.enq)); });
+$('#eXlsx').addEventListener('click', () => downloadSheet('Enquiries', enquiryRows(S.eRows || []), [12, 26, 14, 10, 30, 12, 14]));
+
+// AMS applicants
+$('#aQ').addEventListener('input', debounce(e => { S.af.q = e.target.value; S.af.limit = 100; renderAms(); }, 150));
+[['aProg', 'prog'], ['aStatus', 'status'], ['aQuota', 'quota'], ['aReg', 'reg']].forEach(([id, k]) => $('#' + id).addEventListener('change', e => { S.af[k] = e.target.value; S.af.limit = 100; renderAms(); }));
+$('#aRefresh').addEventListener('click', () => { toast('Reading the AMS again…'); amsLoad(); });
+$('#aBulk').addEventListener('click', amsBulk);
+$('#aTable').addEventListener('click', e => {
+  const sb = e.target.closest('[data-asort]');
+  if (sb) { const k = sb.dataset.asort; S.af.dir = S.af.sort === k ? -S.af.dir : (k === 'rank' || k === 'name' || k === 'appNo' ? 1 : 1); S.af.sort = k; renderAms(); return; }
+  const ed = e.target.closest('[data-edit]'); if (ed) { studentForm(S.students.get(ed.dataset.edit)); return; }
+  const al = e.target.closest('[data-allot]'); if (al) studentForm(null, null, null, AMS.byId.get(al.dataset.allot));
+});
+$('#aMore').addEventListener('click', e => { if (e.target.closest('[data-amore]')) { S.af.limit = Infinity; renderAms(); } });
+$('#amsHelp').addEventListener('click', e => { if (e.target.closest('[data-amsretry]')) amsLoad(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && viaHelper && AMS.at && Date.now() - AMS.at > 5 * 60 * 1000) amsLoad(); });
+
+// reports
+$('#rMaster').addEventListener('click', downloadMaster);
+$('#rHtml').addEventListener('click', () => saveFile(`Admission report ${fileDate()}.html`, printableHTML(), 'text/html'));
+$('#rPrint').hidden = inViewer;                       // the viewer does not print; the downloaded file does
+$('#rPrint').addEventListener('click', () => {
+  const w = window.open('', '_blank');
+  if (!w) { toast('Allow pop-ups to print, or use Download printable file.'); return; }
+  w.document.write(printableHTML()); w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+});
+$('#rSaveRound').addEventListener('click', () => {
+  index();
+  const name = $('#rRound').value, G = groups();
+  const existing = Array.from(S.rounds.values()).find(r => r.name === name);
+  const rd = Object.assign(existing || { id: uid('r') }, { name, date: today(), rows: G.all.map(r => ({ id: r.d.id, code: r.d.code, mgt: r.q.mgt.filled, nri: r.q.nri.filled, merit: r.q.merit.filled, total: r.filled, tfw: r.tfw.filled, seats: r.seats, vacancy: r.vacancy })) });
+  Store.ensureSettings();
+  Store.put('rounds', rd);
+  toast(`${existing ? 'Updated' : 'Saved'} the numbers for ${name}.`);
+});
+$('#rRounds').addEventListener('click', async e => {
+  const b = e.target.closest('[data-delround]'); if (!b) return;
+  const rd = S.rounds.get(b.dataset.delround);
+  if (rd && await confirmBox('Remove round?', `Remove the saved numbers for <b>${esc(rd.name)}</b>.`, 'Remove', true)) Store.del('rounds', rd.id);
+});
+$('#rDay').addEventListener('change', renderDay);
+$('#rDayOut').addEventListener('click', e => { const tr = e.target.closest('[data-edit]'); if (tr) studentForm(S.students.get(tr.dataset.edit)); });
+$('#rDayXlsx').addEventListener('click', () => { const day = $('#rDay').value || today(); downloadSheet('Day report ' + day, studentRows(dayRows(day)), [5, 28, 8, 12, 20, 14, 16, 10, 16, 12, 10, 10, 10, 24]); });
+
+// setup
+$('#seatTable').addEventListener('input', e => {
+  const el = e.target.closest('[data-i]'); if (!el) return;
+  const d = S.editDepts[+el.dataset.i], k = el.dataset.k;
+  d[k] = QUOTAS.some(([q]) => q === k) ? int(el.value) : el.value;
+  $('#seatHint').className = 'hint'; $('#seatHint').textContent = 'Not saved yet';
+  if (QUOTAS.some(([q]) => q === k)) { const tr = el.closest('tr'); tr.cells[7].innerHTML = `<b>${fmt(int(d.mgt) + int(d.nri) + int(d.merit))}</b>`; }
+});
+$('#seatTable').addEventListener('click', async e => {
+  const b = e.target.closest('[data-rmdept]'); if (!b) return;
+  const d = S.editDepts[+b.dataset.rmdept];
+  const used = Array.from(S.students.values()).filter(s => s.dept === d.id).length;
+  if (used) { toast(`${d.code} has ${used} student${used === 1 ? '' : 's'}. Move or delete them first.`); return; }
+  if (await confirmBox('Remove department?', `Remove <b>${esc(d.code)}</b> from the seat list. Press Save seats afterwards.`, 'Remove', true)) { S.editDepts.splice(+b.dataset.rmdept, 1); renderSetup(); $('#seatHint').textContent = 'Not saved yet'; }
+});
+$('#addDept').addEventListener('click', () => { S.editDepts.push({ id: uid('d'), code: 'NEW', name: 'New department', prog: 'B.Tech', mgt: 0, nri: 0, merit: 0, tfw: 0 }); renderSetup(); $('#seatHint').textContent = 'Not saved yet'; });
+$('#saveSeats').addEventListener('click', () => {
+  const codes = S.editDepts.map(d => norm(d.code));
+  const h = $('#seatHint');
+  if (codes.some(c => !c)) { h.className = 'hint bad'; h.textContent = 'Every department needs a code.'; return; }
+  if (new Set(codes).size !== codes.length) { h.className = 'hint bad'; h.textContent = 'Two departments have the same code.'; return; }
+  Store.putSettings(Object.assign({}, S.settings, { depts: clean(S.editDepts) }));
+  S.editDepts = null;
+  h.className = 'hint'; h.textContent = 'Saved';
+  toast('Seats saved.');
+});
+$('#saveSet').addEventListener('click', () => {
+  const intake = int($('#setIntake').value);
+  if (!intake) { $('#setHint').className = 'hint bad'; $('#setHint').textContent = 'Enter the sanctioned intake.'; return; }
+  Store.putSettings(Object.assign({}, S.settings, { title: $('#setTitle').value.trim() || 'Admission 2027', institution: $('#setInst').value.trim(), intake }));
+  $('#setHint').className = 'hint'; $('#setHint').textContent = 'Saved';
+});
+$('#backup').addEventListener('click', () => saveFile(`Admission backup ${fileDate()}.json`, JSON.stringify(makeBackup(), null, 1), 'application/json'));
+$('#restore').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  let b;
+  try { b = JSON.parse(await file.text()); if (!b || b.app !== 'admission-register') throw new Error(); }
+  catch (err) { toast('That file is not a backup from this page.'); return; }
+  const ok = await confirmBox('Restore backup?', `Replace everything on this page with the backup from <b>${esc(fmtDate(String(b.saved || '').slice(0, 10)) || 'the file')}</b>: ${fmt((b.students || []).length)} students, ${fmt((b.enquiries || []).length)} enquiries, ${fmt((b.rounds || []).length)} rounds. The current entries are replaced.`, 'Restore', true);
+  if (!ok) return;
+  await replaceAll(b);
+  toast('Backup restored.');
+});
+$('#erase').addEventListener('click', () => {
+  const m = modal(`<div class="mhead"><h2>Erase all data?</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <p style="margin:0">This removes every student, enquiry, count and saved round, and puts the seats back to Admission Master 2027. Download a backup first. Type <b>ERASE</b> to confirm.</p>
+    <input type="text" id="eraseIn" style="margin-top:12px;width:100%" autocomplete="off">
+    <div class="mfoot"><div class="r"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn danger" type="button" data-go disabled>Erase everything</button></div></div>`, 'sm');
+  $('#eraseIn').addEventListener('input', ev => { m.querySelector('[data-go]').disabled = ev.target.value.trim() !== 'ERASE'; });
+  m.addEventListener('click', async ev => {
+    if (ev.target.closest('[data-close]') || ev.target.id === 'scrim') { closeModal(); return; }
+    if (ev.target.closest('[data-go]')) { closeModal(); await replaceAll({ app: 'admission-register', settings: DEFAULT_SETTINGS, counts: {}, students: [], enquiries: [], rounds: [] }); toast('Everything erased.'); }
+  });
+});
+
+async function replaceAll(b) {
+  if (Store.mode === 'local') { applyBackup(b); S.editDepts = null; Store.persistLocal(); return; }
+  const old = { students: Array.from(S.students.keys()), enquiries: Array.from(S.enquiries.keys()), rounds: Array.from(S.rounds.keys()) };
+  setSave('busy', 'Restoring…');
+  Store.putSettings(b.settings || DEFAULT_SETTINGS);
+  S.counts = clean(b.counts || {}); Store.putCounts();
+  for (const c of ['students', 'enquiries', 'rounds']) {
+    const keep = new Set((b[c] || []).map(x => String(x.id)));
+    old[c].filter(id => !keep.has(id)).forEach(id => Store.del(c, id));
+    (b[c] || []).forEach(x => Store.put(c, Object.assign({}, x, { id: String(x.id) })));
+  }
+  S.editDepts = null;
+  await Store.queue;
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modalRoot').firstChild) closeModal(); });
+
+/* ───────────── start ───────────── */
+render();
+Store.start();
+amsLoad();
+}
+</script>
+</body>
+</html>
